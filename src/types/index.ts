@@ -93,6 +93,14 @@ export interface InstallSummaryItem {
   fix?: string
 }
 
+// GET /gateway/capabilities — 运行中网关准入的协议面（代码级表只读镜像）。
+// 模型表单用 dialect_params 渲染「允许转发的扩展参数」勾选项
+export interface GatewayCapabilities {
+  beta_tokens: string[]
+  dialect_params: string[]
+  anthropic_effort_versions: string[]
+}
+
 // Provider
 export interface Adapter {
   type: string
