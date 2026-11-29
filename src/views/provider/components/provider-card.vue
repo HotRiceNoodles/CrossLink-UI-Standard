@@ -53,6 +53,16 @@
       <span class="meta-value">{{ provider.base_url }}</span>
     </div>
 
+    <!-- 关键 extra_config 项（版本/协议等运营语义，调优键不在此展示） -->
+    <div v-if="keyExtraTags.length" class="card-meta">
+      <span class="meta-label">{{ t('provider.cardKeyConfig') }}</span>
+      <span class="meta-value extra-tags">
+        <a-tag v-for="tag in keyExtraTags" :key="tag.label" size="small">
+          {{ tag.label }}: {{ tag.value }}
+        </a-tag>
+      </span>
+    </div>
+
     <div v-show="expanded">
       <a-table
         v-if="models.length > 0"
@@ -148,6 +158,7 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EmptyState from '@/components/empty-state.vue'
 import { colorFromName } from '@/utils/palette'
+import { getCurrencySymbol } from '@/utils/currency'
 import type { Provider, ProviderModel, Adapter } from '@/types'
 
 const { t } = useI18n()
@@ -182,6 +193,23 @@ function toggleExpand() {
 }
 
 const providerColor = computed(() => colorFromName(props.provider.display_name))
+
+// 卡片只展示有运营语义的白名单键；值缺失或被后端打码（"***"）则不显示
+const extraTagWhitelist: { key: string; labelKey: string }[] = [
+  { key: 'api_version', labelKey: 'provider.cardApiVersion' },
+  { key: 'api_protocol', labelKey: 'provider.cardApiProtocol' },
+  { key: 'sampling_policy', labelKey: 'provider.cardSamplingPolicy' },
+]
+
+const keyExtraTags = computed(() => {
+  const config = props.provider.extra_config ?? {}
+  return extraTagWhitelist
+    .filter((w) => {
+      const v = config[w.key]
+      return v !== undefined && v !== null && v !== '' && v !== '***'
+    })
+    .map((w) => ({ label: t(w.labelKey), value: String(config[w.key]) }))
+})
 
 // 策略是配置维度而非状态，避开与「启用=绿/异常=红」的状态色语义
 const strategyColorMap: Record<string, string> = {
@@ -300,6 +328,12 @@ function formatPrice(price: number | null | undefined): string {
     }
 
     .meta-value {
+      font-family: var(--cl-font-mono);
+    }
+
+    .extra-tags {
+      display: inline-flex;
+      gap: 4px;
       font-family: var(--cl-font-mono);
     }
   }

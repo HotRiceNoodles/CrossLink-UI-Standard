@@ -53,23 +53,34 @@
         />
       </a-form-item>
 
-      <a-form-item field="extra_config" :label="t('provider.extraConfig')">
-        <a-textarea
-          v-model="extraConfigStr"
-          :placeholder="t('provider.extraConfigPlaceholder')"
-          :auto-size="{ minRows: 3, maxRows: 8 }"
-        />
-      </a-form-item>
+      <template v-if="extraFields.length > 0">
+        <a-divider margin="8" orientation="left">
+          {{ t('provider.adapterSettings') }}
+        </a-divider>
+        <AdapterExtraFields v-model="extraDraft" :fields="extraFields" />
+      </template>
+
+      <a-collapse :bordered="false" class="advanced-collapse">
+        <a-collapse-item key="json" :header="t('provider.advancedJson')">
+          <a-textarea
+            v-model="extraConfigStr"
+            :placeholder="t('provider.extraConfigPlaceholder')"
+            :auto-size="{ minRows: 3, maxRows: 8 }"
+          />
+          <div class="advanced-hint">{{ t('provider.advancedJsonHint') }}</div>
+        </a-collapse-item>
+      </a-collapse>
     </a-form>
   </a-drawer>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, watch } from 'vue'
+import { computed, ref, reactive, watch } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import { useI18n } from 'vue-i18n'
 import { providerApi } from '@/api/provider'
 import { useLoading } from '@/hooks/loading'
+import AdapterExtraFields from '@/components/adapter-extra-fields.vue'
 import type { Provider, Adapter, ProviderCreateRequest } from '@/types'
 
 const { t } = useI18n()
@@ -90,6 +101,8 @@ const emit = defineEmits<{
 const formRef = ref()
 const { loading: submitLoading, setLoading: setSubmitLoading } = useLoading()
 const extraConfigStr = ref('')
+// 动态字段草稿（extra_config 的表单化部分）；组件挂载/字段变化时会自动播种默认值
+const extraDraft = ref<Record<string, unknown>>({})
 
 const formData = reactive<ProviderCreateRequest & { api_key?: string }>({
   name: '',
@@ -106,6 +119,28 @@ const formRules = {
   adapter_type: [{ required: true, message: t('provider.adapterTypeRequired') }],
 }
 
+// 当前适配器的表单元数据（来自 GET /adapters 的 meta.extra_fields）
+const extraFields = computed(
+  () => props.adapterList.find((a) => a.type === formData.adapter_type)?.extra_fields ?? [],
+)
+
+// 编辑态预填高级 JSON：只保留动态表单未管理的键（poll_* 等调优项），
+// 且剔除打码的 "***" —— 后端 PUT 整体替换 extra_config，把 "***" 原样
+// 回传会被当真值加密存储。
+function seedAdvancedJson(config?: Record<string, unknown>) {
+  if (!config) {
+    extraConfigStr.value = ''
+    return
+  }
+  const managed = new Set(extraFields.value.map((f) => f.name))
+  const rest: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(config)) {
+    if (managed.has(k) || v === '***') continue
+    rest[k] = v
+  }
+  extraConfigStr.value = Object.keys(rest).length ? JSON.stringify(rest, null, 2) : ''
+}
+
 function resetForm() {
   formData.name = ''
   formData.display_name = ''
@@ -114,6 +149,7 @@ function resetForm() {
   formData.api_key = ''
   formData.extra_config = undefined
   extraConfigStr.value = ''
+  extraDraft.value = {}
 }
 
 watch(
@@ -127,12 +163,21 @@ watch(
       formData.base_url = props.provider.base_url || ''
       formData.api_key = ''
       formData.extra_config = props.provider.extra_config
-      extraConfigStr.value = props.provider.extra_config
-        ? JSON.stringify(props.provider.extra_config, null, 2)
-        : ''
+      // 动态字段草稿交给组件回显/剔除打码值；原始 JSON 区只放非托管键
+      extraDraft.value = { ...(props.provider.extra_config ?? {}) }
+      seedAdvancedJson(props.provider.extra_config)
     } else {
       resetForm()
     }
+  },
+)
+
+// 创建态切换适配器时重置草稿，让新适配器的默认值重新播种
+watch(
+  () => formData.adapter_type,
+  () => {
+    if (props.isEdit) return
+    extraDraft.value = {}
   },
 )
 
@@ -144,6 +189,7 @@ async function handleSubmit() {
   const errors = await formRef.value?.validate()
   if (errors) return
 
+  // 合并顺序：高级 JSON 打底，动态表单字段覆盖同名键
   let extraConfig: Record<string, unknown> | undefined
   if (extraConfigStr.value.trim()) {
     try {
@@ -152,6 +198,12 @@ async function handleSubmit() {
       Message.error(t('provider.extraConfigInvalidJson'))
       return
     }
+  }
+  if (Object.keys(extraDraft.value).length) {
+    extraConfig = { ...(extraConfig ?? {}), ...extraDraft.value }
+  }
+  if (extraConfig && Object.keys(extraConfig).length === 0) {
+    extraConfig = undefined
   }
 
   setSubmitLoading(true)
@@ -182,3 +234,15 @@ async function handleSubmit() {
   }
 }
 </script>
+
+<style scoped lang="less">
+.advanced-collapse {
+  margin-top: 4px;
+  background: transparent;
+}
+.advanced-hint {
+  margin-top: 8px;
+  color: var(--color-text-3);
+  font-size: 12px;
+}
+</style>

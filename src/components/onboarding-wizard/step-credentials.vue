@@ -56,6 +56,15 @@
           <span class="hint">{{ t('onboarding.apiKeyHint') }}</span>
         </template>
       </a-form-item>
+
+      <!-- 适配器扩展字段（如 Anthropic 的 api_version / sampling_policy），
+           元数据来自 GET /adapters；v-model 直接绑 provider.extra_config，
+           commit payload 已包含它（use-onboarding-wizard.ts buildPayload） -->
+      <AdapterExtraFields
+        v-if="extraFields.length > 0"
+        v-model="provider.extra_config"
+        :fields="extraFields"
+      />
     </a-form>
 
     <div class="probe-row">
@@ -80,6 +89,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AdapterExtraFields from '@/components/adapter-extra-fields.vue'
 import { OnboardingWizardKey, deriveProviderName } from '@/composables/use-onboarding-wizard'
 
 defineProps<{ quick?: boolean }>()
@@ -98,6 +108,11 @@ const needsKey = computed(() => {
   const a = adapters.value.find((x) => x.type === provider.adapter_type)
   return a ? a.needs_api_key : true
 })
+
+// 当前适配器的表单元数据（api_version 等），交给通用动态字段组件渲染
+const extraFields = computed(
+  () => adapters.value.find((x) => x.type === provider.adapter_type)?.extra_fields ?? [],
+)
 
 const canProbe = computed(() => !!provider.adapter_type && (!needsUrl.value || !!provider.base_url))
 

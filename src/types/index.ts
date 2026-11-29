@@ -93,13 +93,6 @@ export interface InstallSummaryItem {
   fix?: string
 }
 
-// GET /gateway/capabilities — 运行中网关准入的协议面（代码级表只读镜像）
-export interface GatewayCapabilities {
-  beta_tokens: string[]
-  dialect_params: string[]
-  anthropic_effort_versions: string[]
-}
-
 // Provider
 export interface Adapter {
   type: string
@@ -114,13 +107,17 @@ export interface Adapter {
   minimum_tier: string
 }
 
+// 与后端 provider.AdapterField 对齐（internal/provider/adapter_registry.go）
 export interface AdapterField {
-  key: string
+  name: string
   label: string
-  type: 'text' | 'select' | 'number'
+  type: 'text' | 'password' | 'select' | 'number' | 'textarea' | 'switch'
   required: boolean
-  default?: string
+  placeholder: string
+  default_value: string
   options?: { label: string; value: string }[]
+  secret: boolean
+  show_when?: string
 }
 
 export interface Provider {
