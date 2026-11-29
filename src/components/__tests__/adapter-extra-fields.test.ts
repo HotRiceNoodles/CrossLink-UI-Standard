@@ -89,7 +89,7 @@ describe('evalShowWhen', () => {
 describe('AdapterExtraFields', () => {
   it('渲染 select 选项并播种默认值', async () => {
     wrapperProps = { modelValue: {} }
-    const wrapper = mountFields(anthropicFields, wrapperProps.modelValue)
+    mountFields(anthropicFields, wrapperProps.modelValue)
     await nextTick()
     // 默认值播种：api_version / http_timeout_seconds / record
     expect(wrapperProps.modelValue.api_version).toBe('2023-06-01')

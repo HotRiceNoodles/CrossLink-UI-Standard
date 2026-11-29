@@ -2,7 +2,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi } from 'vitest'
 import ArcoVue from '@arco-design/web-vue'
 import i18n from '@/locale'
-import ModelForm from '../model-form.vue'
+import ModelForm, { TIER_KEYS, TOOL_KEYS, availableKeys } from '../model-form.vue'
 
 // 回归背景：设置页能力卡片删除时误删了 systemApi.gatewayCapabilities，
 // 模型表单「允许转发的扩展参数」选项清空、只剩提示文字。本测试钉住这条链路。
@@ -62,5 +62,33 @@ describe('model-form extension params', () => {
     expect(text).toContain('output_config')
     expect(text).toContain('reasoning_effort')
     expect(checkboxes.length).toBe(3)
+    // 抽屉传送门挂在 body 下，happy-dom 的 document 跨测试共享 —— 必须 unmount 清场
+    wrapper.unmount()
+  })
+
+  it('档位/工具计价键为下拉选择（非自由文本），目录与去重正确', async () => {
+    mountForm()
+    await flushPromises()
+
+    const header = document.body.querySelector('.ext-collapse .arco-collapse-item-header')
+    header?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    await flushPromises()
+
+    // 两个 kv-editor 各点一次「添加」（初始无行，每个编辑器里的按钮即添加），出现的是 a-select
+    const editors = [...document.body.querySelectorAll('.kv-editor')]
+    expect(editors.length).toBe(2)
+    editors.forEach((e) => (e.querySelector('button') as HTMLElement | null)?.click())
+    await flushPromises()
+    expect(document.body.querySelectorAll('.kv-editor .arco-select-view').length).toBe(2)
+
+    // 去重：某行已选 priority 后，其他行目录里不再出现 priority；自身行保留
+    const rows = [
+      { key: 'priority', value: 1.5 },
+      { key: '', value: undefined },
+    ]
+    expect(availableKeys(rows, undefined, TIER_KEYS)).not.toContain('priority')
+    expect(availableKeys(rows, 'priority', TIER_KEYS)).toContain('priority')
+    // 自定义键（不在目录）不受去重影响
+    expect(availableKeys([{ key: 'my_custom_tool' }], undefined, TOOL_KEYS)).toContain('mcp')
   })
 })

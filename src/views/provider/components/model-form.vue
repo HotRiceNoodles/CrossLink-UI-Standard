@@ -217,11 +217,25 @@
             <template #extra>{{ t('model.extOverridesTip') }}</template>
           </a-form-item>
 
-          <!-- responses 计价：档位乘数与工具单价（键值对，可多行） -->
+          <!-- responses 计价：档位乘数与工具单价（键值对，可多行）。
+               键为下拉可选（常用档位/工具目录），allow-create 兜底自定义键 ——
+               后端对键本身是自由字符串，只校验值范围 -->
           <a-form-item :label="t('model.extTierMultipliers')">
             <div class="kv-editor">
               <div v-for="(row, i) in extTierRows" :key="i" class="kv-row">
-                <a-input v-model="row.key" :placeholder="t('model.extTierKeyPh')" allow-clear />
+                <a-select
+                  v-model="row.key"
+                  :placeholder="t('model.extTierKeyPh')"
+                  allow-create
+                  allow-clear
+                >
+                  <a-option
+                    v-for="k in availableKeys(extTierRows, row.key, TIER_KEYS)"
+                    :key="k"
+                    :value="k"
+                    :label="k"
+                  />
+                </a-select>
                 <a-input-number
                   v-model="row.value"
                   :min="0.000001"
@@ -249,7 +263,19 @@
           <a-form-item :label="t('model.extToolPrices')">
             <div class="kv-editor">
               <div v-for="(row, i) in extToolRows" :key="i" class="kv-row">
-                <a-input v-model="row.key" :placeholder="t('model.extToolKeyPh')" allow-clear />
+                <a-select
+                  v-model="row.key"
+                  :placeholder="t('model.extToolKeyPh')"
+                  allow-create
+                  allow-clear
+                >
+                  <a-option
+                    v-for="k in availableKeys(extToolRows, row.key, TOOL_KEYS)"
+                    :key="k"
+                    :value="k"
+                    :label="k"
+                  />
+                </a-select>
                 <a-input-number
                   v-model="row.value"
                   :min="0"
@@ -284,6 +310,32 @@
     </a-form>
   </a-drawer>
 </template>
+
+<script lang="ts">
+// 档位/工具键的常用目录（下拉选项）。来源：llmGateway
+// docs/design/responses-billing-observability.md DD-4 与 OpenAI Responses 语义；
+// 后端对键不做枚举校验（自由字符串，仅校验倍率>0/单价>=0），故下拉配 allow-create 兜底。
+// 放普通 script 块导出，便于单测（setup 块可直接引用）。
+export const TIER_KEYS = ['auto', 'default', 'flex', 'priority']
+export const TOOL_KEYS = [
+  'web_search',
+  'file_search',
+  'computer_use',
+  'code_interpreter',
+  'image_generation',
+  'mcp',
+]
+
+/** 下拉可选键 = 目录中未被其他行占用的键（当前行自身键保留） */
+export function availableKeys(
+  rows: { key: string; value?: number }[],
+  current: string | undefined,
+  catalog: readonly string[],
+) {
+  const taken = new Set(rows.map((r) => r.key).filter((k) => k && k !== current))
+  return catalog.filter((k) => !taken.has(k))
+}
+</script>
 
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
