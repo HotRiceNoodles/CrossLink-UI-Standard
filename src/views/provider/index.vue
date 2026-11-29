@@ -214,7 +214,10 @@
       @success="onModelFormSuccess"
     />
 
-    <!-- 远端模型目录导入：拉取上游列表，勾选后批量创建映射 -->
+    <!-- 远端模型目录导入：拉取上游列表，勾选后批量创建映射。
+         与连通性测试弹窗同一坑：@ok 会立即关弹窗，导入却在后台静默串行创建，
+         用户看不到任何进度、页面要等全部建完才刷新——必须走 on-before-ok
+         让弹窗保持打开并显示 loading，完成后由返回值决定关闭 -->
     <a-modal
       v-model:visible="remoteVisible"
       :title="
@@ -225,7 +228,7 @@
       :ok-loading="importing"
       :ok-text="t('provider.remoteImport', [selectedRemoteIds.length])"
       :disabled-ok="!selectedRemoteIds.length"
-      @ok="importRemoteModels"
+      :on-before-ok="importRemoteModels"
       @cancel="remoteVisible = false"
     >
       <a-spin :loading="remoteLoading" style="width: 100%">
@@ -700,8 +703,9 @@ function selectAllRemote() {
   selectedRemoteIds.value = filteredRemoteModels.value.map((m) => m.id)
 }
 
-async function importRemoteModels() {
-  if (!remoteProvider.value || !selectedRemoteIds.value.length) return
+/** on-before-ok：返回 true 才关闭弹窗；导入期间 ok-loading 常驻，完成后刷新列表 */
+async function importRemoteModels(): Promise<boolean> {
+  if (!remoteProvider.value || !selectedRemoteIds.value.length) return false
   importing.value = true
   let created = 0
   let failed = 0
@@ -722,9 +726,10 @@ async function importRemoteModels() {
     if (created) Message.success(t('provider.remoteImported', [created]))
     if (failed) Message.warning(t('provider.remoteImportFailed', [failed]))
     if (created) {
-      remoteVisible.value = false
       await fetchData()
+      return true
     }
+    return false
   } finally {
     importing.value = false
   }
