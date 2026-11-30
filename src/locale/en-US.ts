@@ -60,6 +60,7 @@ export default {
     safetyRules: 'Guardrail Rules',
     behavior: 'Behavior Guard',
     safetyAlerts: 'Alert Logs',
+    screen: 'Operations Screen',
   },
   tier: {
     community: 'Community',

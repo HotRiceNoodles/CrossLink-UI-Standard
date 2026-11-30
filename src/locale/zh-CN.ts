@@ -60,6 +60,7 @@ export default {
     safetyRules: '护栏规则',
     behavior: '行为防护',
     safetyAlerts: '告警日志',
+    screen: '运行大屏',
   },
   tier: {
     community: '社区版',

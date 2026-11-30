@@ -60,6 +60,7 @@ export default {
     safetyRules: 'قواعد الحماية',
     behavior: 'الحماية السلوكية',
     safetyAlerts: 'سجلات التنبيهات',
+    screen: 'شاشة التشغيل',
   },
   tier: {
     community: 'المجتمع',
