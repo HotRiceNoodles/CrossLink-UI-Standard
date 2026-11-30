@@ -16,6 +16,13 @@ const router = createRouter({
       component: () => import('@/views/login/index.vue'),
       meta: { requiresAuth: false },
     },
+    // 大屏:全屏路由(不走 default-layout 侧边栏),入口菜单见 modules/screen.ts
+    {
+      path: '/screen',
+      name: 'screen',
+      component: () => import('@/views/screen/index.vue'),
+      meta: { requiresAuth: true, requiredPermission: 'usage:list' },
+    },
     {
       path: '/home',
       name: 'home',

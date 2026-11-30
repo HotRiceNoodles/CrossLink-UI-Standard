@@ -496,6 +496,8 @@ export interface DailyTrend {
   fallback_count_daily?: number
   retry_count_daily?: number
   guardrail_count_daily?: number
+  /** 当日 4xx/5xx 请求数(DailyStat.error_count_daily,每日错误率 = /count) */
+  error_count_daily?: number
 }
 
 export interface ModelDistribution {
