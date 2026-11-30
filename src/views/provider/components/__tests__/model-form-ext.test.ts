@@ -2,7 +2,12 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { describe, it, expect, vi } from 'vitest'
 import ArcoVue from '@arco-design/web-vue'
 import i18n from '@/locale'
-import ModelForm, { TIER_KEYS, TOOL_KEYS, availableKeys } from '../model-form.vue'
+import ModelForm, {
+  TIER_KEYS,
+  TOOL_KEYS,
+  availableKeys,
+  adapterServesResponses,
+} from '../model-form.vue'
 
 // 回归背景：设置页能力卡片删除时误删了 systemApi.gatewayCapabilities，
 // 模型表单「允许转发的扩展参数」选项清空、只剩提示文字。本测试钉住这条链路。
@@ -67,7 +72,7 @@ describe('model-form extension params', () => {
   })
 
   it('档位/工具计价键为下拉选择（非自由文本），目录与去重正确', async () => {
-    mountForm()
+    const wrapper = mountForm()
     await flushPromises()
 
     const header = document.body.querySelector('.ext-collapse .arco-collapse-item-header')
@@ -90,5 +95,76 @@ describe('model-form extension params', () => {
     expect(availableKeys(rows, 'priority', TIER_KEYS)).toContain('priority')
     // 自定义键（不在目录）不受去重影响
     expect(availableKeys([{ key: 'my_custom_tool' }], undefined, TOOL_KEYS)).toContain('mcp')
+    wrapper.unmount()
+  })
+
+  it('supports_responses 开关随供应商适配器能力启停（后端 AdapterServesResponses 镜像）', async () => {
+    // 单元规则：目录与协议判定
+    const adapters = [
+      {
+        type: 'openai_compatible',
+        capabilities: ['chat', 'stream', 'responses'],
+        extra_fields: [],
+      },
+      { type: 'anthropic', capabilities: ['chat', 'stream'], extra_fields: [] },
+      { type: 'azure_openai', capabilities: ['chat'], extra_fields: [] },
+      { type: 'shell', capabilities: ['chat'], extra_fields: [{ name: 'api_protocol' }] },
+    ]
+    expect(adapterServesResponses('openai_compatible', {}, adapters)).toBe(true)
+    expect(adapterServesResponses('anthropic', {}, adapters)).toBe(false)
+    expect(adapterServesResponses('azure_openai', {}, adapters)).toBe(false)
+    // 协议开关：openai 模式可、anthropic 模式不可
+    expect(adapterServesResponses('shell', { api_protocol: 'openai' }, adapters)).toBe(true)
+    expect(adapterServesResponses('shell', { api_protocol: 'anthropic' }, adapters)).toBe(false)
+    // 未注册类型（企业 overlay 壳）：放行，运行时双门裁决
+    expect(adapterServesResponses('enterprise_shell', {}, adapters)).toBe(true)
+
+    // 集成：anthropic 供应商 → 开关禁用；openai_compatible → 可用
+    const wrapper = mount(ModelForm, {
+      props: {
+        visible: true,
+        isEdit: false,
+        defaultProviderId: 1,
+        providerList: [
+          {
+            id: 1,
+            name: 'anthropic-main',
+            display_name: 'Anthropic',
+            adapter_type: 'anthropic',
+            base_url: '',
+            api_key: '',
+            extra_config: {},
+            status: 1,
+            created_at: '',
+            updated_at: '',
+          },
+        ],
+        adapterList: [
+          {
+            type: 'anthropic',
+            display_name: 'Anthropic',
+            description: '',
+            needs_base_url: true,
+            needs_api_key: true,
+            base_url_default: '',
+            protocol_base_urls: {},
+            capabilities: ['chat', 'stream'],
+            extra_fields: [],
+            minimum_tier: '',
+          },
+        ],
+      },
+      global: { plugins: [i18n, ArcoVue] },
+    })
+    await flushPromises()
+    // 表单里唯一的 a-switch 是 supports_responses：anthropic 供应商下应禁用，
+    // 辅助文案切换为「不能承载」说明
+    const sw = document.body.querySelector('button.arco-switch') as HTMLButtonElement | null
+    expect(sw).toBeTruthy()
+    expect(sw?.disabled).toBe(true)
+    expect(document.body.querySelector('.supports-responses-helper')?.textContent).toContain(
+      'OpenAI-compatible',
+    )
+    wrapper.unmount()
   })
 })

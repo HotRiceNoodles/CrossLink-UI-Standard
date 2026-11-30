@@ -333,6 +333,8 @@ export default {
     extToolKeyPh: 'اسم الأداة',
     supportsResponsesHelper:
       'عند التفعيل، تُمرَّر طلبات /v1/responses إلى المنبع كما هي (مثل OpenAI وAzure). عند التعطيل، تُترجَم الطلبات إلى Chat Completions. يقبل المزوّدون القادرون على البروتوكول هذا الخيار فقط — وإلا يُرفض الحفظ.',
+    supportsResponsesIncapable:
+      'لا يستطيع محوّل المزوّد المحدد خدمة تمرير /v1/responses الأصلي (منابع OpenAI المتوافقة فقط).',
     statusLabel: 'الحالة',
     statusPlaceholder: 'اختر الحالة',
     providerPlaceholder: 'اختر مزوّدًا',

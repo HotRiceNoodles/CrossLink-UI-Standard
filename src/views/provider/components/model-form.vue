@@ -153,8 +153,14 @@
       </a-grid>
 
       <a-form-item field="supports_responses" :label="t('model.supportsResponsesLabel')">
-        <a-switch v-model="supportsResponses" />
-        <span class="supports-responses-helper">{{ t('model.supportsResponsesHelper') }}</span>
+        <a-switch v-model="supportsResponses" :disabled="!responsesCapable" />
+        <span class="supports-responses-helper">
+          {{
+            responsesCapable
+              ? t('model.supportsResponsesHelper')
+              : t('model.supportsResponsesIncapable')
+          }}
+        </span>
       </a-form-item>
 
       <!-- 扩展参数与计价治理（extra_config 治理键，写入时后端校验；默认收起） -->
@@ -335,6 +341,28 @@ export function availableKeys(
   const taken = new Set(rows.map((r) => r.key).filter((k) => k && k !== current))
   return catalog.filter((k) => !taken.has(k))
 }
+
+// 后端 provider.AdapterServesResponses（llmGateway adapter_registry.go）的前端
+// 镜像 —— 写侧防呆，后端仍会 400（validateResponsesCapability）：
+//   - 原生 anthropic 适配器、api_protocol=anthropic 的云壳：永不上 responses；
+//   - 注册适配器声明 responses 能力（openai_compatible / ollama）：可；
+//   - 带 api_protocol 开关且留在 openai 模式：可；
+//   - 两者皆无（azure_openai / mock）：不可；
+//   - 未注册类型（企业 overlay 壳，community 构建下 factory 未跑）：放行，
+//     运行时双门（flag + ResponsesProvider 断言）裁决。
+export function adapterServesResponses(
+  adapterType: string,
+  extraConfig: Record<string, unknown> | undefined,
+  adapters:
+    | { type: string; capabilities: string[]; extra_fields: { name: string }[] }[]
+    | undefined,
+): boolean {
+  if (adapterType === 'anthropic' || extraConfig?.api_protocol === 'anthropic') return false
+  const meta = adapters?.find((a) => a.type === adapterType)
+  if (!meta) return true
+  if (meta.capabilities.includes('responses')) return true
+  return meta.extra_fields.some((f) => f.name === 'api_protocol')
+}
 </script>
 
 <script setup lang="ts">
@@ -344,7 +372,7 @@ import { useI18n } from 'vue-i18n'
 import { modelApi } from '@/api/model'
 import { systemApi } from '@/api/system'
 import { useLoading } from '@/hooks/loading'
-import type { ProviderModel, Provider, ModelCreateRequest } from '@/types'
+import type { ProviderModel, Provider, Adapter, ModelCreateRequest } from '@/types'
 
 const { t } = useI18n()
 
@@ -369,6 +397,8 @@ interface Props {
   isEdit: boolean
   model?: ProviderModel
   providerList: Provider[]
+  /** /adapters 元数据：判断所选供应商能否承载 /v1/responses 透传 */
+  adapterList?: Adapter[]
   defaultProviderId?: number
 }
 
@@ -528,6 +558,19 @@ function createEmptyForm(): Partial<ModelCreateRequest> & { status?: number } {
 }
 
 const formData = reactive(createEmptyForm())
+
+// /v1/responses 透传开关的写侧门禁（后端 AdapterServesResponses 的镜像）。
+// 未选供应商时先放行（提交前必选，届时再收敛）。
+const responsesCapable = computed(() => {
+  const p = props.providerList.find((x) => x.id === formData.provider_id)
+  if (!p) return true
+  return adapterServesResponses(p.adapter_type, p.extra_config, props.adapterList)
+})
+
+// 切到不能承载 responses 的供应商时收敛开关，避免提交被后端 400 拒绝
+watch(responsesCapable, (capable) => {
+  if (!capable) supportsResponses.value = false
+})
 
 loadDialectParams()
 

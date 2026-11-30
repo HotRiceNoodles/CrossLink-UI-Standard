@@ -328,6 +328,8 @@ export default {
     extToolKeyPh: '工具名',
     supportsResponsesHelper:
       '开启后，/v1/responses 请求将原样透传至上游（适用于 OpenAI、Azure 等）；关闭时，请求会被翻译为 Chat Completions。仅支持该协议的供应商可开启，否则保存会被拒绝。',
+    supportsResponsesIncapable:
+      '当前供应商的适配器不能承载 /v1/responses 原生透传（仅 OpenAI 兼容类上游可开启）。',
     statusLabel: '状态',
     statusPlaceholder: '请选择状态',
     providerPlaceholder: '请选择供应商',

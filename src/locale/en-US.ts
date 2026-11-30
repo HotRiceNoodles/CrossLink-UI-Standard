@@ -334,6 +334,8 @@ export default {
     extToolKeyPh: 'tool name',
     supportsResponsesHelper:
       'When enabled, /v1/responses requests are passed through to the upstream verbatim (e.g. OpenAI, Azure). When disabled, requests are translated to Chat Completions. Only providers that can serve the protocol accept the flag — saves are rejected otherwise.',
+    supportsResponsesIncapable:
+      "The selected provider's adapter cannot serve the /v1/responses passthrough (OpenAI-compatible upstreams only).",
     statusLabel: 'Status',
     statusPlaceholder: 'Select status',
     providerPlaceholder: 'Select provider',

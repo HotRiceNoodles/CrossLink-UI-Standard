@@ -209,6 +209,7 @@
       :is-edit="modelFormIsEdit"
       :model="modelFormEditTarget"
       :provider-list="providerList"
+      :adapter-list="adapterList"
       :default-provider-id="modelFormDefaultProviderId"
       @update:visible="modelFormVisible = $event"
       @success="onModelFormSuccess"
