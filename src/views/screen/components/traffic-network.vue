@@ -76,6 +76,11 @@ interface NetProvider {
 const providers = computed(() => asProviders(screenData?.store.providers.data) ?? [])
 const circuits = computed(() => asCircuits(screenData?.store.circuits.data)?.circuits ?? [])
 const teams = computed(() => (asTeams(screenData?.store.team1d.data) ?? []).slice(0, 5))
+
+// 未分组桶:后端契约 team_id=0 + 空 name,按 id 判而非名字判空(display_name 可为空串)
+function teamLabel(id: number, name: string) {
+  return id === 0 ? t('screen.teams.defaultGroup') : name
+}
 const stats = computed(() => asStats(screenData?.store.stats1d.data))
 
 const netProviders = computed<NetProvider[]>(() => {
@@ -127,7 +132,7 @@ const layout = computed<{
       y: 60 + 70 * i,
       r: 24,
       type: 'team',
-      name: tm.team_name,
+      name: teamLabel(tm.team_id, tm.team_name),
       data: tm,
     })
   })
@@ -264,7 +269,12 @@ function draw(ctx: CanvasRenderingContext2D) {
   })
   // 租户节点
   teams.value.forEach((tm, i) =>
-    drawTNode(ctx, tm.team_name, compactTokens(tm.total_tokens), 60 + 70 * i),
+    drawTNode(
+      ctx,
+      teamLabel(tm.team_id, tm.team_name),
+      compactTokens(tm.total_tokens),
+      60 + 70 * i,
+    ),
   )
 }
 
@@ -279,7 +289,7 @@ function linkPasses(_link: { color: string }, idx: number): boolean {
     return idx === pi
   }
   if (node.type === 'team') {
-    const ti = teams.value.findIndex((tm) => tm.team_name === node.name)
+    const ti = teams.value.findIndex((tm) => teamLabel(tm.team_id, tm.team_name) === node.name)
     return idx === netProviders.value.length + ti
   }
   return true // core:全部高亮
@@ -514,7 +524,7 @@ function onClick(e: MouseEvent) {
   } else if (n.type === 'team') {
     const tm = n.data as (typeof teams.value)[number]
     panelNode.value = {
-      title: tm.team_name,
+      title: teamLabel(tm.team_id, tm.team_name),
       tag: t('screen.network.tenant'),
       rows: [
         [t('screen.kpi.tokens'), compactTokens(tm.total_tokens)],

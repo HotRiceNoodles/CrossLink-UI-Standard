@@ -1246,6 +1246,7 @@ export default {
     tagGuardrail: '防护',
   },
   usageStat: {
+    defaultGroup: '默认分组',
     title: '用量统计',
     subtitle: '按时间、模型、渠道、团队、密钥维度聚合分析请求量、Token 与费用',
     range: '时间范围',
@@ -2304,7 +2305,7 @@ export default {
       stateHalf: '恢复探测中',
       stateOpen: '熔断',
     },
-    teams: { title: '团队用量 Top5', today: '今日', empty: '暂无数据' },
+    teams: { title: '团队用量 Top5', today: '今日', empty: '暂无数据', defaultGroup: '默认分组' },
     events: {
       title: 'System Events',
       subtitle: '实时事件流',

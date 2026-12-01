@@ -1267,6 +1267,7 @@ export default {
     tagGuardrail: 'حماية',
   },
   usageStat: {
+    defaultGroup: 'المجموعة الافتراضية',
     title: 'إحصاءات الاستخدام',
     subtitle: 'تحليل تجميعي للطلبات والرموز والتكلفة حسب الوقت والنموذج والمزوّد والفريق والمفتاح',
     range: 'النطاق الزمني',
@@ -2338,7 +2339,12 @@ export default {
       stateHalf: 'استكشاف',
       stateOpen: 'مفتوح',
     },
-    teams: { title: 'أعلى 5 فرق', today: 'اليوم', empty: 'لا بيانات' },
+    teams: {
+      title: 'أعلى 5 فرق',
+      today: 'اليوم',
+      empty: 'لا بيانات',
+      defaultGroup: 'المجموعة الافتراضية',
+    },
     events: {
       title: 'أحداث النظام',
       subtitle: 'بث مباشر للأحداث',

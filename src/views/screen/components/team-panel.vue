@@ -8,7 +8,7 @@
     <div class="screen-fbody tlist">
       <div v-for="tm in rows" :key="tm.team_id" class="trow">
         <div class="tr1">
-          <span class="tn">{{ tm.team_name }}</span>
+          <span class="tn">{{ teamLabel(tm.team_id, tm.team_name) }}</span>
           <span class="tv">
             <b>{{ compactTokens(tm.total_tokens) }}</b>
             · {{ compactCost(tm.total_cost) }} · {{ compactNumber(tm.total_requests)
@@ -42,6 +42,11 @@ const rows = computed(() => {
   const max = Math.max(...raw.map((r) => r.total_tokens), 1)
   return raw.slice(0, 5).map((r) => ({ ...r, share: Math.round((r.total_tokens / max) * 100) }))
 })
+
+// 未分组桶:后端契约 team_id=0 + 空 name,按 id 判(display_name 可为空串,不能按名字判)
+function teamLabel(id: number, name: string) {
+  return id === 0 ? t('screen.teams.defaultGroup') : name
+}
 
 // 无预算接口:条形表达相对占比;≥100% 不会出现在该口径下,保留样式以防未来接预算数据
 function barColor(share: number) {

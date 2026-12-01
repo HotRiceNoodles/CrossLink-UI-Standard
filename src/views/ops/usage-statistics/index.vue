@@ -253,7 +253,8 @@ const modelRows = computed(() =>
 )
 const teamRows = computed(() =>
   teams.value.map((tm) => ({
-    name: tm.team_name,
+    // 未分组桶:后端契约 team_id=0 + 空 name,按 id 判空(名字可为空串)
+    name: tm.team_id === 0 ? t('usageStat.defaultGroup') : tm.team_name,
     requests: tm.total_requests,
     tokens: tm.total_tokens,
     cost: tm.total_cost,

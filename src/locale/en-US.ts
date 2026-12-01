@@ -1272,6 +1272,7 @@ export default {
     tagGuardrail: 'Guardrail',
   },
   usageStat: {
+    defaultGroup: 'Default Group',
     title: 'Usage Statistics',
     subtitle:
       'Aggregate analysis of requests, tokens and cost by time, model, provider, team and key',
@@ -2351,7 +2352,12 @@ export default {
       stateHalf: 'Probing',
       stateOpen: 'Open',
     },
-    teams: { title: 'Team Usage Top5', today: 'Today', empty: 'No data' },
+    teams: {
+      title: 'Team Usage Top5',
+      today: 'Today',
+      empty: 'No data',
+      defaultGroup: 'Default Group',
+    },
     events: {
       title: 'System Events',
       subtitle: 'Live event stream',
