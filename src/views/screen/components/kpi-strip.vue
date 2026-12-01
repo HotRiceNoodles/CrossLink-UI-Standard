@@ -1,7 +1,7 @@
 <template>
   <section class="screen-frame kstrip">
     <!-- 4 个英雄指标:大数字 + 环比 + 14 天 sparkline -->
-    <div v-for="h in heroes" :key="h.key" class="hero">
+    <div v-for="h in heroes" :key="h.key" class="hero" @click="openDetail(h.key)">
       <div class="ic" :style="{ background: h.color }">{{ h.glyph }}</div>
       <div class="col">
         <div class="lbl">
@@ -43,6 +43,16 @@ import { SCREEN_COLORS } from '../theme/screen-palette'
 import { compactNumber, compactTokens, compactCost } from '../theme/screen-palette'
 
 const { t, te } = useI18n()
+const openModal = inject<(type: string, arg: unknown) => void>('screenModal')
+const METRIC_BY_KEY: Record<string, 'requests' | 'tokens' | 'cost' | 'errorRate'> = {
+  req: 'requests',
+  tok: 'tokens',
+  cost: 'cost',
+  err: 'errorRate',
+}
+function openDetail(key: string) {
+  openModal?.('kpi', METRIC_BY_KEY[key])
+}
 const screenData =
   inject<ReturnType<typeof import('../composables/use-screen-data').useScreenData>>('screenData')
 

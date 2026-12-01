@@ -14,7 +14,7 @@
         </div>
       </div>
       <div class="mlist">
-        <div v-for="m in models" :key="m.model" class="mrow">
+        <div v-for="m in models" :key="m.model" class="mrow" @click="openDetail(m)">
           <span class="sw" :style="{ background: m.color }" />
           <span class="mn">
             {{ m.model }}
@@ -45,6 +45,10 @@ import {
 } from '../theme/screen-palette'
 
 const { t } = useI18n()
+const openModal = inject<(type: string, arg: unknown) => void>('screenModal')
+function openDetail(m: (typeof models.value)[number]) {
+  openModal?.('model', m)
+}
 const screenData =
   inject<ReturnType<typeof import('../composables/use-screen-data').useScreenData>>('screenData')
 
@@ -134,6 +138,7 @@ void SCREEN_COLORS
 }
 
 .mrow {
+  cursor: pointer;
   display: grid;
   grid-template-columns: 8px 1fr auto;
   gap: 8px;

@@ -6,7 +6,7 @@
       <span class="sub">{{ t('screen.teams.today') }}</span>
     </div>
     <div class="screen-fbody tlist">
-      <div v-for="tm in rows" :key="tm.team_id" class="trow">
+      <div v-for="tm in rows" :key="tm.team_id" class="trow" @click="openDetail(tm)">
         <div class="tr1">
           <span class="tn">{{ teamLabel(tm.team_id, tm.team_name) }}</span>
           <span class="tv">
@@ -34,6 +34,10 @@ import { asTeams } from '../data/sources'
 import { SCREEN_COLORS, compactNumber, compactTokens, compactCost } from '../theme/screen-palette'
 
 const { t } = useI18n()
+const openModal = inject<(type: string, arg: unknown) => void>('screenModal')
+function openDetail(tm: (typeof rows.value)[number]) {
+  openModal?.('team', tm)
+}
 const screenData =
   inject<ReturnType<typeof import('../composables/use-screen-data').useScreenData>>('screenData')
 
@@ -64,6 +68,7 @@ function barColor(share: number) {
 }
 
 .trow {
+  cursor: pointer;
   padding: 4px 8px;
 
   .tr1 {

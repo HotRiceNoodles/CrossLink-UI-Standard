@@ -16,19 +16,35 @@
         />
       </main>
       <div ref="tipRef" class="screen-tip" />
+      <ScreenModal v-model:open="modalOpen" :title="modalTitle">
+        <KpiDetail v-if="modalType === 'kpi'" :metric="kpiMetric" />
+        <ProviderDetail v-else-if="modalType === 'provider'" :provider-name="providerName" />
+        <ModelDetail
+          v-else-if="modalType === 'model' && modelArg"
+          :model="modelArg"
+          :pct="modelArg.pct"
+        />
+        <TeamDetail v-else-if="modalType === 'team' && teamArg" :team="teamArg" />
+      </ScreenModal>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, provide, onMounted, onUnmounted } from 'vue'
+import { ref, computed, provide, watch, onMounted, onUnmounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import ScreenHeader from './components/screen-header.vue'
+import ScreenModal from './components/screen-modal.vue'
+import KpiDetail from './components/detail/kpi-detail.vue'
+import ProviderDetail from './components/detail/provider-detail.vue'
+import ModelDetail from './components/detail/model-detail.vue'
+import TeamDetail from './components/detail/team-detail.vue'
+import type { ModelDistribution, TeamStat } from '@/types'
 import { useScreenScale } from './composables/use-screen-scale'
 import { useScreenData } from './composables/use-screen-data'
 import { useScreenEvents } from './data/screen-events'
 import { SCREEN_VIEWS } from './registry/widgets'
 import { asCircuits } from './data/sources'
-import { watch } from 'vue'
 
 // —— 视角:一期只有总览;后续 CEO/财务/业务 = 注册表加条目 ——
 const activeView = computed(() => SCREEN_VIEWS[0])
@@ -46,6 +62,58 @@ watch(
   () => data.store.circuits.data,
   (snap) => events.ingestCircuits(asCircuits(snap)),
 )
+
+// —— 详情弹窗:widget 点击 → openScreenModal(type, arg) ——
+type ModalType = 'kpi' | 'provider' | 'model' | 'team'
+const modalOpen = ref(false)
+const modalType = ref<ModalType | null>(null)
+const modalArg = ref<unknown>(null)
+const locateSignal = ref<string | null>(null)
+
+type KpiMetricKey = 'requests' | 'tokens' | 'cost' | 'errorRate'
+const kpiMetric = computed<KpiMetricKey>(() =>
+  modalType.value === 'kpi' ? ((modalArg.value as KpiMetricKey) ?? 'requests') : 'requests',
+)
+const providerName = computed(() =>
+  modalType.value === 'provider' ? ((modalArg.value as string) ?? '') : '',
+)
+const modelArg = computed(() =>
+  modalType.value === 'model' ? (modalArg.value as ModelDistribution & { pct: number }) : undefined,
+)
+const teamArg = computed(() =>
+  modalType.value === 'team' ? (modalArg.value as TeamStat) : undefined,
+)
+const { t } = useI18n()
+const modalTitle = computed(() => {
+  switch (modalType.value) {
+    case 'kpi':
+      return t(`screen.detail.kpiTitle.${kpiMetric.value}`)
+    case 'provider':
+      return providerName.value
+    case 'model':
+      return modelArg.value?.model ?? ''
+    case 'team':
+      return teamArg.value
+        ? teamArg.value.team_id === 0
+          ? t('screen.teams.defaultGroup')
+          : teamArg.value.team_name
+        : ''
+    default:
+      return ''
+  }
+})
+
+function openScreenModal(type: ModalType, arg: unknown) {
+  modalType.value = type
+  modalArg.value = arg
+  modalOpen.value = true
+}
+provide('screenModal', openScreenModal)
+provide('screenLocate', locateSignal)
+// 「在网络中定位」触发时收起弹窗,由 traffic-network 响应信号
+watch(locateSignal, (v) => {
+  if (v) modalOpen.value = false
+})
 
 // 面板跟随眩光:事件委托,把光标位置写成百分比 CSS 变量(相对各面板自身)
 function onFrameGlow(e: MouseEvent) {

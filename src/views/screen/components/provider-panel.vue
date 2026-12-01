@@ -12,7 +12,13 @@
       </span>
     </div>
     <div class="screen-fbody plist">
-      <div v-for="p in rows" :key="p.name" class="prow" :class="{ alert: p.state === 'open' }">
+      <div
+        v-for="p in rows"
+        :key="p.name"
+        class="prow"
+        :class="{ alert: p.state === 'open' }"
+        @click="openDetail(p.name)"
+      >
         <span class="dot" :class="p.state" />
         <span class="pn">
           {{ p.name }}
@@ -34,6 +40,10 @@ import { useI18n } from 'vue-i18n'
 import { asProviders, asCircuits } from '../data/sources'
 
 const { t } = useI18n()
+const openModal = inject<(type: string, arg: unknown) => void>('screenModal')
+function openDetail(name: string) {
+  openModal?.('provider', name)
+}
 const screenData =
   inject<ReturnType<typeof import('../composables/use-screen-data').useScreenData>>('screenData')
 
@@ -68,6 +78,7 @@ function stateText(s: string) {
 }
 
 .prow {
+  cursor: pointer;
   display: grid;
   grid-template-columns: 10px 1fr auto;
   gap: 10px;

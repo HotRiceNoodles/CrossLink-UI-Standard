@@ -52,6 +52,8 @@ import { stableColor, compactTokens, compactNumber, SCREEN_COLORS } from '../the
 const { t } = useI18n()
 const screenData =
   inject<ReturnType<typeof import('../composables/use-screen-data').useScreenData>>('screenData')
+const locateSignal = inject<import('vue').Ref<string | null>>('screenLocate')
+
 const tip = inject<{ show: (html: string, x: number, y: number) => void; hide: () => void }>(
   'screenTip',
 )
@@ -205,6 +207,8 @@ watch(layout, (l) => {
 let raf = 0
 let spinT = 0
 let hoverName: string | null = null
+// 定位信号驱动的持续高亮(供应商详情弹窗联动),优先于 hover
+let highlightName: string | null = null
 
 function pathAt(path: [number, number][], tt: number): [number, number] {
   const i = Math.min(path.length - 2, Math.max(0, Math.floor(tt * (path.length - 1))))
@@ -282,7 +286,7 @@ function linkPasses(_link: { color: string }, idx: number): boolean {
   // hover 高亮:供应商节点名匹配其颜色即可(简化:按索引对应前 N 条链路)
   const l = layout.value
   if (!l) return false
-  const node = l.nodes.find((n) => n.name === hoverName)
+  const node = l.nodes.find((n) => n.name === (highlightName ?? hoverName))
   if (!node) return false
   if (node.type === 'provider') {
     const pi = netProviders.value.findIndex((p) => p.name === node.name)
@@ -500,6 +504,23 @@ function onClick(e: MouseEvent) {
     panelNode.value = null
     return
   }
+  openNodePanel(n)
+}
+
+// 「在网络中定位」:供应商详情弹窗触发的跨模块联动
+if (locateSignal) {
+  watch(locateSignal, (name) => {
+    if (!name) return
+    const n = layout.value?.nodes.find((x) => x.name === name)
+    if (n) {
+      highlightName = name
+      openNodePanel(n)
+    }
+    locateSignal.value = null
+  })
+}
+
+function openNodePanel(n: Node) {
   if (n.type === 'provider') {
     const p = n.data as NetProvider
     panelNode.value = {
