@@ -97,6 +97,16 @@ function timeText(at: number) {
   gap: 10px;
   padding: 8px 6px;
   border-bottom: 1px solid rgba(120, 175, 255, 0.07);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    background: rgba(76, 154, 255, 0.07);
+    transform: translateX(2px);
+  }
 
   .eico {
     width: 24px;

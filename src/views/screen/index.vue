@@ -6,7 +6,7 @@
         :refresh-ms="refreshMs"
         @change-interval="onChangeInterval"
       />
-      <main class="screen-grid">
+      <main class="screen-grid" @mousemove="onFrameGlow">
         <component
           :is="w.component"
           v-for="w in activeView.widgets"
@@ -46,6 +46,16 @@ watch(
   () => data.store.circuits.data,
   (snap) => events.ingestCircuits(asCircuits(snap)),
 )
+
+// 面板跟随眩光:事件委托,把光标位置写成百分比 CSS 变量(相对各面板自身)
+function onFrameGlow(e: MouseEvent) {
+  const frame = (e.target as HTMLElement).closest?.('.screen-frame') as HTMLElement | null
+  if (!frame) return
+  const r = frame.getBoundingClientRect()
+  if (!r.width || !r.height) return
+  frame.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%')
+  frame.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%')
+}
 
 function onChangeInterval(ms: number) {
   refreshMs.value = ms
@@ -147,6 +157,11 @@ onUnmounted(() => data.stop())
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(19, 31, 55, 0.66), rgba(10, 18, 34, 0.82));
   backdrop-filter: blur(10px);
+  // hover:边框亮起 + 轻浮起 + 跟随光标的眩光(--mx/--my 由壳层事件委托写入)
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 
   &::before {
     content: '';
@@ -158,6 +173,31 @@ onUnmounted(() => data.stop())
     background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.4), transparent);
     opacity: 0.6;
     pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(
+      560px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(120, 180, 255, 0.09),
+      transparent 55%
+    );
+  }
+
+  &:hover {
+    border-color: var(--scr-line-hi);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38);
+
+    &::after {
+      opacity: 1;
+    }
   }
 }
 

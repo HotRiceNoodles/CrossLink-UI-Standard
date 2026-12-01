@@ -241,6 +241,15 @@ void te
   align-items: center;
   gap: 10px;
   padding: 2px 10px;
+  border-radius: 10px;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    background: rgba(76, 154, 255, 0.06);
+    transform: translateY(-1px);
+  }
 
   .ic {
     width: 28px;
@@ -369,6 +378,15 @@ void te
   gap: 2px;
   padding: 2px 10px;
   border-left: 2px solid var(--scr-ok);
+  border-radius: 4px;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+
+  &:hover {
+    background: rgba(76, 154, 255, 0.06);
+    transform: translateY(-1px);
+  }
 
   &.pw {
     border-left-color: var(--scr-warn);
