@@ -1,7 +1,7 @@
 <template>
   <header class="scr-header">
     <div class="brand">
-      <div class="logo-mark" />
+      <img class="logo-mark" src="@/assets/images/logo.png" alt="CrossLink" />
       <div class="bt">
         {{ t('screen.brand') }}
         <em>AI INFRASTRUCTURE</em>
@@ -120,26 +120,13 @@ const lastRefreshText = computed(() => {
   align-items: center;
   gap: 12px;
 
+  // 品牌标(与登录页同源资产):透明底,青蓝渐变与大屏主色同族
   .logo-mark {
-    width: 30px;
-    height: 30px;
-    position: relative;
+    width: 34px;
+    height: 34px;
     flex: none;
-
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 7px;
-      border: 1.5px solid var(--scr-cyan);
-      transform: rotate(45deg);
-    }
-    &::after {
-      border-color: #4c9aff;
-      transform: rotate(45deg) scale(0.62);
-      opacity: 0.85;
-    }
+    display: block;
+    filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.35));
   }
   .bt {
     font-size: 19px;
