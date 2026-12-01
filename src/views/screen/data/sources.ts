@@ -19,6 +19,7 @@ import type {
 export type SourceKey = 'stats1d' | 'daily30' | 'models1d' | 'team1d' | 'providers' | 'circuits'
 
 export interface SourceDef<T> {
+  /** 已解包:api 层 get/post 返回 ApiResponse<T>,仓库里存的是 T 本体 */
   fetcher: () => Promise<T>
   everyNTicks: number
 }
@@ -27,32 +28,32 @@ export const SOURCES: Record<SourceKey, SourceDef<unknown>> = {
   // 今日 KPI + SLA 指标(请求数/Token/成本/错误率/延迟/TTFT/缓存/活跃 Key)
   // /usage/stats 以 start_date 圈定窗口;今日 = 当地日期(后端按当地午夜切日)
   stats1d: {
-    fetcher: () => usageApi.stats({ start_date: dayjs().format('YYYY-MM-DD') }) as Promise<unknown>,
+    fetcher: async () => (await usageApi.stats({ start_date: dayjs().format('YYYY-MM-DD') })).data,
     everyNTicks: 1,
   },
   // 近 30 天趋势(请求/Token/成本,天级)
   daily30: {
-    fetcher: () => usageApi.daily({ days: 30 }) as Promise<unknown>,
+    fetcher: async () => (await usageApi.daily({ days: 30 })).data,
     everyNTicks: 20,
   },
   // 今日模型分布(调用量/Token/成本)
   models1d: {
-    fetcher: () => usageApi.models({ days: 1 }) as Promise<unknown>,
+    fetcher: async () => (await usageApi.models({ days: 1 })).data,
     everyNTicks: 1,
   },
   // 今日团队用量 Top
   team1d: {
-    fetcher: () => usageApi.teamStats({ days: 1 }) as Promise<unknown>,
+    fetcher: async () => (await usageApi.teamStats({ days: 1 })).data,
     everyNTicks: 20,
   },
   // 供应商目录(名称/启停)
   providers: {
-    fetcher: () => providerApi.list() as Promise<unknown>,
+    fetcher: async () => (await providerApi.list()).data,
     everyNTicks: 4,
   },
   // 活跃熔断快照(open/half_open);closed 是常态不返回
   circuits: {
-    fetcher: () => providerApi.circuits() as Promise<unknown>,
+    fetcher: async () => (await providerApi.circuits()).data,
     everyNTicks: 1,
   },
 }

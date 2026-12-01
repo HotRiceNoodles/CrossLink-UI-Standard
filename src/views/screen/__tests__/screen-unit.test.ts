@@ -1,6 +1,21 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { stableColor, compactNumber, compactTokens, compactCost } from '../theme/screen-palette'
 import { useScreenEvents } from '../data/screen-events'
+// 回归:d.value.filter is not a function —— fetcher 必须解包 ApiResponse,仓库只存本体
+vi.mock('@/api/usage', () => ({
+  usageApi: {
+    stats: vi.fn().mockResolvedValue({ data: { total_requests: 1 } }),
+    daily: vi.fn().mockResolvedValue({ data: [{ date: '2026-12-01' }] }),
+    models: vi.fn().mockResolvedValue({ data: [{ model: 'm' }] }),
+    teamStats: vi.fn().mockResolvedValue({ data: [{ team_id: 1 }] }),
+  },
+}))
+vi.mock('@/api/provider', () => ({
+  providerApi: {
+    list: vi.fn().mockResolvedValue({ data: [{ id: 1 }] }),
+    circuits: vi.fn().mockResolvedValue({ data: { circuits: [] } }),
+  },
+}))
 import type { ProviderCircuits } from '@/types'
 
 describe('screen-palette 格式化', () => {
@@ -102,5 +117,17 @@ describe('useScreenEvents 熔断 diff', () => {
       ev.ingestCircuits(snap([]))
     }
     expect(ev.events.length).toBeLessThanOrEqual(40)
+  })
+})
+
+describe('SOURCES fetcher 解包', () => {
+  it('仓库拿到的是 ApiResponse.data 本体,而非包装对象', async () => {
+    const { SOURCES } = await import('../data/sources')
+    expect(await SOURCES.stats1d.fetcher()).toEqual({ total_requests: 1 })
+    expect(await SOURCES.daily30.fetcher()).toEqual([{ date: '2026-12-01' }])
+    expect(await SOURCES.models1d.fetcher()).toEqual([{ model: 'm' }])
+    expect(await SOURCES.team1d.fetcher()).toEqual([{ team_id: 1 }])
+    expect(await SOURCES.providers.fetcher()).toEqual([{ id: 1 }])
+    expect(await SOURCES.circuits.fetcher()).toEqual({ circuits: [] })
   })
 })
