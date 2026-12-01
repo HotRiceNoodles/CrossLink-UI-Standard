@@ -26,7 +26,8 @@ export interface ScreenDataOptions {
  *  - stop()/start() 之间递增代数计数,陈旧响应落地时被丢弃
  */
 export function useScreenData(options: ScreenDataOptions = {}) {
-  const intervalMs = options.intervalMs ?? 15_000
+  // 可变:顶栏切换刷新频率时由 setIntervalMs 更新并重启时钟
+  let intervalMs = options.intervalMs ?? 15_000
   const store = reactive<Record<string, SourceState>>({})
   Object.keys(SOURCES).forEach((k) => {
     store[k] = { failStreak: 0, backing: false }
@@ -110,11 +111,17 @@ export function useScreenData(options: ScreenDataOptions = {}) {
     document.removeEventListener('visibilitychange', onVisible)
   }
 
-  /** 手动立即刷新(用户切换刷新频率后调用) */
+  /** 手动立即刷新(不改变周期) */
   function refreshNow() {
     stop()
     start()
   }
 
-  return { store: readonly(store), lastRefreshAt, start, stop, refreshNow, intervalMs }
+  /** 切换轮询周期并立即按新周期重启时钟 */
+  function setIntervalMs(ms: number) {
+    intervalMs = ms
+    refreshNow()
+  }
+
+  return { store: readonly(store), lastRefreshAt, start, stop, refreshNow, setIntervalMs }
 }

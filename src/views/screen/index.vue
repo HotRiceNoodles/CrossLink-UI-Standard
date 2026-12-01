@@ -49,7 +49,7 @@ watch(
 
 function onChangeInterval(ms: number) {
   refreshMs.value = ms
-  data.refreshNow()
+  data.setIntervalMs(ms)
 }
 
 // —— tooltip 通道:canvas 网络图无法用 a-tooltip,走共享浮层 ——

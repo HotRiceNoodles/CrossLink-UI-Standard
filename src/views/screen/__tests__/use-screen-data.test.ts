@@ -111,6 +111,23 @@ describe('useScreenData', () => {
     expect(d.store.stats1d.data).toBeUndefined()
   })
 
+  it('setIntervalMs 切换周期后按新周期轮询(回归:旧实现闭包捕获 15s 不变)', async () => {
+    const d = useScreenData({ intervalMs: 1000 })
+    d.start()
+    await vi.advanceTimersByTimeAsync(0)
+    const before = fetcherOf('stats1d').mock.calls.length
+
+    // 切到 5s:此后 4s 内应有 ~1 轮(旧周期 1s 会是 ~4 轮)
+    d.setIntervalMs(5000)
+    await vi.advanceTimersByTimeAsync(0) // 切换即补一轮
+    expect(fetcherOf('stats1d').mock.calls.length).toBe(before + 1)
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(fetcherOf('stats1d').mock.calls.length).toBe(before + 1)
+    await vi.advanceTimersByTimeAsync(1000) // 满 5s
+    expect(fetcherOf('stats1d').mock.calls.length).toBe(before + 2)
+    d.stop()
+  })
+
   it('document.hidden 时跳过 tick,恢复可见立即补一轮', async () => {
     const d = useScreenData({ intervalMs: 1000 })
     d.start()
