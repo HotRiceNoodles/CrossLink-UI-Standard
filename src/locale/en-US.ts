@@ -1262,6 +1262,7 @@ export default {
     apiKey: 'API Key',
     fallback: 'Fallback',
     cacheRead: 'Cache hit',
+    onlyYes: 'Only yes',
     tableTime: 'Time',
     tableModel: 'Model',
     tableModelUsed: 'Actual Model',

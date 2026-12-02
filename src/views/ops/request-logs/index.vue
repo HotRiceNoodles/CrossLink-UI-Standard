@@ -110,14 +110,14 @@
             <a-col :span="4">
               <div class="filter-item">
                 <label class="filter-label">{{ t('ops.fallback') }}</label>
+                <!-- 后端为 exact-"true" 契约：仅支持「仅看命中」，无「仅看未命中」 -->
                 <a-select
                   v-model="filter.has_fallback"
                   :placeholder="t('common.all')"
                   allow-clear
                   style="width: 100%"
                 >
-                  <a-option :value="true" :label="t('common.yes')" />
-                  <a-option :value="false" :label="t('common.no')" />
+                  <a-option :value="true" :label="t('ops.onlyYes')" />
                 </a-select>
               </div>
             </a-col>
@@ -130,8 +130,7 @@
                   allow-clear
                   style="width: 100%"
                 >
-                  <a-option :value="true" :label="t('common.yes')" />
-                  <a-option :value="false" :label="t('common.no')" />
+                  <a-option :value="true" :label="t('ops.onlyYes')" />
                 </a-select>
               </div>
             </a-col>

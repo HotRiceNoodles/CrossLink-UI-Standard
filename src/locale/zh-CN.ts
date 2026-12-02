@@ -1236,6 +1236,7 @@ export default {
     apiKey: 'API Key',
     fallback: 'Fallback',
     cacheRead: '缓存命中',
+    onlyYes: '仅看是',
     tableTime: '时间',
     tableModel: '模型',
     tableModelUsed: '实际模型',

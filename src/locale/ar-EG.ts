@@ -1257,6 +1257,7 @@ export default {
     apiKey: 'مفتاح API',
     fallback: 'التراجع',
     cacheRead: 'إصابة التخزين',
+    onlyYes: 'نعم فقط',
     tableTime: 'الوقت',
     tableModel: 'النموذج',
     tableModelUsed: 'النموذج الفعلي',
