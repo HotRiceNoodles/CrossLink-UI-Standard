@@ -121,6 +121,20 @@
                 </a-select>
               </div>
             </a-col>
+            <a-col :span="4">
+              <div class="filter-item">
+                <label class="filter-label">{{ t('ops.cacheRead') }}</label>
+                <a-select
+                  v-model="filter.has_cache_read"
+                  :placeholder="t('common.all')"
+                  allow-clear
+                  style="width: 100%"
+                >
+                  <a-option :value="true" :label="t('common.yes')" />
+                  <a-option :value="false" :label="t('common.no')" />
+                </a-select>
+              </div>
+            </a-col>
           </a-row>
         </transition>
       </div>
@@ -318,6 +332,7 @@ const filter = reactive({
   provider_id: undefined as number | undefined,
   api_key_id: undefined as number | undefined,
   has_fallback: undefined as boolean | undefined,
+  has_cache_read: undefined as boolean | undefined,
 })
 
 const advancedVisible = ref(false)
@@ -344,6 +359,7 @@ function buildQuery(): UsageQuery {
   if (filter.provider_id != null) query.provider_id = filter.provider_id
   if (filter.api_key_id != null) query.api_key_id = filter.api_key_id
   if (filter.has_fallback != null) query.has_fallback = filter.has_fallback
+  if (filter.has_cache_read != null) query.has_cache_read = filter.has_cache_read
   return query
 }
 
@@ -424,6 +440,7 @@ function resetFilter() {
   filter.provider_id = undefined
   filter.api_key_id = undefined
   filter.has_fallback = undefined
+  filter.has_cache_read = undefined
   pagination.current = 1
   fetchData()
 }

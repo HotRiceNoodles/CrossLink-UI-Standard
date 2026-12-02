@@ -379,6 +379,18 @@ export interface UsageStats {
   avg_latency_ms: number
   /** 部署唯一结算币种（单币种设计，替代原 cost_by_currency） */
   currency: string
+  // —— 缓存观测（prompt-cache / 响应缓存两套口径）——
+  cache_read_tokens?: number
+  cache_creation_tokens?: number
+  /** prompt-cache 命中请求数（cache_read_tokens > 0） */
+  cache_requests?: number
+  /** prompt-cache 折扣额（成本口径，signed）；rows=0 = 该窗口尚无记录 */
+  cache_discount?: number
+  cache_discount_rows?: number
+  /** 网关响应缓存 HIT 请求数 */
+  cache_hit_requests?: number
+  cache_hit_discount?: number
+  cache_hit_discount_rows?: number
   organization_count?: number
   member_count?: number
   total_api_keys?: number
@@ -493,6 +505,9 @@ export interface DailyTrend {
   output_tokens?: number
   reasoning_tokens?: number
   cache_read_tokens?: number
+  cache_creation_tokens?: number
+  cache_requests?: number
+  cache_discount?: number
   fallback_count_daily?: number
   retry_count_daily?: number
   guardrail_count_daily?: number
@@ -554,6 +569,8 @@ export interface UsageQuery {
   start_date?: string
   end_date?: string
   has_fallback?: boolean
+  /** 仅看 prompt-cache 命中行（cache_read_tokens > 0） */
+  has_cache_read?: boolean
   status?: string
   page?: number
   page_size?: number

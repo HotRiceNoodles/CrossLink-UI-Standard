@@ -7,6 +7,7 @@
           <a-radio value="requests">{{ t('usageStat.metricRequests') }}</a-radio>
           <a-radio value="tokens">{{ t('usageStat.metricTokens') }}</a-radio>
           <a-radio value="cost">{{ t('usageStat.metricCost') }}</a-radio>
+          <a-radio value="cache">{{ t('usageStat.metricCache') }}</a-radio>
         </a-radio-group>
       </div>
     </template>
@@ -25,7 +26,7 @@ import type { DailyTrend } from '@/types'
 const props = defineProps<{ data: DailyTrend[]; currency?: string }>()
 const { t } = useI18n()
 
-type Metric = 'requests' | 'tokens' | 'cost'
+type Metric = 'requests' | 'tokens' | 'cost' | 'cache'
 const metric = ref<Metric>('requests')
 const emit = defineEmits<{ (e: 'change', metric: Metric): void }>()
 function emitChange() {
@@ -57,10 +58,16 @@ const chartOption = computed<EChartsOption>(() => {
     secondaryName = t('usageStat.metricInputTokens')
     primarySeries = rows.map((r) => r.output_tokens ?? 0)
     secondarySeries = rows.map((r) => r.input_tokens ?? 0)
-  } else {
+  } else if (metric.value === 'cost') {
     primaryName = t('usageStat.metricCost')
     primarySeries = rows.map((r) => Number(r.cost.toFixed(4)))
     secondarySeries = []
+  } else {
+    // 缓存维度：prompt-cache 读为主序列，写为次序列（响应缓存 HIT 计数另行在面板）
+    primaryName = t('usageStat.cacheReadTokens')
+    secondaryName = t('usageStat.cacheWriteTokens')
+    primarySeries = rows.map((r) => r.cache_read_tokens ?? 0)
+    secondarySeries = rows.map((r) => r.cache_creation_tokens ?? 0)
   }
 
   const series: EChartsOption['series'] = [

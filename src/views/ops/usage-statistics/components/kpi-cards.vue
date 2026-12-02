@@ -114,6 +114,11 @@ const secondary = computed<Kpi[]>(() => {
       display: formatTokensCompact(props.stats.cache_read_tokens ?? 0),
     },
     {
+      key: 'cacheWrite',
+      label: t('usageStat.metricCacheWrite'),
+      display: formatTokensCompact(props.stats.cache_creation_tokens ?? 0),
+    },
+    {
       key: 'firstToken',
       label: t('usageStat.kpiFirstToken'),
       display: props.stats.avg_first_token_ms ? formatLatency(props.stats.avg_first_token_ms) : '-',
