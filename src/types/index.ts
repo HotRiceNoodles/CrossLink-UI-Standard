@@ -87,10 +87,21 @@ export interface InstallSummaryItem {
   param: string
   label: string
   status: string
+  value: string
+  /** 敏感参数不回传值 */
+  secret: boolean
   /** 该参数如何被部署锁定（如"一次写入,改需重新部署"） */
   locked: string
   source: string
   fix?: string
+}
+
+export interface InstallSummary {
+  items: InstallSummaryItem[]
+  /** 结算币种来源（env/config/db/default） */
+  currency_source: string
+  healthy: boolean
+  setup_wizard?: unknown
 }
 
 // GET /gateway/capabilities — 运行中网关准入的协议面（代码级表只读镜像）。

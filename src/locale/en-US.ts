@@ -1674,6 +1674,7 @@ export default {
     licenseExpiry: 'License Expiry',
     connectionStatus: 'Connection Status',
     installSummaryTitle: 'Install-time Parameters',
+    installCurrencySource: 'Currency source',
     installSummaryUnavailable: 'Install summary is unavailable',
     installParam: 'Parameter',
     installLabel: 'Label',

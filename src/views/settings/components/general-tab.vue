@@ -92,6 +92,9 @@
           <a-alert v-if="installError" type="warning">
             {{ t('settings.installSummaryUnavailable') }}
           </a-alert>
+          <div v-if="installCurrencySource && !installError" class="install-currency">
+            {{ t('settings.installCurrencySource') }}: {{ installCurrencySource }}
+          </div>
           <a-table
             v-else-if="installItems.length"
             :data="installItems"
@@ -224,6 +227,7 @@ async function handleLogContentChange(value: boolean | number | string) {
 
 // ---- 安装期参数摘要（只读）----
 const installItems = ref<InstallSummaryItem[]>([])
+const installCurrencySource = ref('')
 const installLoading = ref(false)
 const installError = ref(false)
 
@@ -232,7 +236,8 @@ async function fetchInstallSummary() {
   installError.value = false
   try {
     const res = await systemApi.installSummary()
-    installItems.value = res.data ?? []
+    installItems.value = res.data?.items ?? []
+    installCurrencySource.value = res.data?.currency_source ?? ''
   } catch {
     installError.value = true
   } finally {
@@ -267,6 +272,12 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="less">
+.install-currency {
+  margin-bottom: 8px;
+  color: var(--color-text-3);
+  font-size: 12px;
+}
+
 .page-content {
   display: flex;
   flex-direction: column;

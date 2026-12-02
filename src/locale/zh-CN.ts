@@ -1634,6 +1634,7 @@ export default {
     licenseExpiry: '授权到期时间',
     connectionStatus: '连接状态',
     installSummaryTitle: '安装期参数摘要',
+    installCurrencySource: '结算币种来源',
     installSummaryUnavailable: '安装摘要暂不可用',
     installParam: '参数',
     installLabel: '说明',

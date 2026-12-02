@@ -1664,6 +1664,7 @@ export default {
     licenseExpiry: 'انتهاء الترخيص',
     connectionStatus: 'حالة الاتصال',
     installSummaryTitle: 'معاملات التثبيت',
+    installCurrencySource: 'مصدر عملة التسوية',
     installSummaryUnavailable: 'ملخص التثبيت غير متاح',
     installParam: 'المعامل',
     installLabel: 'الوصف',
