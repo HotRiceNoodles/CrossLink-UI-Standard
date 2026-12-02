@@ -21,6 +21,16 @@ const route: RouteRecordRaw = {
       meta: { menuKey: 'safetyRules', icon: 'icon-list', requiredPermission: 'guardrail:list' },
     },
     {
+      path: 'prompt-security',
+      name: 'promptSecurity',
+      component: () => import('@/views/safety/prompt-security/index.vue'),
+      meta: {
+        menuKey: 'promptSecurity',
+        icon: 'icon-safe',
+        requiredPermission: 'guardrail:list',
+      },
+    },
+    {
       path: 'alerts',
       name: 'safetyAlerts',
       component: () => import('@/views/safety/alerts/index.vue'),
