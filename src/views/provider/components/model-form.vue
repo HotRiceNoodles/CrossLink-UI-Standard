@@ -304,6 +304,92 @@
               </a-button>
             </div>
           </a-form-item>
+          <!-- 缓存计价：prompt-cache 读/写与响应缓存 HIT 的价格乘数（须为正数；
+               留空 = 不配置，零值即“无调整”默认，非正值后端直接 400） -->
+          <a-form-item :label="t('model.extCachePricing')">
+            <a-grid :cols="24" :col-gap="12">
+              <a-grid-item :span="8">
+                <a-input-number
+                  v-model="extCache.read"
+                  :min="0.000001"
+                  :precision="6"
+                  :step="0.05"
+                  placeholder="read ×"
+                  allow-clear
+                  style="width: 100%"
+                />
+              </a-grid-item>
+              <a-grid-item :span="8">
+                <a-input-number
+                  v-model="extCache.write"
+                  :min="0.000001"
+                  :precision="6"
+                  :step="0.05"
+                  placeholder="write ×"
+                  allow-clear
+                  style="width: 100%"
+                />
+              </a-grid-item>
+              <a-grid-item :span="8">
+                <a-input-number
+                  v-model="extCache.hit"
+                  :min="0.000001"
+                  :precision="6"
+                  :step="0.05"
+                  placeholder="hit ×"
+                  allow-clear
+                  style="width: 100%"
+                />
+              </a-grid-item>
+            </a-grid>
+            <template #extra>{{ t('model.extCacheTip') }}</template>
+          </a-form-item>
+
+          <!-- 路由重试配置（in-route 覆盖；留空 = 不配置走全局默认） -->
+          <a-form-item :label="t('model.extRetry')">
+            <a-grid :cols="24" :col-gap="12">
+              <a-grid-item :span="6">
+                <a-input-number
+                  v-model="extRetry.num_retries"
+                  :min="0"
+                  :max="20"
+                  placeholder="num_retries"
+                  allow-clear
+                  style="width: 100%"
+                />
+              </a-grid-item>
+              <a-grid-item :span="6">
+                <a-select v-model="extRetry.backoff_type" placeholder="backoff_type" allow-clear>
+                  <a-option value="exponential" label="exponential" />
+                  <a-option value="fixed" label="fixed" />
+                  <a-option value="linear" label="linear" />
+                </a-select>
+              </a-grid-item>
+              <a-grid-item :span="6">
+                <a-input-number
+                  v-model="extRetry.initial_ms"
+                  :min="0"
+                  :max="60000"
+                  :step="100"
+                  placeholder="initial_ms"
+                  allow-clear
+                  style="width: 100%"
+                />
+              </a-grid-item>
+              <a-grid-item :span="6">
+                <a-input-number
+                  v-model="extRetry.max_backoff_ms"
+                  :min="0"
+                  :max="300000"
+                  :step="1000"
+                  placeholder="max_backoff_ms"
+                  allow-clear
+                  style="width: 100%"
+                />
+              </a-grid-item>
+            </a-grid>
+            <template #extra>{{ t('model.extRetryTip') }}</template>
+          </a-form-item>
         </a-collapse-item>
       </a-collapse>
 
@@ -432,6 +518,15 @@ const extAllowed = ref<string[]>([])
 const extOverrides = ref<{ temperature?: number; top_p?: number; enable_thinking?: boolean }>({})
 const extTierRows = ref<KvRow[]>([])
 const extToolRows = ref<KvRow[]>([])
+// 缓存计价乘数（正数；空 = 不配置）
+const extCache = ref<{ read?: number; write?: number; hit?: number }>({})
+// 路由重试覆盖（空 = 不配置，走全局默认）
+const extRetry = ref<{
+  num_retries?: number
+  backoff_type?: string
+  initial_ms?: number
+  max_backoff_ms?: number
+}>({})
 
 // 选项清单来自 /gateway/capabilities（与运行中网关的准入表同源，永不漂移）
 async function loadDialectParams() {
@@ -461,11 +556,21 @@ const extConfiguredCount = computed(() => {
     typeof ov.top_p === 'number',
     typeof ov.enable_thinking === 'boolean',
   ].filter(Boolean).length
+  const cacheSet = [extCache.value.read, extCache.value.write, extCache.value.hit].some(
+    (v) => typeof v === 'number',
+  )
+  const retrySet =
+    typeof extRetry.value.num_retries === 'number' ||
+    typeof extRetry.value.initial_ms === 'number' ||
+    typeof extRetry.value.max_backoff_ms === 'number' ||
+    Boolean(extRetry.value.backoff_type)
   return (
     (extAllowed.value.length ? 1 : 0) +
     overrideCount +
     (kvRowsToMap(extTierRows.value) ? 1 : 0) +
-    (kvRowsToMap(extToolRows.value) ? 1 : 0)
+    (kvRowsToMap(extToolRows.value) ? 1 : 0) +
+    (cacheSet ? 1 : 0) +
+    (retrySet ? 1 : 0)
   )
 })
 
@@ -475,6 +580,8 @@ function resetExtGovernance() {
   extOverrides.value = {}
   extTierRows.value = []
   extToolRows.value = []
+  extCache.value = {}
+  extRetry.value = {}
 }
 
 function fillExtGovernance(extra?: Record<string, unknown>) {
@@ -503,6 +610,18 @@ function fillExtGovernance(extra?: Record<string, unknown>) {
   if (tools && typeof tools === 'object') {
     extToolRows.value = Object.entries(tools).map(([key, value]) => ({ key, value }))
   }
+  const num = (v: unknown) => (typeof v === 'number' ? v : undefined)
+  extCache.value = {
+    read: num(extra.cache_read_multiplier),
+    write: num(extra.cache_write_multiplier),
+    hit: num(extra.cache_hit_multiplier),
+  }
+  extRetry.value = {
+    num_retries: num(extra.num_retries),
+    backoff_type: typeof extra.backoff_type === 'string' ? extra.backoff_type : undefined,
+    initial_ms: num(extra.initial_ms),
+    max_backoff_ms: num(extra.max_backoff_ms),
+  }
 }
 
 function kvRowsToMap(rows: KvRow[]): Record<string, number> | undefined {
@@ -529,6 +648,20 @@ function buildExtGovernance(): Record<string, unknown> {
   if (tiers) governance.service_tier_multipliers = tiers
   const tools = kvRowsToMap(extToolRows.value)
   if (tools) governance.tool_prices = tools
+  // 缓存计价（须为正数；只写已填项）
+  if (typeof extCache.value.read === 'number')
+    governance.cache_read_multiplier = extCache.value.read
+  if (typeof extCache.value.write === 'number')
+    governance.cache_write_multiplier = extCache.value.write
+  if (typeof extCache.value.hit === 'number') governance.cache_hit_multiplier = extCache.value.hit
+  // 路由重试覆盖
+  if (typeof extRetry.value.num_retries === 'number')
+    governance.num_retries = extRetry.value.num_retries
+  if (extRetry.value.backoff_type) governance.backoff_type = extRetry.value.backoff_type
+  if (typeof extRetry.value.initial_ms === 'number')
+    governance.initial_ms = extRetry.value.initial_ms
+  if (typeof extRetry.value.max_backoff_ms === 'number')
+    governance.max_backoff_ms = extRetry.value.max_backoff_ms
   return governance
 }
 
@@ -537,6 +670,13 @@ const EXT_GOVERNANCE_KEYS = [
   'request_overrides',
   'service_tier_multipliers',
   'tool_prices',
+  'cache_read_multiplier',
+  'cache_write_multiplier',
+  'cache_hit_multiplier',
+  'num_retries',
+  'backoff_type',
+  'initial_ms',
+  'max_backoff_ms',
 ]
 
 const isProviderLocked = computed(() => !props.isEdit && !!props.defaultProviderId)

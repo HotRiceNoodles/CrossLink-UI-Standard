@@ -652,6 +652,8 @@ export interface UsageLog {
   cache_hit: boolean
   /** Anthropic prompt-cache 写入 token（1.25× 输入价计费、已折入成本，单列作可观测） */
   cache_creation_tokens?: number
+  /** 缓存计价相对线性价的折扣额（cache pricing 乘数作用的结果） */
+  cache_discount?: number | null
   /** /v1/responses 直通请求的有效服务档位；空 = 默认档 / 非 responses 请求 */
   service_tier?: string
   /**

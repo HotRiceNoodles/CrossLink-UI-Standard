@@ -327,6 +327,12 @@ export default {
     extTierTip: 'responses 请求按档位乘数计价；默认 1（中性）；须为正数',
     extToolPrices: '工具计价（每工具单价）',
     extToolKeyPh: '工具名',
+    extCachePricing: '缓存计价乘数',
+    extCacheTip:
+      'prompt-cache 读/写 token 与响应缓存 HIT 相对输入价的价格乘数（如读 0.1 = 一折、写 1.25 = 1.25 倍）；须为正数，留空 = 不调整',
+    extRetry: '路由重试配置',
+    extRetryTip:
+      '该映射的重试覆盖（次数 0-20、退避 exponential/fixed/linear、初始 0-60000ms、上限 0-300000ms）；留空 = 走全局默认',
     supportsResponsesHelper:
       '开启后，/v1/responses 请求将原样透传至上游（适用于 OpenAI、Azure 等）；关闭时，请求会被翻译为 Chat Completions。仅支持该协议的供应商可开启，否则保存会被拒绝。',
     supportsResponsesIncapable:
@@ -1429,6 +1435,8 @@ export default {
     cacheCreation: '缓存写入 Token',
     cacheCreationTip:
       'Anthropic prompt-cache 写入 token；按 1.25× 输入价计费，已计入总成本，此处单列作可观测',
+    cacheDiscount: '缓存计价折扣',
+    cacheDiscountTip: '缓存乘数计价相对线性价的差额',
     security: '安全与内容',
     guardrailTriggered: 'Guardrail 触发',
     guardrailRule: 'Guardrail 规则',

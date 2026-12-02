@@ -429,6 +429,15 @@
                 </a-tooltip>
               </span>
             </div>
+            <div v-if="viewLog.cache_discount" class="detail-row">
+              <span class="detail-label">{{ t('logDetail.cacheDiscount') }}</span>
+              <span class="detail-value">
+                {{ viewLog.cache_discount }}
+                <a-tooltip :content="t('logDetail.cacheDiscountTip')">
+                  <icon-info-circle style="font-size: 12px; color: var(--color-text-4)" />
+                </a-tooltip>
+              </span>
+            </div>
           </a-card>
 
           <!-- 调用尝试（fallback 时间线；null = 干净单次成功，整卡隐藏） -->

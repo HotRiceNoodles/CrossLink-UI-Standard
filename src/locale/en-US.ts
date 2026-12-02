@@ -333,6 +333,12 @@ export default {
       'responses requests are priced by tier multiplier; default 1 (neutral); must be positive',
     extToolPrices: 'Tool prices (per tool)',
     extToolKeyPh: 'tool name',
+    extCachePricing: 'Cache pricing multipliers',
+    extCacheTip:
+      'Price multipliers for prompt-cache read/write tokens and response-cache HITs relative to the input price (e.g. read 0.1 = 10%, write 1.25 = ×1.25); must be positive, empty = no adjustment',
+    extRetry: 'Route retry config',
+    extRetryTip:
+      'Per-mapping retry overrides (retries 0-20, backoff exponential/fixed/linear, initial 0-60000ms, cap 0-300000ms); empty = global defaults',
     supportsResponsesHelper:
       'When enabled, /v1/responses requests are passed through to the upstream verbatim (e.g. OpenAI, Azure). When disabled, requests are translated to Chat Completions. Only providers that can serve the protocol accept the flag — saves are rejected otherwise.',
     supportsResponsesIncapable:
@@ -1460,6 +1466,8 @@ export default {
     cacheCreation: 'Cache write tokens',
     cacheCreationTip:
       'Anthropic prompt-cache write tokens; billed at 1.25× input price and already folded into cost — listed separately for observability',
+    cacheDiscount: 'Cache pricing discount',
+    cacheDiscountTip: 'The delta of multiplier-based cache pricing versus the linear price',
     security: 'Security',
     guardrailTriggered: 'Guardrail Triggered',
     guardrailRule: 'Guardrail Rule',

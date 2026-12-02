@@ -332,6 +332,12 @@ export default {
     extTierTip: 'تُسعَّر طلبات responses بمضاعف المستوى؛ الافتراضي 1 (محايد)؛ يجب أن يكون موجبًا',
     extToolPrices: 'أسعار الأدوات (لكل أداة)',
     extToolKeyPh: 'اسم الأداة',
+    extCachePricing: 'مضاعفات تسعير التخزين المؤقت',
+    extCacheTip:
+      'مضاعفات سعر رموز قراءة/كتابة prompt-cache وإصابات التخزين المؤقت للاستجابات نسبة إلى سعر الإدخال (قراءة 0.1 = 10%، كتابة 1.25)؛ يجب أن تكون موجبة، فارغ = بلا تعديل',
+    extRetry: 'إعداد إعادة محاولة المسار',
+    extRetryTip:
+      'تجاوزات إعادة المحاولة لهذا الـmapping (عدد 0-20، تراجع exponential/fixed/linear، بداية 0-60000ms، سقف 0-300000ms)؛ فارغ = الافتراضي العام',
     supportsResponsesHelper:
       'عند التفعيل، تُمرَّر طلبات /v1/responses إلى المنبع كما هي (مثل OpenAI وAzure). عند التعطيل، تُترجَم الطلبات إلى Chat Completions. يقبل المزوّدون القادرون على البروتوكول هذا الخيار فقط — وإلا يُرفض الحفظ.',
     supportsResponsesIncapable:
@@ -1452,6 +1458,8 @@ export default {
     cacheCreation: 'رموز كتابة التخزين المؤقت',
     cacheCreationTip:
       'رموز كتابة Anthropic prompt-cache؛ تُحسب بسعر الإدخال × 1.25 ومضمّنة في التكلفة — تُعرض منفصلة للرصد',
+    cacheDiscount: 'خصم تسعير التخزين المؤقت',
+    cacheDiscountTip: 'فرق التسعير بالمضاعفات مقابل السعر الخطي',
     security: 'الأمان',
     guardrailTriggered: 'تم تفعيل الحماية',
     guardrailRule: 'قاعدة الحماية',
