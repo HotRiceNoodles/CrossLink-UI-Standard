@@ -1482,6 +1482,12 @@ export default {
     toolsRequested: 'Requested',
     toolsExecuted: 'Executed',
     toolsCost: 'Tool pricing',
+    cacheReadTokens: 'Cache read tokens',
+    promptCacheHit: 'upstream cache hit',
+    cacheReadTip:
+      'Tokens served from the upstream KV cache for this request (>0 = a hit, priced by the read multiplier)',
+    cacheHitTip:
+      'Gateway response-cache hit: a prior response is reused verbatim, the upstream is not called',
     cacheCreation: 'Cache write tokens',
     cacheCreationTip:
       'Anthropic prompt-cache write tokens; billed at 1.25× input price and already folded into cost — listed separately for observability',

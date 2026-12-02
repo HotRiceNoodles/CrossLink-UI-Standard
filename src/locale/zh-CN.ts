@@ -1450,6 +1450,10 @@ export default {
     toolsRequested: '请求的工具',
     toolsExecuted: '执行的工具',
     toolsCost: '工具计价',
+    cacheReadTokens: '缓存读取 Token',
+    promptCacheHit: '上游缓存命中',
+    cacheReadTip: '本次请求从上游 KV 缓存读取的 token 数（>0 即命中，按读乘数计价）',
+    cacheHitTip: '网关响应缓存命中：完整复用先前响应，不再访问上游',
     cacheCreation: '缓存写入 Token',
     cacheCreationTip:
       'Anthropic prompt-cache 写入 token；按 1.25× 输入价计费，已计入总成本，此处单列作可观测',

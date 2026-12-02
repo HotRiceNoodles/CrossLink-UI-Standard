@@ -358,7 +358,12 @@
               </span>
             </div>
             <div class="detail-row">
-              <span class="detail-label">{{ t('logDetail.cacheHit') }}</span>
+              <span class="detail-label">
+                {{ t('logDetail.cacheHit') }}
+                <a-tooltip :content="t('logDetail.cacheHitTip')">
+                  <icon-info-circle style="font-size: 12px; color: var(--color-text-4)" />
+                </a-tooltip>
+              </span>
               <span class="detail-value">
                 <a-tag v-if="viewLog.cache_hit" color="green" size="small">
                   {{ t('common.yes') }}
@@ -418,6 +423,16 @@
                     </a-tag>
                   </div>
                 </template>
+              </span>
+            </div>
+            <div v-if="viewLog.cache_read_tokens" class="detail-row">
+              <span class="detail-label">{{ t('logDetail.cacheReadTokens') }}</span>
+              <span class="detail-value">
+                <a-tag color="green" size="small">{{ t('logDetail.promptCacheHit') }}</a-tag>
+                {{ viewLog.cache_read_tokens }}
+                <a-tooltip :content="t('logDetail.cacheReadTip')">
+                  <icon-info-circle style="font-size: 12px; color: var(--color-text-4)" />
+                </a-tooltip>
               </span>
             </div>
             <div v-if="viewLog.cache_creation_tokens" class="detail-row">
