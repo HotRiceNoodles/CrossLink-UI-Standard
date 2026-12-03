@@ -151,6 +151,24 @@ const secondaryMetrics = computed<SecMetric[]>(() => {
       display: `${((s.error_rate ?? 0) * 100).toFixed(2)}%`,
     },
     {
+      icon: 'icon-storage',
+      tone: 'green',
+      label: t('dashboard.cacheHitRate'),
+      display:
+        s.total_requests > 0
+          ? `${(((s.cache_requests ?? 0) / s.total_requests) * 100).toFixed(1)}%`
+          : '—',
+    },
+    {
+      icon: 'icon-sync',
+      tone: 'blue',
+      label: t('dashboard.respCacheHitRate'),
+      display:
+        s.total_requests > 0
+          ? `${(((s.cache_hit_requests ?? 0) / s.total_requests) * 100).toFixed(1)}%`
+          : '—',
+    },
+    {
       icon: 'icon-safe',
       tone: 'orange',
       label: t('dashboard.activeKeys'),

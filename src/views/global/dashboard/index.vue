@@ -75,6 +75,17 @@
             <span class="global-dashboard__stat-label">{{ t('globalDashboard.statTokens') }}</span>
           </div>
         </div>
+        <div class="global-dashboard__stat-item">
+          <div class="global-dashboard__stat-icon global-dashboard__stat-icon--green">
+            <icon-sync />
+          </div>
+          <div class="global-dashboard__stat-info">
+            <span class="global-dashboard__stat-value">{{ cacheHitRate }}</span>
+            <span class="global-dashboard__stat-label">
+              {{ t('globalDashboard.statCacheHitRate') }}
+            </span>
+          </div>
+        </div>
       </div>
 
       <!-- Trend Chart -->
@@ -148,6 +159,12 @@ const displayKeyCount = computed(
   () =>
     usageStats.value.total_api_keys ?? orgs.value.reduce((sum, o) => sum + (o.key_count ?? 0), 0),
 )
+
+const cacheHitRate = computed(() => {
+  const total = usageStats.value.total_requests
+  if (!total) return '—'
+  return `${(((usageStats.value.cache_requests ?? 0) / total) * 100).toFixed(1)}%`
+})
 
 const currencySymbol = computed(() => {
   // 单币种设计：stats.currency 即部署唯一结算币种

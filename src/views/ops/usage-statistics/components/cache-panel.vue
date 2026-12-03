@@ -7,60 +7,63 @@
       </a-tooltip>
     </template>
 
-    <a-row :gutter="16">
-      <!-- Prompt-cache（上游 KV 缓存） -->
-      <a-col :span="14">
-        <div class="cache-section">
-          <div class="cache-section-title">{{ t('usageStat.promptCache') }}</div>
-          <a-descriptions :column="3" size="small" bordered>
-            <a-descriptions-item :label="t('usageStat.cacheReadTokens')">
-              {{ formatTokensCompact(stats.cache_read_tokens ?? 0) }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="t('usageStat.cacheWriteTokens')">
-              {{ formatTokensCompact(stats.cache_creation_tokens ?? 0) }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="t('usageStat.cacheHitRate')">
-              {{ cacheRate }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="t('usageStat.cacheRequests')">
-              {{ stats.cache_requests ?? 0 }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="t('usageStat.cacheDiscount')" :span="2">
-              <template v-if="(stats.cache_discount_rows ?? 0) > 0">
-                {{ symbol }}{{ (stats.cache_discount ?? 0).toFixed(4) }}
-                <span class="muted">
-                  （{{ t('usageStat.discountRows', [stats.cache_discount_rows ?? 0]) }}）
-                </span>
-              </template>
-              <a-tooltip v-else :content="t('usageStat.discountNotRecorded')">
-                <span class="muted">—</span>
-              </a-tooltip>
-            </a-descriptions-item>
-          </a-descriptions>
+    <!-- 命中率是客户视角的核心指标：两个大数字优先展示 -->
+    <div class="rate-row">
+      <div class="rate-block">
+        <div class="rate-value">{{ promptCacheRate }}</div>
+        <div class="rate-label">{{ t('usageStat.promptCache') }}</div>
+        <div class="rate-sub">
+          {{ t('usageStat.cacheRequests') }}: {{ stats.cache_requests ?? 0 }} /
+          {{ stats.total_requests }}
         </div>
-      </a-col>
+      </div>
+      <a-divider direction="vertical" style="height: 64px" />
+      <div class="rate-block">
+        <div class="rate-value">{{ respCacheRate }}</div>
+        <div class="rate-label">{{ t('usageStat.responseCache') }}</div>
+        <div class="rate-sub">
+          {{ t('usageStat.cacheHitRequests') }}: {{ stats.cache_hit_requests ?? 0 }} /
+          {{ stats.total_requests }}
+        </div>
+      </div>
+      <a-divider direction="vertical" style="height: 64px" />
+      <!-- 折扣为客户省钱口径,与命中率并列;token 量降为辅助 -->
+      <div class="rate-block">
+        <div class="rate-value">{{ discountDisplay }}</div>
+        <div class="rate-label">{{ t('usageStat.savingsLabel') }}</div>
+        <div class="rate-sub">
+          <template v-if="(stats.cache_discount_rows ?? 0) > 0">
+            {{ t('usageStat.discountRows', [stats.cache_discount_rows ?? 0]) }}
+          </template>
+          <a-tooltip v-else :content="t('usageStat.discountNotRecorded')">
+            <span class="muted">{{ t('usageStat.notRecorded') }}</span>
+          </a-tooltip>
+        </div>
+      </div>
+    </div>
 
-      <!-- 响应缓存（网关侧） -->
-      <a-col :span="10">
-        <div class="cache-section">
-          <div class="cache-section-title">{{ t('usageStat.responseCache') }}</div>
-          <a-descriptions :column="1" size="small" bordered>
-            <a-descriptions-item :label="t('usageStat.cacheHitRequests')">
-              {{ stats.cache_hit_requests ?? 0 }}
-            </a-descriptions-item>
-            <a-descriptions-item :label="t('usageStat.cacheHitDiscount')">
-              <template v-if="(stats.cache_hit_discount_rows ?? 0) > 0">
-                {{ symbol }}{{ (stats.cache_hit_discount ?? 0).toFixed(4) }}
-              </template>
-              <a-tooltip v-else :content="t('usageStat.discountNotRecorded')">
-                <span class="muted">—</span>
-              </a-tooltip>
-            </a-descriptions-item>
-          </a-descriptions>
-          <div class="cache-note">{{ t('usageStat.responseCacheNote') }}</div>
-        </div>
-      </a-col>
-    </a-row>
+    <!-- token 明细:折叠弱化,关心的用户展开看 -->
+    <a-collapse :default-active-key="[]" :bordered="false" class="token-detail">
+      <a-collapse-item key="tokens" :header="t('usageStat.tokenDetail')">
+        <a-descriptions :column="4" size="small" bordered>
+          <a-descriptions-item :label="t('usageStat.cacheReadTokens')">
+            {{ formatTokensCompact(stats.cache_read_tokens ?? 0) }}
+          </a-descriptions-item>
+          <a-descriptions-item :label="t('usageStat.cacheWriteTokens')">
+            {{ formatTokensCompact(stats.cache_creation_tokens ?? 0) }}
+          </a-descriptions-item>
+          <a-descriptions-item :label="t('usageStat.cacheHitDiscount')">
+            <template v-if="(stats.cache_hit_discount_rows ?? 0) > 0">
+              {{ symbol }}{{ (stats.cache_hit_discount ?? 0).toFixed(4) }}
+            </template>
+            <span v-else class="muted">—</span>
+          </a-descriptions-item>
+          <a-descriptions-item :label="t('usageStat.responseCacheNote')">
+            <span class="muted">{{ t('usageStat.hitSkipsUpstream') }}</span>
+          </a-descriptions-item>
+        </a-descriptions>
+      </a-collapse-item>
+    </a-collapse>
   </a-card>
 </template>
 
@@ -76,29 +79,68 @@ const { t } = useI18n()
 
 const symbol = computed(() => getCurrencySymbol(props.stats.currency))
 
+function rate(hit: number | undefined, total: number): string {
+  if (!total) return '—'
+  return `${((hit ?? 0) / total) * 100 >= 10 ? '' : ''}${(((hit ?? 0) / total) * 100).toFixed(1)}%`
+}
+
 // prompt-cache 命中率 = 命中请求数 / 总请求数
-const cacheRate = computed(() => {
-  const total = props.stats.total_requests
-  if (!total) return '-'
-  return `${(((props.stats.cache_requests ?? 0) / total) * 100).toFixed(2)}%`
+const promptCacheRate = computed(() => rate(props.stats.cache_requests, props.stats.total_requests))
+// 响应缓存命中率 = 网关 HIT 请求数 / 总请求数
+const respCacheRate = computed(() =>
+  rate(props.stats.cache_hit_requests, props.stats.total_requests),
+)
+
+// 节省金额 = prompt-cache 折扣 + 响应缓存 HIT 折扣(均为成本口径)
+const discountDisplay = computed(() => {
+  const rows = (props.stats.cache_discount_rows ?? 0) + (props.stats.cache_hit_discount_rows ?? 0)
+  if (!rows) return symbol.value + '0'
+  const sum = (props.stats.cache_discount ?? 0) + (props.stats.cache_hit_discount ?? 0)
+  return `${symbol.value}${sum.toFixed(4)}`
 })
 </script>
 
 <style scoped lang="less">
 .cache-panel {
-  .cache-section-title {
+  .rate-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0 8px;
+  }
+
+  .rate-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 20px;
+
+    &:first-child {
+      padding-left: 0;
+    }
+  }
+
+  .rate-value {
+    font-size: 28px;
     font-weight: 600;
-    margin-bottom: 8px;
+    line-height: 1.2;
+    color: var(--color-text-1);
   }
 
-  .cache-section {
-    height: 100%;
+  .rate-label {
+    font-size: 13px;
+    color: var(--color-text-2);
   }
 
-  .cache-note {
-    margin-top: 8px;
-    color: var(--color-text-3);
+  .rate-sub {
     font-size: 12px;
+    color: var(--color-text-4);
+  }
+
+  .token-detail {
+    :deep(.arco-collapse-item-content) {
+      padding-top: 0;
+    }
   }
 
   .muted {

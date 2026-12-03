@@ -50,6 +50,20 @@
               <span class="detail-label">{{ t('logDetail.agentType') }}</span>
               <span class="detail-value">{{ viewLog.agent_type }}</span>
             </div>
+
+            <!-- 缓存命中:客户视角核心指标,突出展示(命中率大徽标;未命中弱化) -->
+            <div v-if="cacheHitBadge" class="cache-banner" :class="cacheHitBadge.cls">
+              <icon-storage class="cache-banner-icon" />
+              <div class="cache-banner-body">
+                <span class="cache-banner-rate">{{ cacheHitBadge.rate }}</span>
+                <span class="cache-banner-label">{{ cacheHitBadge.label }}</span>
+              </div>
+              <span class="cache-banner-detail">{{ cacheHitBadge.detail }}</span>
+            </div>
+            <div v-else-if="hasAnyCacheSignal" class="cache-banner cache-banner--none">
+              <icon-storage class="cache-banner-icon" />
+              <span class="cache-banner-label">{{ t('logDetail.cacheNone') }}</span>
+            </div>
           </a-card>
 
           <!-- 错误详情（失败行才有；错误信息集中此卡，含从基本信息移入的错误类型） -->
@@ -357,20 +371,6 @@
                 <span v-else>0</span>
               </span>
             </div>
-            <div class="detail-row">
-              <span class="detail-label">
-                {{ t('logDetail.cacheHit') }}
-                <a-tooltip :content="t('logDetail.cacheHitTip')">
-                  <icon-info-circle style="font-size: 12px; color: var(--color-text-4)" />
-                </a-tooltip>
-              </span>
-              <span class="detail-value">
-                <a-tag v-if="viewLog.cache_hit" color="green" size="small">
-                  {{ t('common.yes') }}
-                </a-tag>
-                <a-tag v-else color="gray" size="small">{{ t('common.no') }}</a-tag>
-              </span>
-            </div>
             <div v-if="viewLog.service_tier" class="detail-row">
               <span class="detail-label">{{ t('logDetail.serviceTier') }}</span>
               <span class="detail-value">
@@ -423,16 +423,6 @@
                     </a-tag>
                   </div>
                 </template>
-              </span>
-            </div>
-            <div v-if="viewLog.cache_read_tokens" class="detail-row">
-              <span class="detail-label">{{ t('logDetail.cacheReadTokens') }}</span>
-              <span class="detail-value">
-                <a-tag color="green" size="small">{{ t('logDetail.promptCacheHit') }}</a-tag>
-                {{ viewLog.cache_read_tokens }}
-                <a-tooltip :content="t('logDetail.cacheReadTip')">
-                  <icon-info-circle style="font-size: 12px; color: var(--color-text-4)" />
-                </a-tooltip>
               </span>
             </div>
             <div v-if="viewLog.cache_creation_tokens" class="detail-row">
@@ -688,6 +678,41 @@ const toolCostEntries = computed<[string, number][]>(() => {
   return Object.entries(v.cost ?? {}).filter(([, c]) => typeof c === 'number')
 })
 
+// 缓存命中徽标:优先展示命中率(token 口径 = 读取 / (输入+读取)),未命中时弱化
+const hasAnyCacheSignal = computed(() => {
+  const log = viewLog.value
+  if (!log) return false
+  return Boolean(log.cache_hit || log.cache_read_tokens || log.cache_creation_tokens)
+})
+
+const cacheHitBadge = computed(() => {
+  const log = viewLog.value
+  if (!log) return null
+  // 网关响应缓存:整条复用,命中率 100%
+  if (log.cache_hit) {
+    return {
+      cls: 'cache-banner--full',
+      rate: '100%',
+      label: t('logDetail.cacheHitFull'),
+      detail: t('logDetail.cacheHitFullDetail'),
+    }
+  }
+  // prompt-cache:按 token 口径计算命中率
+  const read = log.cache_read_tokens ?? 0
+  const input = log.input_tokens ?? 0
+  if (read > 0) {
+    const base = input + read
+    const pctValue = base > 0 ? (read / base) * 100 : 0
+    return {
+      cls: pctValue >= 50 ? 'cache-banner--high' : 'cache-banner--low',
+      rate: `${pctValue.toFixed(1)}%`,
+      label: t('logDetail.promptCacheHit'),
+      detail: t('logDetail.cacheBannerDetail', [read, input]),
+    }
+  }
+  return null
+})
+
 const hasTokenAnalysis = computed(() => {
   const log = viewLog.value
   if (!log) return false
@@ -834,6 +859,57 @@ function formatTime(val: string) {
 </script>
 
 <style scoped lang="less">
+.cache-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: var(--cl-radius-lg, 8px);
+
+  .cache-banner-icon {
+    font-size: 22px;
+  }
+
+  .cache-banner-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cache-banner-rate {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .cache-banner-label {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  .cache-banner-detail {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.75;
+  }
+}
+
+.cache-banner--full,
+.cache-banner--high {
+  background: rgba(var(--green-1), 0.9);
+  color: rgb(var(--green-6));
+}
+
+.cache-banner--low {
+  background: rgba(var(--orange-1), 0.9);
+  color: rgb(var(--orange-6));
+}
+
+.cache-banner--none {
+  background: var(--color-fill-2);
+  color: var(--color-text-3);
+}
+
 .tools-line {
   display: flex;
   align-items: center;
