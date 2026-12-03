@@ -157,6 +157,11 @@
         <!-- KPI -->
         <KpiCards :stats="stats" />
         <CachePanel :stats="stats" />
+        <PlanSummaryPanel
+          :start-date="dateBounds.start_date"
+          :end-date="dateBounds.end_date"
+          :currency="stats.currency"
+        />
 
         <!-- Trend -->
         <UsageTrendChart :data="daily" :currency="trendCurrency" class="section" />
@@ -216,6 +221,7 @@ import { RANGE_OPTIONS } from '@/views/dashboard/composables/use-range'
 import { logger } from '@/logger'
 import KpiCards from './components/kpi-cards.vue'
 import CachePanel from './components/cache-panel.vue'
+import PlanSummaryPanel from './components/plan-summary-panel.vue'
 import UsageTrendChart from './components/usage-trend-chart.vue'
 import DistributionTable from './components/distribution-table.vue'
 import RoutingPanel from './components/routing-panel.vue'
@@ -229,6 +235,7 @@ const route = useRoute()
 const {
   range,
   days,
+  dateBounds,
   filter,
   stats,
   daily,

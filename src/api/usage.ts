@@ -9,6 +9,7 @@ import type {
   UsageQuery,
   UsageLog,
   KeyUsageSummary,
+  PlanSummaryResponse,
 } from '@/types'
 
 /** 从 Content-Disposition 解析 filename，失败回退默认名。 */
@@ -20,6 +21,12 @@ function parseFilename(disposition: unknown, fallback: string): string {
 export const usageApi = {
   // GET /keys/usage-summary — per-key day/week/month 聚合（key 列表预算进度列）
   keyUsageSummary: () => get<KeyUsageSummary[]>('/keys/usage-summary'),
+
+  // 套餐执行报表:按供应商的 in-plan/溢出/亲和/prompt-cache 视角(排除 test 流量)
+  planSummary: (params?: { provider_id?: number; start_date?: string; end_date?: string }) =>
+    get<PlanSummaryResponse>('/usage/plan-summary', {
+      ...params,
+    } as Record<string, unknown>),
   stats: (params?: UsageQuery) =>
     get<UsageStats>('/usage/stats', params as Record<string, unknown>),
   daily: (params?: UsageQuery & { days?: number }) =>

@@ -189,3 +189,30 @@ export interface BatchSyncResult {
   catalog_updated: boolean
   wildcard_enabled: boolean
 }
+
+// ---- 套餐执行报表(GET /usage/plan-summary)----
+// 聚合排除 route_type='test';accounts 为持久化状态(非实时)
+export interface PlanPoolSummaryRow {
+  provider_id: number
+  provider_name: string
+  accounts: { total: number; enabled: number; cooling_down: number }
+  requests: number
+  in_plan_requests: number
+  failed_requests: number
+  overflow_requests: number
+  overflow_rate: number
+  overflow_cost: number
+  /** 池内账号 quota_config.monthly_fee 之和 */
+  monthly_fee: number
+  affinity: { hits: number; misses: number; hit_rate: number }
+  prompt_cache: { hit_rate: number }
+  input_tokens: number
+  cache_read_tokens: number
+}
+
+export interface PlanSummaryResponse {
+  server_now: string
+  from: string
+  to: string
+  pools: PlanPoolSummaryRow[]
+}

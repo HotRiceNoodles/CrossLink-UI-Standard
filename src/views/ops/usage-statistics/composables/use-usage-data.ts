@@ -108,6 +108,7 @@ export function useUsageData(tFail: () => string) {
   return {
     range,
     days,
+    dateBounds,
     filter,
     stats,
     daily,
