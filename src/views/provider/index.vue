@@ -153,6 +153,7 @@
           @delete-provider="handleDeleteProvider"
           @add-model="openModelCreate"
           @remote-models="openRemoteModels"
+          @account-pool="openAccountPool"
           @edit-model="openModelEdit"
           @delete-model="handleDeleteModel"
         />
@@ -213,6 +214,13 @@
       :default-provider-id="modelFormDefaultProviderId"
       @update:visible="modelFormVisible = $event"
       @success="onModelFormSuccess"
+    />
+
+    <!-- 账号池(plan-pool):多账号按套餐路由的管理面 -->
+    <AccountPoolDrawer
+      v-model:visible="poolVisible"
+      :provider="poolProvider"
+      @models-synced="fetchData"
     />
 
     <!-- 远端模型目录导入：拉取上游列表，勾选后批量创建映射。
@@ -346,6 +354,7 @@ import ProviderCard from './components/provider-card.vue'
 import EmptyState from '@/components/empty-state.vue'
 import ProviderForm from './components/provider-form.vue'
 import ModelForm from './components/model-form.vue'
+import AccountPoolDrawer from './components/account-pool-drawer.vue'
 import { ONBOARDING_EVENT, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
 
 const { loading, setLoading } = useLoading(false)
@@ -650,6 +659,15 @@ async function resetCircuit(record: ProviderCircuit) {
   } catch {
     Message.error(t('common.operationFail'))
   }
+}
+
+// ---- 账号池(plan-pool)入口 ----
+const poolVisible = ref(false)
+const poolProvider = ref<Provider | null>(null)
+
+function openAccountPool(provider: Provider) {
+  poolProvider.value = provider
+  poolVisible.value = true
 }
 
 // ---- 远端模型目录导入（/providers/:id/models/remote）----

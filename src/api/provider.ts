@@ -5,6 +5,15 @@ import type {
   Adapter,
   ProviderCircuits,
   RemoteModelsResult,
+  AccountInput,
+  AccountPoolResponse,
+  ProviderAccount,
+  AccountBatchInput,
+  AccountBatchResult,
+  AccountTestResult,
+  BatchSyncInput,
+  BatchSyncResult,
+  PlanPreset,
 } from '@/types'
 
 export interface TestResult {
@@ -34,6 +43,44 @@ export const providerApi = {
 
   // 保存态供应商的远端模型目录（服务端解析已存密钥；失败也返回 200）
   remoteModels: (id: number) => post<RemoteModelsResult>(`/providers/${id}/models/remote`),
+
+  // ---- 计划池(plan-pool):供应商须开启 extra_config.plan_mode ----
+  // 套餐预设目录(厂商/档位/配额模板/月费)
+  planPresets: () => get<PlanPreset[]>('/providers/plan-presets'),
+
+  // 账号列表 + 汇总 + plan_mode 状态(plan_mode 关闭时 409 plan_mode_disabled)
+  accounts: (id: number) => get<AccountPoolResponse>(`/providers/${id}/accounts`),
+
+  createAccount: (id: number, data: AccountInput) =>
+    post<ProviderAccount>(`/providers/${id}/accounts`, data),
+
+  // 批量导入:lines 每行 "name,key" 或 "key";结果含 skipped/errors 明细
+  batchCreateAccounts: (id: number, data: AccountBatchInput) =>
+    post<AccountBatchResult>(`/providers/${id}/accounts/batch`, data),
+
+  // 更新:api_key 留空保留原密钥
+  updateAccount: (id: number, accountId: number, data: AccountInput) =>
+    put<ProviderAccount>(`/providers/${id}/accounts/${accountId}`, data),
+
+  deleteAccount: (id: number, accountId: number) =>
+    del<void>(`/providers/${id}/accounts/${accountId}`),
+
+  // 单账号连通性测试(空 model → 该供应商第一个模型)
+  testAccount: (id: number, accountId: number, model?: string) =>
+    post<AccountTestResult>(
+      `/providers/${id}/accounts/${accountId}/test`,
+      model ? { model } : undefined,
+    ),
+
+  // 管理员重置冷却(下次真实失败会重新冷却)
+  resetAccountCooldown: (id: number, accountId: number) =>
+    post<{ cleared: boolean; account_id: number }>(
+      `/providers/${id}/accounts/${accountId}/reset-cooldown`,
+    ),
+
+  // 从账号池批量同步/更新模型映射(支持通配符,需 wildcard 权限)
+  batchSyncModels: (id: number, data: BatchSyncInput) =>
+    post<BatchSyncResult>(`/providers/${id}/models/batch-sync`, data),
   adapters: async () => {
     const res = await get<Record<string, unknown>[]>('/adapters')
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
