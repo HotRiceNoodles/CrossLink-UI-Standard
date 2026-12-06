@@ -660,6 +660,18 @@ export default {
     members: {
       title: 'Members',
       allMembers: 'All Members',
+      orphanAction: 'Clean orphaned keys',
+      orphanTitle: 'Revoke keys of inactive creators',
+      orphanTip:
+        'Keys created before the disable cascade still serve traffic; this reports keys whose creator is disabled or deleted, then revokes them after confirmation.',
+      orphanNone: 'Nothing to clean.',
+      orphanSummary: '{0} inactive creator(s) still hold {1} active key(s)',
+      orphanKeys: 'Active keys',
+      orphanDeleted: 'deleted',
+      orphanApply: 'Revoke {0} key(s)',
+      orphanApplyTip: 'These keys stop working immediately; no bulk restore. Proceed?',
+      orphanDone: '{0} key(s) revoked',
+      orphanFailures: 'Failed for these users',
       noTeam: 'Unassigned',
       createTeam: 'Create Team',
       editTeam: 'Edit Team',
@@ -2645,6 +2657,9 @@ export default {
       title: 'System Events',
       subtitle: 'Live event stream',
       empty: 'No events — running smoothly',
+      // Event detail suffixes (used by the circuit-snapshot diff)
+      probing: 'probing',
+      recovered: 'recovered',
       type: {
         circuitOpen: 'Circuit open',
         circuitHalfOpen: 'Probing',

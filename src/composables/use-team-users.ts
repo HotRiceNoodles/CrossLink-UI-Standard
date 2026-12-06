@@ -55,8 +55,8 @@ export function useTeamUsers() {
     loadingUsers.value = true
     try {
       if (selectedTeamId.value === null) {
-        // 全部成员 → GET /users
-        const res = await authUserApi.list()
+        // 全部成员 → GET /users(含停用:停用用户保持可见,行内可重新启用)
+        const res = await authUserApi.list({ include_disabled: true })
         userRows.value = mapAuthUsers(res.data)
       } else {
         // 团队成员 → GET /teams/:id/members

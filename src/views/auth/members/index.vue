@@ -17,6 +17,18 @@
       </a-select>
     </div>
 
+    <div class="page-toolbar">
+      <a-button size="small" @click="refreshAll">
+        <template #icon><icon-refresh /></template>
+        {{ t('common.refresh') }}
+      </a-button>
+      <!-- 失效创建者密钥清理(企业版端点;权限不足时后端 403/404) -->
+      <a-button v-if="canCleanOrphans" size="small" @click="orphanVisible = true">
+        <template #icon><icon-safe /></template>
+        {{ t('auth.members.orphanAction') }}
+      </a-button>
+    </div>
+
     <div class="members-layout">
       <!-- Left panel: team list -->
       <team-list-panel
@@ -56,6 +68,9 @@
         />
       </div>
     </div>
+
+    <!-- 失效创建者密钥清理:两阶段(先盘点后停用) -->
+    <orphaned-keys-modal v-model:visible="orphanVisible" />
 
     <!-- User form drawer -->
     <user-form-drawer
@@ -103,7 +118,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
+import { useUserStore } from '@/store'
 import { useI18n } from 'vue-i18n'
 import { Message, Modal } from '@arco-design/web-vue'
 import { authUserApi, roleApi, teamApi } from '@/api/rbac'
@@ -114,6 +130,7 @@ import type { UserRow } from '@/composables/use-team-users'
 
 import TeamListPanel from './components/team-list-panel.vue'
 import TeamHeader from './components/team-header.vue'
+import OrphanedKeysModal from './components/orphaned-keys-modal.vue'
 import UserTable from './components/user-table.vue'
 import UserFormDrawer from './components/user-form-drawer.vue'
 import TeamFormDrawer from './components/team-form-drawer.vue'
@@ -121,6 +138,11 @@ import MoveUserModal from './components/move-user-modal.vue'
 import ResetPasswordModal from './components/reset-password-modal.vue'
 
 const { t } = useI18n()
+
+const userStore = useUserStore()
+// 企业版 user:update 才有该端点;社区版隐藏入口
+const canCleanOrphans = computed(() => userStore.hasPermission('user:update'))
+const orphanVisible = ref(false)
 
 // ─── Team-users composable ───
 const {
@@ -397,6 +419,12 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
+.page-toolbar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
 .members-page {
   height: 100%;
   display: flex;

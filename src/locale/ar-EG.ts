@@ -653,6 +653,18 @@ export default {
     members: {
       title: 'الأعضاء',
       allMembers: 'جميع الأعضاء',
+      orphanAction: 'تنظيف المفاتيح اليتيمة',
+      orphanTitle: 'إبطال مفاتيح منشئين غير نشطين',
+      orphanTip:
+        'المفاتيح المنشأة قبل تعطيل المنشئ ما زالت تعمل; يعرض هذا المفاتيح التي منشئها معطل أو محذوف ثم يبطلها بعد التأكيد.',
+      orphanNone: 'لا شيء للتنظيف.',
+      orphanSummary: '{0} منشئًا غير نشط ما زال يملك {1} مفتاحًا نشطًا',
+      orphanKeys: 'مفاتيح نشطة',
+      orphanDeleted: 'محذوف',
+      orphanApply: 'إبطال {0} مفتاحًا',
+      orphanApplyTip: 'تتوقف هذه المفاتيح فورًا; لا استرجاع جماعي. متابعة؟',
+      orphanDone: 'أُبطل {0} مفتاحًا',
+      orphanFailures: 'فشل لهؤلاء المستخدمين',
       noTeam: 'غير مُسنَد',
       createTeam: 'إنشاء فريق',
       editTeam: 'تعديل الفريق',
@@ -2624,6 +2636,9 @@ export default {
       title: 'أحداث النظام',
       subtitle: 'بث مباشر للأحداث',
       empty: 'لا أحداث — تشغيل سلس',
+      // Event detail suffixes (used by the circuit-snapshot diff)
+      probing: 'جارٍ الفحص',
+      recovered: 'تمت الاستعادة',
       type: {
         circuitOpen: 'قاطع مفتوح',
         circuitHalfOpen: 'استكشاف',

@@ -25,7 +25,26 @@ export const roleApi = {
 }
 
 export const authUserApi = {
-  list: () => get<AuthUser[]>('/users'),
+  // include_disabled: 停用用户保持可达(行内可重新启用;否则一旦停用就从列表消失)
+  list: (params?: { include_disabled?: boolean }) =>
+    get<AuthUser[]>('/users', { ...params } as Record<string, unknown>),
+
+  // 失效创建者密钥清理(企业版;两阶段:不带 apply=只盘点,apply=true 才停用)
+  revokeOrphanedKeys: (apply: boolean) =>
+    post<{
+      applied: boolean
+      users: {
+        user_id: number
+        username: string
+        display_name: string
+        deleted: boolean
+        active_keys: number
+      }[]
+      user_count: number
+      active_key_count: number
+      revoked_key_ids?: number[]
+      failures?: { user_id: number; username: string; error: string }[]
+    }>('/users/revoke-orphaned-keys', { apply }),
   create: (data: UserCreateWithTeamRequest) => post('/users', data),
   update: (id: number, data: UserUpdateRequest) => put(`/users/${id}`, data),
   changePassword: (id: number, data: { old_password?: string; new_password: string }) =>

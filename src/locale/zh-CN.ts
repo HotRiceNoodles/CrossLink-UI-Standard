@@ -644,6 +644,18 @@ export default {
     members: {
       title: '成员管理',
       allMembers: '全部成员',
+      orphanAction: '清理失效密钥',
+      orphanTitle: '清理失效创建者的密钥',
+      orphanTip:
+        '停用级联上线前创建的密钥仍可调用网关;本操作先盘点这些失效创建者名下仍活跃的密钥,确认后再统一停用。',
+      orphanNone: '没有需要清理的密钥。',
+      orphanSummary: '{0} 个失效创建者名下仍有 {1} 个活跃密钥',
+      orphanKeys: '活跃密钥',
+      orphanDeleted: '已删除',
+      orphanApply: '停用 {0} 个密钥',
+      orphanApplyTip: '将停用这些密钥,调用方将立即失效;不可批量恢复。确定?',
+      orphanDone: '已停用 {0} 个密钥',
+      orphanFailures: '以下用户处理失败',
       noTeam: '未分配',
       createTeam: '创建团队',
       editTeam: '编辑团队',
@@ -2578,6 +2590,9 @@ export default {
       title: 'System Events',
       subtitle: '实时事件流',
       empty: '暂无事件 · 系统运行平稳',
+      // 事件详情后缀(熔断快照 diff 拼接用)
+      probing: '探测中',
+      recovered: '已恢复',
       type: {
         circuitOpen: '熔断',
         circuitHalfOpen: '恢复探测',
