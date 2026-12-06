@@ -1077,7 +1077,7 @@ onMounted(() => {
   }
 
   .rule-version {
-    margin-left: 6px;
+    margin-inline-start: 6px;
     color: var(--color-text-3);
     font-size: 12px;
     font-weight: 400;

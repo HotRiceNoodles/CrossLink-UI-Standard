@@ -3,9 +3,11 @@ import type { WritableComputedRef } from 'vue'
 import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/ar'
+import 'dayjs/locale/ko'
 import zhCN from './zh-CN'
 import enUS from './en-US'
 import arEG from './ar-EG'
+import koKR from './ko-KR'
 
 const LOCALE_KEY = 'locale'
 
@@ -14,6 +16,7 @@ const LOCALES = {
   'zh-CN': { htmlLang: 'zh-CN', dayjs: 'zh-cn', dir: 'ltr' },
   'en-US': { htmlLang: 'en', dayjs: 'en', dir: 'ltr' },
   'ar-EG': { htmlLang: 'ar', dayjs: 'ar', dir: 'rtl' },
+  'ko-KR': { htmlLang: 'ko', dayjs: 'ko', dir: 'ltr' },
 } as const
 
 export type AppLocale = keyof typeof LOCALES
@@ -31,6 +34,7 @@ const i18n = createI18n({
     'zh-CN': zhCN,
     'en-US': enUS,
     'ar-EG': arEG,
+    'ko-KR': koKR,
   },
 })
 
@@ -67,6 +71,7 @@ export const availableLocales: { value: AppLocale; label: string }[] = [
   { value: 'zh-CN', label: '简体中文' },
   { value: 'en-US', label: 'English' },
   { value: 'ar-EG', label: 'العربية' },
+  { value: 'ko-KR', label: '한국어' },
 ]
 
 export default i18n

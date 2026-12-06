@@ -2,6 +2,8 @@
  * 大屏主题常量 —— 深空蓝黑底 + 电光蓝/青主色。
  * 图表 canvas 内部无法读 CSS 变量,统一从这里取,与 screen-theme.less 保持同源。
  */
+import { getCurrentLocale } from '@/locale'
+
 export const SCREEN_COLORS = {
   bg: '#060b16',
   ink1: '#eaf2ff',
@@ -40,12 +42,41 @@ export function stableColor(name: string): string {
   return CATEGORY_ORDER[h % CATEGORY_ORDER.length]
 }
 
-/** Token/请求数等大数的紧凑展示(与后台口径一致:万 / M / k) */
+/** 紧凑数字单位表(阈值从大到小)。zh-CN 用 万/亿(与后台口径一致),其余语言用 K/M/B。 */
+function numberUnits(): Array<[number, string]> {
+  return getCurrentLocale() === 'zh-CN'
+    ? [
+        [1e8, '亿'],
+        [1e4, '万'],
+        [1e3, 'k'],
+      ]
+    : [
+        [1e9, 'B'],
+        [1e6, 'M'],
+        [1e3, 'K'],
+      ]
+}
+
+/** 金额单位表:zh 保持 万/亿 两档(千元级用完整数字更精确),其余语言用 K/M/B。 */
+function costUnits(): Array<[number, string]> {
+  return getCurrentLocale() === 'zh-CN'
+    ? [
+        [1e8, '亿'],
+        [1e4, '万'],
+      ]
+    : [
+        [1e9, 'B'],
+        [1e6, 'M'],
+        [1e3, 'K'],
+      ]
+}
+
+/** Token/请求数等大数的紧凑展示,单位随 UI 语言切换 */
 export function compactNumber(v: number | undefined, digits = 1): string {
   if (v == null || !Number.isFinite(v)) return '—'
-  if (v >= 1e8) return (v / 1e8).toFixed(digits) + '亿'
-  if (v >= 1e4) return (v / 1e4).toFixed(digits) + '万'
-  if (v >= 1e3) return (v / 1e3).toFixed(digits) + 'k'
+  for (const [threshold, unit] of numberUnits()) {
+    if (v >= threshold) return (v / threshold).toFixed(digits) + unit
+  }
   return String(Math.round(v))
 }
 
@@ -59,6 +90,8 @@ export function compactTokens(v: number | undefined): string {
 
 export function compactCost(v: number | undefined, currency = '¥'): string {
   if (v == null || !Number.isFinite(v)) return '—'
-  if (v >= 1e4) return currency + (v / 1e4).toFixed(2) + '万'
+  for (const [threshold, unit] of costUnits()) {
+    if (v >= threshold) return currency + (v / threshold).toFixed(2) + unit
+  }
   return currency + v.toLocaleString(undefined, { maximumFractionDigits: 2 })
 }

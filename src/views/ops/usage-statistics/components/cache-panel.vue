@@ -119,7 +119,7 @@ const discountDisplay = computed(() => {
     padding: 0 20px;
 
     &:first-child {
-      padding-left: 0;
+      padding-inline-start: 0;
     }
   }
 

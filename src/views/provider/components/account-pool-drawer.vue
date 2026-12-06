@@ -524,7 +524,7 @@ function openSync() {
 
 .muted {
   color: var(--color-text-4);
-  margin-left: 6px;
+  margin-inline-start: 6px;
 }
 
 .expand-body {

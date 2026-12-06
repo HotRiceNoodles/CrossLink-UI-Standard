@@ -445,7 +445,7 @@ async function handleSubmit() {
 
 <style scoped lang="less">
 .plan-mode-label {
-  margin-left: 8px;
+  margin-inline-start: 8px;
   font-size: 13px;
 }
 

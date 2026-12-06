@@ -1,6 +1,10 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { stableColor, compactNumber, compactTokens, compactCost } from '../theme/screen-palette'
 import { useScreenEvents } from '../data/screen-events'
+import { changeLanguage } from '@/locale'
+
+// 格式化单位随 UI 语言切换,断言前显式钉住
+afterEach(() => changeLanguage('en-US'))
 // 回归:d.value.filter is not a function —— fetcher 必须解包 ApiResponse,仓库只存本体
 vi.mock('@/api/usage', () => ({
   usageApi: {
@@ -19,18 +23,30 @@ vi.mock('@/api/provider', () => ({
 import type { ProviderCircuits } from '@/types'
 
 describe('screen-palette 格式化', () => {
-  it('compactNumber 万/亿口径', () => {
+  it('compactNumber 万/亿口径(zh-CN)', () => {
+    changeLanguage('zh-CN')
     expect(compactNumber(999)).toBe('999')
     expect(compactNumber(1284770)).toBe('128.5万')
     expect(compactNumber(123456789)).toBe('1.2亿')
     expect(compactNumber(123456789, 2)).toBe('1.23亿')
   })
-  it('compactTokens M/B 口径', () => {
+  it('compactNumber K/M/B 口径(en-US)', () => {
+    changeLanguage('en-US')
+    expect(compactNumber(999)).toBe('999')
+    expect(compactNumber(1284770)).toBe('1.3M')
+    expect(compactNumber(123456789)).toBe('123.5M')
+    expect(compactNumber(1_250_000_000)).toBe('1.3B')
+  })
+  it('compactTokens M/B 口径(与语言无关)', () => {
     expect(compactTokens(486_600_000)).toBe('486.6M')
     expect(compactTokens(1_250_000_000)).toBe('1.25B')
   })
-  it('compactCost 人民币', () => {
+  it('compactCost 人民币(zh 万/亿,en K/M)', () => {
+    changeLanguage('zh-CN')
     expect(compactCost(12856)).toBe('¥1.29万')
+    expect(compactCost(999)).toBe('¥999')
+    changeLanguage('en-US')
+    expect(compactCost(12856)).toBe('¥12.86K')
     expect(compactCost(999)).toBe('¥999')
   })
   it('stableColor 同名同色(跨刷新稳定)', () => {

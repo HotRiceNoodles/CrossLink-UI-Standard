@@ -138,7 +138,7 @@ const lastRefreshText = computed(() => {
       color: var(--scr-cyan);
       font-size: 12px;
       font-weight: 600;
-      margin-left: 8px;
+      margin-inline-start: 8px;
       letter-spacing: 2px;
     }
   }
@@ -176,7 +176,7 @@ const lastRefreshText = computed(() => {
 }
 
 .hd-right {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 22px;
@@ -270,7 +270,7 @@ const lastRefreshText = computed(() => {
     color: var(--scr-ink-3);
     font-weight: 400;
     letter-spacing: 0.5px;
-    text-align: right;
+    text-align: end;
   }
 }
 </style>

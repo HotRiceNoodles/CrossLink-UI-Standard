@@ -579,7 +579,7 @@ function openNodePanel(n: Node) {
 <style lang="less" scoped>
 .network {
   .tail {
-    margin-left: auto;
+    margin-inline-start: auto;
     display: flex;
     gap: 14px;
     align-items: center;
@@ -651,7 +651,7 @@ function openNodePanel(n: Node) {
       color: var(--scr-ink-3);
     }
     .np-x {
-      margin-left: auto;
+      margin-inline-start: auto;
       cursor: pointer;
       color: var(--scr-ink-3);
       font-size: 15px;

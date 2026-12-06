@@ -897,7 +897,7 @@ function formatTime(val: string) {
   }
 
   .cache-banner-detail {
-    margin-left: auto;
+    margin-inline-start: auto;
     font-size: 12px;
     opacity: 0.75;
   }

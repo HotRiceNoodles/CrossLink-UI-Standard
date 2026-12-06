@@ -78,7 +78,7 @@ const { t } = useI18n()
     th,
     td {
       padding: 3px 8px;
-      text-align: left;
+      text-align: start;
       border-bottom: 1px solid var(--color-fill-2);
     }
 

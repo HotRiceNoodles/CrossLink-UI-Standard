@@ -321,7 +321,7 @@ void te
       font-size: 13px;
       font-weight: 500;
       color: var(--scr-ink-2);
-      margin-left: 3px;
+      margin-inline-start: 3px;
     }
   }
   .dlt {
@@ -360,7 +360,7 @@ void te
     }
   }
   .spark {
-    margin-left: auto;
+    margin-inline-start: auto;
     flex: none;
     width: 96px;
     height: 44px;
@@ -387,7 +387,7 @@ void te
   justify-content: center;
   gap: 2px;
   padding: 2px 10px;
-  border-left: 2px solid var(--scr-ok);
+  border-inline-start: 2px solid var(--scr-ok);
   border-radius: 4px;
   transition:
     background 0.2s ease,

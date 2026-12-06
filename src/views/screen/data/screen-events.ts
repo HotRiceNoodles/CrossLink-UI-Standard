@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import i18n from '@/locale'
 import type { ProviderCircuits, ProviderCircuit } from '@/types'
 
 export type ScreenEventType =
@@ -56,13 +57,15 @@ export function useScreenEvents() {
             c.model ? `${c.model} · ${c.error_type || 'upstream'}` : c.error_type || 'upstream',
           )
         } else if (old.state === 'open' && c.state === 'half_open') {
-          push('circuitHalfOpen', c.provider, c.model ? `${c.model} · 探测中` : '探测中')
+          const probing = i18n.global.t('screen.events.probing')
+          push('circuitHalfOpen', c.provider, c.model ? `${c.model} · ${probing}` : probing)
         }
       })
       // 消失的电路 → 恢复闭合
       prev.forEach((c, key) => {
         if (!next.has(key)) {
-          push('circuitClosed', c.provider, c.model ? `${c.model} · 已恢复` : '已恢复')
+          const recovered = i18n.global.t('screen.events.recovered')
+          push('circuitClosed', c.provider, c.model ? `${c.model} · ${recovered}` : recovered)
         }
       })
     }

@@ -1,6 +1,7 @@
 import zhCN from '../zh-CN'
 import enUS from '../en-US'
 import arEG from '../ar-EG'
+import koKR from '../ko-KR'
 
 /**
  * Pins the doctor.check.* locale keys to the backend readiness checker
@@ -56,6 +57,7 @@ const LOCALES: [string, unknown][] = [
   ['zh-CN', zhCN],
   ['en-US', enUS],
   ['ar-EG', arEG],
+  ['ko-KR', koKR],
 ]
 
 describe('doctor check locale coverage (mirrors backend readiness.go)', () => {

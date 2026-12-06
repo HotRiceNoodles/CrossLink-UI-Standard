@@ -788,7 +788,7 @@ onMounted(() => {
   border-radius: 4px;
 
   .remote-owned {
-    margin-left: 8px;
+    margin-inline-start: 8px;
     color: var(--color-text-3);
     font-size: 12px;
   }

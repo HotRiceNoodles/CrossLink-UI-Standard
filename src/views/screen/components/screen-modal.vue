@@ -64,7 +64,7 @@ onUnmounted(() => removeEventListener('keydown', onKey))
       color: #63789c;
     }
     .x {
-      margin-left: auto;
+      margin-inline-start: auto;
       cursor: pointer;
       color: #63789c;
       font-size: 17px;

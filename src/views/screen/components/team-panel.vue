@@ -82,7 +82,7 @@ function barColor(share: number) {
       white-space: nowrap;
     }
     .tv {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 12px;
       color: var(--scr-ink-2);
       font-variant-numeric: tabular-nums;
@@ -117,7 +117,7 @@ function barColor(share: number) {
       color: var(--scr-ink-3);
       font-variant-numeric: tabular-nums;
       width: 34px;
-      text-align: right;
+      text-align: end;
 
       &.over {
         color: var(--scr-crit);

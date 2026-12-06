@@ -820,7 +820,7 @@ onMounted(() => {
 
 <style scoped lang="less">
 .budget-cell {
-  text-align: right;
+  text-align: end;
 
   span {
     font-size: 12px;

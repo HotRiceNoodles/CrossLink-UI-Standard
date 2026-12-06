@@ -833,7 +833,7 @@ async function handleSubmit() {
 }
 
 .ext-desc {
-  margin-left: 8px;
+  margin-inline-start: 8px;
   color: var(--color-text-3);
   font-size: 12px;
 }

@@ -23,6 +23,12 @@ describe('changeLanguage switches dayjs locale', () => {
     expect(dayjs.locale()).toBe('ar')
   })
 
+  it('sets dayjs to ko when language is ko-KR', () => {
+    changeLanguage('ko-KR')
+    expect(dayjs.locale()).toBe('ko')
+    expect(document.documentElement.dir).toBe('ltr')
+  })
+
   it('sets document direction to rtl for Arabic and ltr otherwise', () => {
     changeLanguage('ar-EG')
     expect(document.documentElement.dir).toBe('rtl')

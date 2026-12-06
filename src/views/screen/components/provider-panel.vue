@@ -122,7 +122,7 @@ function stateText(s: string) {
     .pst {
       font-size: 10px;
       font-weight: 500;
-      margin-left: 6px;
+      margin-inline-start: 6px;
       padding: 0 5px;
       border-radius: 4px;
 

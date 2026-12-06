@@ -118,7 +118,7 @@ const option = computed<EChartsOption>(() => {
 .tabs {
   display: flex;
   gap: 3px;
-  margin-left: auto;
+  margin-inline-start: auto;
 
   .tb {
     padding: 3px 10px;
@@ -140,7 +140,7 @@ const option = computed<EChartsOption>(() => {
   margin-bottom: 2px;
 
   .tabs {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }
 </style>

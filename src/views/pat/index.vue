@@ -328,7 +328,7 @@ onMounted(() => {
 <style scoped lang="less">
 .scope-tag {
   font-family: var(--cl-font-mono);
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
 
 .scope-popover {
@@ -361,7 +361,7 @@ onMounted(() => {
   font-size: 13px;
 
   .scope-raw {
-    margin-left: 4px;
+    margin-inline-start: 4px;
     font-family: var(--cl-font-mono);
     font-size: 12px;
     color: var(--color-text-4);

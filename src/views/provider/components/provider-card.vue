@@ -42,7 +42,12 @@
             </a-doption>
             <a-doption @click="emit('account-pool', provider)">
               {{ t('provider.poolEntry') }}
-              <a-tag v-if="planModeOn" color="arcoblue" size="small" style="margin-left: 6px">
+              <a-tag
+                v-if="planModeOn"
+                color="arcoblue"
+                size="small"
+                style="margin-inline-start: 6px"
+              >
                 {{ t('provider.planModeOn') }}
               </a-tag>
             </a-doption>

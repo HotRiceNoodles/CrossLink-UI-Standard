@@ -159,11 +159,11 @@ void SCREEN_COLORS
     small {
       color: var(--scr-ink-3);
       font-size: 10.5px;
-      margin-left: 6px;
+      margin-inline-start: 6px;
     }
   }
   .mv {
-    text-align: right;
+    text-align: end;
     font-size: 12px;
     color: var(--scr-ink-2);
     font-variant-numeric: tabular-nums;

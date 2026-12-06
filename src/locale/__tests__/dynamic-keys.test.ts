@@ -1,6 +1,7 @@
 import zhCN from '../zh-CN'
 import enUS from '../en-US'
 import arEG from '../ar-EG'
+import koKR from '../ko-KR'
 
 /**
  * Pins the DYNAMIC i18n key families — template-literal t() calls whose key is
@@ -78,6 +79,7 @@ const LOCALES: [string, unknown][] = [
   ['zh-CN', zhCN],
   ['en-US', enUS],
   ['ar-EG', arEG],
+  ['ko-KR', koKR],
 ]
 
 describe('dynamic i18n key families (mirrors backend enums)', () => {

@@ -71,7 +71,7 @@
                 <a-option value="org" :label="t('behavior.entityOrg')" />
               </a-select>
             </a-col>
-            <a-col :span="6" style="text-align: right">
+            <a-col :span="6" style="text-align: end">
               <a-button @click="fetchAnomalies">
                 <template #icon><icon-refresh /></template>
                 {{ t('common.refresh') }}
@@ -193,7 +193,7 @@
                 <a-option value="retired" :label="t('behavior.fpRetired')" />
               </a-select>
             </a-col>
-            <a-col :span="16" style="text-align: right">
+            <a-col :span="16" style="text-align: end">
               <a-button @click="fetchFingerprints">
                 <template #icon><icon-refresh /></template>
                 {{ t('common.refresh') }}

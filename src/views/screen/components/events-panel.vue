@@ -57,7 +57,7 @@ function timeText(at: number) {
 
 <style lang="less" scoped>
 .live {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -127,7 +127,7 @@ function timeText(at: number) {
       font-size: 12.5px;
     }
     time {
-      margin-left: auto;
+      margin-inline-start: auto;
       font-size: 10.5px;
       color: var(--scr-ink-3);
       font-variant-numeric: tabular-nums;
