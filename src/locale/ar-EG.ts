@@ -31,6 +31,7 @@ export default {
     copied: 'تم النسخ',
     copyFail: 'فشل النسخ',
     unlimited: 'غير محدود',
+    add: 'إضافة',
     default: 'افتراضي',
   },
   menu: {
@@ -430,7 +431,9 @@ export default {
     extSection: 'معاملات الامتداد والتسعير (متقدم)',
     extAllowed: 'معاملات الامتداد المُمرَّرة',
     extAllowedTip:
-      'فقط معاملات اللهجة المحددة من الطلبات تُمرَّر إلى هذا المصدر (غير المحدد = يُقبل لكن لا يُمرَّر)؛ المعاملات ذات التكلفة تتطلب موافقة صريحة',
+      'فقط المعاملات المحددة تُمرَّر إلى هذا المصدر (غير المحدد = يُقبل لكن لا يُمرَّر)؛ output_config يُمرَّر افتراضيًا الآن',
+    extDescPromptCacheKey: 'تلميح توجيه التخزين لدى OpenAI؛ عند تمريره يوجّه التجمع بتقارب KV',
+    extOutputConfigLegacy: 'output_config: يُمرَّر افتراضيًا الآن — هذا التحديد المخزن للتوافق فقط',
     extDescThinking: 'مفتاح تفكير Qwen3 (bool)؛ يُحتسب مخرج التفكير ضمن رموز الإخراج',
     extDescOutputConfig:
       'مستوى effort في Anthropic؛ يُمرَّر كما هو لمصادر anthropic ويُترجم إلى reasoning_effort لمصادر openai',
@@ -478,6 +481,17 @@ export default {
     tableRpm: 'RPM',
     tableBudget: 'الميزانية',
     tableCreatedAt: 'تاريخ الإنشاء',
+    transferAction: 'نقل الملكية ({0})',
+    transferTitle: 'نقل الملكية — {0} مفتاحًا',
+    transferTip:
+      'تنتقل ملكية المفاتيح المحددة إلى مستخدم نشط في نفس المؤسسة؛ تتبع الإحصاءات ولا تتغير المفاتيح.',
+    transferTarget: 'المستخدم الهدف',
+    transferTargetPh: 'اختر المستخدم الهدف',
+    transferTargetIdPh: 'أدخل معرف المستخدم الهدف',
+    transferTeam: 'النقل إلى فريق (اختياري)',
+    transferTeamTip: 'فارغ = إبقاء الفريق الحالي',
+    transferSuccess: 'نُقل {0} مفتاحًا',
+
     tableLastUsed: 'آخر استخدام',
     tableActions: 'الإجراءات',
     allModels: 'الكل',
@@ -1360,6 +1374,12 @@ export default {
     requestLogs: 'سجلات الطلبات',
     dateRange: 'النطاق الزمني',
     statusCode: 'رمز الحالة',
+    requestId: 'معرّف الطلب',
+    requestIdPh: 'مطابقة تامة',
+    tableKey: 'مفتاح API',
+    tableProviderCol: 'المزوّد',
+    routePlayground: 'الساحة',
+
     model: 'النموذج',
     advancedFilter: 'تصفية متقدمة',
     collapseFilter: 'طي التصفية',
@@ -2167,7 +2187,6 @@ export default {
     manualHint:
       'لا يمكن لهذا المصدر سرد النماذج تلقائيًا. اكتب معرّف نموذج واضغط Enter، أو اختر واحدًا شائعًا بالأسفل.',
     manualPlaceholder: 'معرّف النموذج، مثل gpt-4o',
-    add: 'إضافة',
     presetTitle: 'نماذج شائعة',
     modelCount: '{n} محدّد',
 

@@ -350,6 +350,13 @@ export interface KeyImportResponse {
   results: KeyImportResult[]
 }
 
+// POST /keys/transfer — 把 key 所有权转给同组织另一活跃用户(可选换团队)
+export interface KeyTransferRequest {
+  key_ids: number[]
+  target_user_id: number
+  target_team_id?: number | null
+}
+
 // GET /keys/usage-summary — 按 key 聚合的日/ISO 周/月 用量与计费成本
 // （与预算、对账同口径；供 key 列表的预算进度列消费）
 export interface KeyUsageSummary {
@@ -582,6 +589,9 @@ export interface UsageQuery {
   has_fallback?: boolean
   /** 仅看 prompt-cache 命中行（cache_read_tokens > 0） */
   has_cache_read?: boolean
+  /** request_id 精确搜索(000124 索引) */
+  request_id?: string
+  session_id?: string
   status?: string
   page?: number
   page_size?: number
@@ -659,6 +669,12 @@ export interface UsageLog {
   request_id: string
   api_key_id?: number | null
   provider_id?: number | null
+  // 服务端批量解析的显示名(e9040d2):优先于原始 ID 展示
+  api_key_name?: string
+  api_key_prefix?: string
+  team_name?: string
+  provider_name?: string
+  provider_account_name?: string
   route_type: string
   model_requested: string
   model_used: string

@@ -176,10 +176,15 @@
           <!-- 允许转发的方言扩展参数：选项来自 /gateway/capabilities（与代码真值同源） -->
           <a-form-item :label="t('model.extAllowed')">
             <a-checkbox-group v-model="extAllowed" direction="vertical">
-              <a-checkbox v-for="name in dialectParams" :key="name" :value="name">
+              <a-checkbox v-for="name in offeredDialectParams" :key="name" :value="name">
                 <span class="mono">{{ name }}</span>
                 <span class="ext-desc">{{ extParamDesc(name) }}</span>
               </a-checkbox>
+              <!-- output_config 已默认转发(2026-12-06):不再提供勾选;
+                   存量行保留该值仅作兼容,gates nothing -->
+              <div v-if="hasLegacyOutputConfig" class="ext-desc legacy-note">
+                {{ t('model.extOutputConfigLegacy') }}
+              </div>
             </a-checkbox-group>
             <template #extra>{{ t('model.extAllowedTip') }}</template>
           </a-form-item>
@@ -538,10 +543,18 @@ async function loadDialectParams() {
   }
 }
 
+// output_config 转发已是默认(59ccbb8),不再作为门控选项提供;
+// 其余参数(enable_thinking / prompt_cache_key 等)仍按勾选门控
+const offeredDialectParams = computed(() =>
+  dialectParams.value.filter((n) => n !== 'output_config'),
+)
+
+const hasLegacyOutputConfig = computed(() => extAllowed.value.includes('output_config'))
+
 function extParamDesc(name: string): string {
   const map: Record<string, string> = {
     enable_thinking: t('model.extDescThinking'),
-    output_config: t('model.extDescOutputConfig'),
+    prompt_cache_key: t('model.extDescPromptCacheKey'),
   }
   return map[name] || ''
 }

@@ -21,6 +21,18 @@
           </a-col>
           <a-col :span="4">
             <div class="filter-item">
+              <label class="filter-label">{{ t('ops.requestId') }}</label>
+              <a-input-search
+                v-model="filter.request_id"
+                :placeholder="t('ops.requestIdPh')"
+                allow-clear
+                @search="applyFilter"
+                @clear="applyFilter"
+              />
+            </div>
+          </a-col>
+          <a-col :span="4">
+            <div class="filter-item">
               <label class="filter-label">{{ t('ops.statusCode') }}</label>
               <a-select
                 v-model="filter.status"
@@ -179,6 +191,22 @@
             </template>
           </a-table-column>
 
+          <a-table-column :title="t('ops.tableKey')" :width="150" ellipsis tooltip>
+            <template #cell="{ record }">
+              <span v-if="record.api_key_name">{{ record.api_key_name }}</span>
+              <span v-else-if="record.api_key_id" class="muted">#{{ record.api_key_id }}</span>
+              <span v-else class="muted">{{ t('ops.routePlayground') }}</span>
+            </template>
+          </a-table-column>
+
+          <a-table-column :title="t('ops.tableProviderCol')" :width="130" ellipsis tooltip>
+            <template #cell="{ record }">
+              <span v-if="record.provider_name">{{ record.provider_name }}</span>
+              <span v-else-if="record.provider_id" class="muted">#{{ record.provider_id }}</span>
+              <span v-else class="muted">-</span>
+            </template>
+          </a-table-column>
+
           <a-table-column
             :title="t('ops.tableStatus')"
             data-index="status_code"
@@ -329,6 +357,7 @@ const filter = reactive({
   status: undefined as string | undefined,
   model: undefined as string | undefined,
   provider_id: undefined as number | undefined,
+  request_id: undefined as string | undefined,
   api_key_id: undefined as number | undefined,
   has_fallback: undefined as boolean | undefined,
   has_cache_read: undefined as boolean | undefined,
@@ -356,6 +385,7 @@ function buildQuery(): UsageQuery {
   if (filter.status) query.status = filter.status
   if (filter.model) query.model = filter.model
   if (filter.provider_id != null) query.provider_id = filter.provider_id
+  if (filter.request_id?.trim()) query.request_id = filter.request_id.trim()
   if (filter.api_key_id != null) query.api_key_id = filter.api_key_id
   if (filter.has_fallback != null) query.has_fallback = filter.has_fallback
   if (filter.has_cache_read != null) query.has_cache_read = filter.has_cache_read
@@ -440,6 +470,7 @@ function resetFilter() {
   filter.api_key_id = undefined
   filter.has_fallback = undefined
   filter.has_cache_read = undefined
+  filter.request_id = undefined
   pagination.current = 1
   fetchData()
 }
@@ -477,6 +508,11 @@ onMounted(() => {
 </script>
 
 <style scoped lang="less">
+.muted {
+  color: var(--color-text-4);
+  font-size: 12px;
+}
+
 .request-logs-page {
   // --- Page Title ---
   .page-title {

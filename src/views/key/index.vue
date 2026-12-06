@@ -10,6 +10,13 @@
             <template #icon><icon-plus /></template>
             {{ t('key.createKey') }}
           </a-button>
+          <a-button
+            v-if="canTransfer"
+            :disabled="!selectedKeyIds.length || selectedKeyIds.length > 200"
+            @click="transferVisible = true"
+          >
+            {{ t('key.transferAction', [selectedKeyIds.length]) }}
+          </a-button>
           <a-button v-if="userStore.hasPermission('key:import')" @click="importVisible = true">
             <template #icon><icon-upload /></template>
             {{ t('key.import.open') }}
@@ -63,12 +70,14 @@
 
       <!-- Table -->
       <a-table
+        v-model:selected-keys="selectedKeyIds"
         :data="filteredList"
         :loading="loading"
         :pagination="pagination"
         row-key="id"
         size="small"
         :bordered="false"
+        :row-selection="canTransfer ? { type: 'checkbox', showCheckedAll: true } : undefined"
         @page-change="onPageChange"
         @page-size-change="onPageSizeChange"
       >
@@ -447,6 +456,13 @@
       :model-options="modelOptions"
       @success="fetchData"
     />
+
+    <!-- 转移所有权:目标须为同组织活跃用户 -->
+    <TransferModal
+      v-model:visible="transferVisible"
+      :key-ids="selectedKeyIds"
+      @transferred="onTransferred"
+    />
   </div>
 </template>
 
@@ -463,6 +479,7 @@ import { useUserStore } from '@/store'
 import PageCardTitle from '@/components/page-card-title.vue'
 import EmptyState from '@/components/empty-state.vue'
 import ImportDrawer from './components/import-drawer.vue'
+import TransferModal from './components/transfer-modal.vue'
 import { formatTime } from '@/utils/format'
 import { getCurrencySymbol } from '@/utils/currency'
 import { copyToClipboard } from '@/utils/clipboard'
@@ -476,6 +493,18 @@ const modelOptions = ref<string[]>([])
 
 // Batch import drawer
 const importVisible = ref(false)
+
+// ---- 转移所有权(POST /keys/transfer;≤200)----
+const selectedKeyIds = ref<number[]>([])
+const transferVisible = ref(false)
+const canTransfer = computed(() => userStore.hasPermission('key:update'))
+
+function onTransferred() {
+  transferVisible.value = false
+  selectedKeyIds.value = []
+  fetchData()
+  fetchUsageSummary()
+}
 
 // 过期时间预设：'never' 仅创建态可选；编辑态去除，因后端无法把已存在的过期时间清回 null。
 const expirePreset = ref<string>('never')

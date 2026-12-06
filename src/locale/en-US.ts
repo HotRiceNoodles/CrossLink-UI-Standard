@@ -32,6 +32,7 @@ export default {
     copyFail: 'Copy failed',
     unlimited: 'Unlimited',
     default: 'Default',
+    add: 'Add',
   },
   menu: {
     dashboard: 'Dashboard',
@@ -434,7 +435,11 @@ export default {
     extSection: 'Extension params & pricing (advanced)',
     extAllowed: 'Forwarded extension params',
     extAllowedTip:
-      'Only the checked dialect params from requests are forwarded to this upstream (unchecked = admitted but not forwarded); cost-bearing params require explicit consent',
+      'Only the checked dialect params are forwarded to this upstream (unchecked = admitted but not forwarded); output_config now forwards by default',
+    extDescPromptCacheKey:
+      'OpenAI cache-routing hint; when forwarded, the plan pool routes by KV affinity',
+    extOutputConfigLegacy:
+      'output_config: forwards by default now — this stored opt-in is kept for compatibility only',
     extDescThinking: 'Qwen3 thinking switch (bool); thinking output is billed as output tokens',
     extDescOutputConfig:
       'Anthropic effort tier; forwarded natively on anthropic upstreams, translated to reasoning_effort on openai upstreams',
@@ -483,6 +488,17 @@ export default {
     tableRpm: 'RPM',
     tableBudget: 'Budget',
     tableCreatedAt: 'Created At',
+    transferAction: 'Transfer ({0})',
+    transferTitle: 'Transfer ownership — {0} key(s)',
+    transferTip:
+      'Ownership of the selected keys moves to an active user in the same org; usage stats follow, the keys themselves do not change.',
+    transferTarget: 'Target user',
+    transferTargetPh: 'Pick the target user',
+    transferTargetIdPh: 'Enter target user ID',
+    transferTeam: 'Move to team (optional)',
+    transferTeamTip: 'Empty = keep the current team',
+    transferSuccess: '{0} key(s) transferred',
+
     tableLastUsed: 'Last Used',
     tableActions: 'Actions',
     allModels: 'All',
@@ -1369,6 +1385,11 @@ export default {
     requestLogs: 'Request Logs',
     dateRange: 'Date Range',
     statusCode: 'Status Code',
+    requestId: 'Request ID',
+    requestIdPh: 'exact match',
+    tableKey: 'API Key',
+    tableProviderCol: 'Provider',
+    routePlayground: 'playground',
     model: 'Model',
     advancedFilter: 'Advanced Filter',
     collapseFilter: 'Collapse Filter',
@@ -2189,7 +2210,6 @@ export default {
     manualHint:
       'This source cannot list models automatically. Type a model ID and press Enter, or pick a common one below.',
     manualPlaceholder: 'Model ID, e.g. gpt-4o',
-    add: 'Add',
     presetTitle: 'Common models',
     modelCount: '{n} selected',
 

@@ -17,7 +17,12 @@ vi.mock('@/api/system', () => ({
     gatewayCapabilities: vi.fn(async () => ({
       data: {
         beta_tokens: ['context-1m-2025-08-07'],
-        dialect_params: ['enable_thinking', 'output_config', 'reasoning_effort'],
+        dialect_params: [
+          'enable_thinking',
+          'output_config',
+          'reasoning_effort',
+          'prompt_cache_key',
+        ],
         anthropic_effort_versions: ['2026-10-21'],
       },
     })),
@@ -64,8 +69,10 @@ describe('model-form extension params', () => {
     const checkboxes = [...document.body.querySelectorAll('label.arco-checkbox')]
     const text = checkboxes.map((c) => c.textContent ?? '').join('|')
     expect(text).toContain('enable_thinking')
-    expect(text).toContain('output_config')
     expect(text).toContain('reasoning_effort')
+    expect(text).toContain('prompt_cache_key')
+    // output_config 已默认转发(2026-12-06):不再作为门控选项提供
+    expect(text).not.toContain('output_config')
     expect(checkboxes.length).toBe(3)
     // 抽屉传送门挂在 body 下，happy-dom 的 document 跨测试共享 —— 必须 unmount 清场
     wrapper.unmount()
