@@ -687,7 +687,7 @@ const toolCostEntries = computed<[string, number][]>(() => {
   return Object.entries(v.cost ?? {}).filter(([, c]) => typeof c === 'number')
 })
 
-// 缓存命中徽标:优先展示命中率(token 口径 = 读取 / (输入+读取)),未命中时弱化
+// 缓存命中徽标:优先展示命中率(token 口径 = 读取 / 输入,输入已含缓存读取),未命中时弱化
 const hasAnyCacheSignal = computed(() => {
   const log = viewLog.value
   if (!log) return false
@@ -706,12 +706,14 @@ const cacheHitBadge = computed(() => {
       detail: t('logDetail.cacheHitFullDetail'),
     }
   }
-  // prompt-cache:按 token 口径计算命中率
+  // prompt-cache:按 token 口径计算命中率 = 读取 / 输入。
+  // 后端计费口径(llmGateway translateAnthropicUsageToOpenAI):input_tokens
+  // = 未缓存输入 + cache_read + cache_creation,读取/写入均已包含在内,
+  // 分母不得再加 read(曾出现 256/606=42.2%,实际应为 256/350=73.1%)
   const read = log.cache_read_tokens ?? 0
   const input = log.input_tokens ?? 0
   if (read > 0) {
-    const base = input + read
-    const pctValue = base > 0 ? (read / base) * 100 : 0
+    const pctValue = input > 0 ? (read / input) * 100 : 0
     return {
       cls: pctValue >= 50 ? 'cache-banner--high' : 'cache-banner--low',
       rate: `${pctValue.toFixed(1)}%`,

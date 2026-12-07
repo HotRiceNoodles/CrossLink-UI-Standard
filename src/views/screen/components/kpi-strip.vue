@@ -69,10 +69,12 @@ function deltaOf(cur?: number, prev?: number): { pct: string; up: boolean; good:
   return { pct: `${Math.abs(pct).toFixed(1)}%`, up, good: true }
 }
 
+// 命中率 = 读取 / 输入(input_tokens 已含缓存读+写,后端计费口径;
+// 曾误用 total_tokens 作分母,输出 token 会稀释命中率)
 const cacheHit = computed(() => {
   const s = stats.value
-  if (!s?.cache_read_tokens || !s.total_tokens) return undefined
-  return (s.cache_read_tokens / s.total_tokens) * 100
+  if (!s?.cache_read_tokens || !s.input_tokens) return undefined
+  return (s.cache_read_tokens / s.input_tokens) * 100
 })
 
 function sparkSvg(series: number[], color: string, mode: 'line' | 'area' | 'bars'): string {
