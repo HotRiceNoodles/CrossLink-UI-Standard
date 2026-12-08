@@ -12,6 +12,10 @@ export const authApi = {
   permissions: () =>
     get<{ permissions: string[]; tier: string; setup_needed?: boolean }>('/auth/permissions'),
   switchOrg: (data: { org_id: number }) => post<SwitchOrgResponse>('/auth/switch-org', data),
-  changeForcedPassword: (data: { new_password: string; confirm_password: string }) =>
-    post<LoginResponse>('/auth/change-forced-password', data),
+  // 审计 #24:必须验证当前密码——持有会话不证明知道密码
+  changeForcedPassword: (data: {
+    current_password: string
+    new_password: string
+    confirm_password: string
+  }) => post<LoginResponse>('/auth/change-forced-password', data),
 }

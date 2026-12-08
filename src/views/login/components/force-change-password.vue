@@ -16,6 +16,18 @@
       layout="vertical"
       @submit-success="handleSubmit"
     >
+      <a-form-item field="current_password" :label="t('login.forceOldPassword')">
+        <a-input-password
+          v-model="formData.current_password"
+          :placeholder="t('login.forceOldPasswordPlaceholder')"
+          size="large"
+        >
+          <template #prefix>
+            <icon-lock />
+          </template>
+        </a-input-password>
+      </a-form-item>
+
       <a-form-item field="new_password" :label="t('login.forceNewPassword')">
         <a-input-password
           v-model="formData.new_password"
@@ -77,11 +89,13 @@ const { loading, setLoading } = useLoading()
 const errorMsg = ref('')
 
 const formData = reactive({
+  current_password: '',
   new_password: '',
   confirm_password: '',
 })
 
 const rules = computed(() => ({
+  current_password: [{ required: true, message: t('login.forceOldPasswordRequired') }],
   new_password: [
     { required: true, message: t('login.forceNewPasswordRequired') },
     { minLength: 8, message: t('login.forcePasswordMinLength') },
@@ -109,6 +123,7 @@ async function handleSubmit() {
 
   try {
     const res = await authApi.changeForcedPassword({
+      current_password: formData.current_password,
       new_password: formData.new_password,
       confirm_password: formData.confirm_password,
     })
@@ -137,8 +152,12 @@ async function handleSubmit() {
       router.push(redirect)
     }
   } catch (err: unknown) {
-    const error = err as { response?: { data?: { error?: string } } }
-    errorMsg.value = error.response?.data?.error || t('login.forceChangeFail')
+    const error = err as { response?: { data?: { error?: string; error_code?: string } } }
+    if (error.response?.data?.error_code === 'incorrect_old_password') {
+      errorMsg.value = t('login.forceErrOldPassword')
+    } else {
+      errorMsg.value = error.response?.data?.error || t('login.forceChangeFail')
+    }
   } finally {
     setLoading(false)
   }
