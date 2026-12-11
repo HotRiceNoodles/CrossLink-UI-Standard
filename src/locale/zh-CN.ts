@@ -179,6 +179,7 @@ export default {
     createTip:
       '套餐池 = 一个接入地址 + 多个 API Key 按套餐档位调度。先填接入信息,再批量粘贴 Key,一步建成。',
     accessSection: '接入信息',
+    adapterConstraint: '套餐池仅支持 Anthropic 与 OpenAI 兼容两种协议族适配器',
     keysSection: 'API Key',
     presetAutoFill: '选择预设后自动带入推荐适配器与接入地址,可手改',
     tierSeedsQuota: '档位的配额模板会播种给每个导入的账号',

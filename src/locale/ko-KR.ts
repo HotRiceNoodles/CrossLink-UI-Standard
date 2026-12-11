@@ -180,6 +180,7 @@ export default {
     createTip:
       '플랜 풀 = 접속 주소 하나 + 플랜 등급별로 스케줄되는 여러 API 키. 접속 정보를 입력하고 키를 붙여넣으면 한 번에 완성됩니다.',
     accessSection: '접속 정보',
+    adapterConstraint: '플랜 풀은 Anthropic 및 OpenAI 호환 두 프로토콜 계열만 지원합니다',
     keysSection: 'API 키',
     presetAutoFill: '프리셋 선택 시 권장 어댑터와 주소가 자동 입력되며 수정 가능',
     tierSeedsQuota: '등급의 할당량 템플릿이 가져온 모든 계정에 적용됩니다',

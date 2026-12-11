@@ -181,6 +181,8 @@ export default {
     createTip:
       'A plan pool = one access endpoint + multiple API keys scheduled by plan tier. Fill in the access info, paste the keys, done in one step.',
     accessSection: 'Access',
+    adapterConstraint:
+      'Plan pools support only the Anthropic and OpenAI-compatible protocol families',
     keysSection: 'API keys',
     presetAutoFill: 'Picking a preset fills the recommended adapter and endpoint; editable',
     tierSeedsQuota: "The tier's quota template seeds every imported account",

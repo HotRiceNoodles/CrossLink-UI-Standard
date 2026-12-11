@@ -54,6 +54,7 @@
             :label="adapterLabel(a.type)"
           />
         </a-select>
+        <template #extra>{{ t('planPool.adapterConstraint') }}</template>
       </a-form-item>
 
       <a-form-item :label="t('provider.baseUrl')" required>
@@ -128,11 +129,16 @@ const currentPreset = computed(() => presets.value.find((p) => p.id === form.pre
 const currentTiers = computed(() => currentPreset.value?.tiers ?? [])
 
 // 适配器候选:预设推荐的在前;没有预设时回落到全局适配器表
+// 套餐池只支持两种协议族适配器(与后端预设一致):anthropic / openai_compatible
+const PLAN_POOL_ADAPTERS = ['anthropic', 'openai_compatible'] as const
+
 const adapterOptions = computed(() => {
-  const recs = (currentPreset.value?.adapters ?? []).map((a) => ({ type: a.type }))
-  const rest = props.adapterList
-    .filter((a) => !recs.some((r) => r.type === a.type))
+  const recs = (currentPreset.value?.adapters ?? [])
     .map((a) => ({ type: a.type }))
+    .filter((a) => (PLAN_POOL_ADAPTERS as readonly string[]).includes(a.type))
+  const rest = (PLAN_POOL_ADAPTERS as readonly string[])
+    .filter((t) => !recs.some((r) => r.type === t))
+    .map((t) => ({ type: t }))
   return [...recs, ...rest]
 })
 
@@ -155,7 +161,10 @@ function adapterLabel(type: string): string {
 function onPresetChange() {
   const p = currentPreset.value
   if (!p) return
-  const rec = p.adapters.find((a) => a.recommended) ?? p.adapters[0]
+  const rec =
+    p.adapters.find(
+      (a) => a.recommended && (PLAN_POOL_ADAPTERS as readonly string[]).includes(a.type),
+    ) ?? p.adapters.find((a) => (PLAN_POOL_ADAPTERS as readonly string[]).includes(a.type))
   if (rec) {
     form.adapter_type = rec.type
     if (rec.base_url) form.base_url = rec.base_url
