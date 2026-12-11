@@ -338,7 +338,7 @@ async function fetchCore() {
       usageApi.stats({ ...dateBounds.value }),
       usageApi.stats({ ...prevDateBounds.value }),
       usageApi.daily({ days: days.value }),
-      usageApi.models({ days: days.value }),
+      usageApi.models({ days: days.value, limit: 100 }),
       systemApi.info(),
       licenseApi.status(),
       keyApi.list(),

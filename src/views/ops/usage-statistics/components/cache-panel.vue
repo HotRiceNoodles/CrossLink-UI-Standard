@@ -84,7 +84,7 @@ const symbol = computed(() => getCurrencySymbol(props.stats.currency))
 
 function rate(hit: number | undefined, total: number): string {
   if (!total) return '—'
-  return `${((hit ?? 0) / total) * 100 >= 10 ? '' : ''}${(((hit ?? 0) / total) * 100).toFixed(1)}%`
+  return `${(((hit ?? 0) / total) * 100).toFixed(1)}%`
 }
 
 // prompt-cache 命中率 = 命中请求数 / 总请求数

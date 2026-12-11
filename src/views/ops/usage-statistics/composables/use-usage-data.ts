@@ -66,8 +66,8 @@ export function useUsageData(tFail: () => string) {
       const [statsRes, dailyRes, modelsRes, teamsRes, templatesRes] = await Promise.allSettled([
         usageApi.stats({ ...common, ...dateBounds.value }),
         usageApi.daily({ ...common, days: days.value }),
-        usageApi.models({ ...common, days: days.value }),
-        usageApi.teamStats({ ...common, days: days.value }),
+        usageApi.models({ ...common, days: days.value, limit: 100 }),
+        usageApi.teamStats({ ...common, days: days.value, limit: 100 }),
         usageApi.templateStats({ ...common, days: days.value }),
       ])
 

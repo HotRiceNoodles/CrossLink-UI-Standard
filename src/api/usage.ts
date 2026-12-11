@@ -51,9 +51,11 @@ export const usageApi = {
     get<UsageStats>('/usage/stats', params as Record<string, unknown>),
   daily: (params?: UsageQuery & { days?: number }) =>
     get<DailyTrend[]>('/usage/daily', params as Record<string, unknown>),
-  models: (params?: UsageQuery & { days?: number }) =>
+  // limit=100(后端上限):分布表「占比」以展示行合计为分母,拉满条数可让
+  // 分母逼近全量;后端默认仅 Top-10 时占比会虚高
+  models: (params?: UsageQuery & { days?: number; limit?: number }) =>
     get<ModelDistribution[]>('/usage/models', params as Record<string, unknown>),
-  teamStats: (params?: UsageQuery & { days?: number }) =>
+  teamStats: (params?: UsageQuery & { days?: number; limit?: number }) =>
     get<TeamStat[]>('/usage/team-stats', params as Record<string, unknown>),
   templateStats: (params?: UsageQuery & { days?: number }) =>
     get<TemplateStat[]>('/usage/templates', params as Record<string, unknown>),
