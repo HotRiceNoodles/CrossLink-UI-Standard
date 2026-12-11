@@ -37,7 +37,6 @@ export default {
   menu: {
     dashboard: 'Dashboard',
     provider: 'Providers',
-    planPool: 'Plan Pools',
     model: 'Models',
     key: 'API Keys',
     authRoles: 'Roles',
@@ -177,11 +176,20 @@ export default {
   },
 
   planPool: {
-    title: 'Plan Pools',
-    subtitle:
-      'Multi-account plan routing after onboarding: plan config, account pools and model sync — a separate entry from provider onboarding',
-    pickProvider: 'Pick a provider',
-    empty: 'Select a provider to manage its plan pool',
+    addPool: 'Add plan pool',
+    createTitle: 'Add plan pool',
+    createTip:
+      'A plan pool = one access endpoint + multiple API keys scheduled by plan tier. Fill in the access info, paste the keys, done in one step.',
+    accessSection: 'Access',
+    keysSection: 'API keys',
+    presetAutoFill: 'Picking a preset fills the recommended adapter and endpoint; editable',
+    tierSeedsQuota: "The tier's quota template seeds every imported account",
+    accessRequired: 'Name, display name, adapter type and base URL are required',
+    createdOk: 'Plan pool created with {0} account(s)',
+    createdWithErrors:
+      'Plan pool created (provider #{0}) but {1} account(s) failed — add them in pool management',
+    drawerTitle: 'Plan Pool — {0}',
+    menuEntry: 'Plan pool',
   },
   provider: {
     title: 'Providers',

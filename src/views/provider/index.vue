@@ -8,6 +8,11 @@
           <template #icon><icon-plus /></template>
           {{ t('provider.addProvider') }}
         </a-button>
+        <!-- 套餐池:同一接入地址挂多个 API Key 按档位调度——与单 Key 接入并列的第二种形态 -->
+        <a-button @click="poolCreateVisible = true">
+          <template #icon><icon-apps /></template>
+          {{ t('planPool.addPool') }}
+        </a-button>
         <a-tooltip :content="t('common.refresh')">
           <a-button @click="fetchData">
             <template #icon><icon-refresh /></template>
@@ -153,6 +158,7 @@
           @delete-provider="handleDeleteProvider"
           @add-model="openModelCreate"
           @remote-models="openRemoteModels"
+          @account-pool="openAccountPool"
           @edit-model="openModelEdit"
           @delete-model="handleDeleteModel"
         />
@@ -213,6 +219,20 @@
       :default-provider-id="modelFormDefaultProviderId"
       @update:visible="modelFormVisible = $event"
       @success="onModelFormSuccess"
+    />
+
+    <!-- 套餐池创建:接入地址 + 批量 Key 一步建成 -->
+    <PlanPoolCreateDrawer
+      v-model:visible="poolCreateVisible"
+      :adapter-list="adapterList"
+      @created="onPoolCreated"
+    />
+
+    <!-- 套餐池管理:计划配置 + 账号池 -->
+    <AccountPoolDrawer
+      v-model:visible="poolVisible"
+      :provider="poolProvider"
+      @changed="fetchData"
     />
 
     <!-- 远端模型目录导入：拉取上游列表，勾选后批量创建映射。
@@ -346,6 +366,8 @@ import ProviderCard from './components/provider-card.vue'
 import EmptyState from '@/components/empty-state.vue'
 import ProviderForm from './components/provider-form.vue'
 import ModelForm from './components/model-form.vue'
+import PlanPoolCreateDrawer from './components/plan-pool-create-drawer.vue'
+import AccountPoolDrawer from './components/account-pool-drawer.vue'
 import { ONBOARDING_EVENT, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
 
 const { loading, setLoading } = useLoading(false)
@@ -608,6 +630,23 @@ async function fetchData() {
   } finally {
     setLoading(false)
   }
+}
+
+// ---- 套餐池(plan-pool)----
+const poolCreateVisible = ref(false)
+const poolVisible = ref(false)
+const poolProvider = ref<Provider | null>(null)
+
+function openAccountPool(provider: Provider) {
+  poolProvider.value = provider
+  poolVisible.value = true
+}
+
+function onPoolCreated(provider: Provider) {
+  fetchData()
+  // 建成即进入管理面:继续补账号/调档位
+  poolProvider.value = provider
+  poolVisible.value = true
 }
 
 // ---- 平台结算币种（单币种设计：system_settings.billing_currency，首装一次写入）----

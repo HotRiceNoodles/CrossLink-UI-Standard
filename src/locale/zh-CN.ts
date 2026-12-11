@@ -37,7 +37,6 @@ export default {
   menu: {
     dashboard: '仪表盘',
     provider: '供应商管理',
-    planPool: '套餐池',
     model: '模型管理',
     key: 'API 密钥',
     authRoles: '角色管理',
@@ -175,10 +174,19 @@ export default {
   },
 
   planPool: {
-    title: '套餐池',
-    subtitle: '供应商接入后的多账号套餐路由:计划配置、账号池与模型同步——与供应商接入分属两个入口',
-    pickProvider: '选择供应商',
-    empty: '选择一个供应商开始管理其套餐池',
+    addPool: '添加套餐池',
+    createTitle: '添加套餐池',
+    createTip:
+      '套餐池 = 一个接入地址 + 多个 API Key 按套餐档位调度。先填接入信息,再批量粘贴 Key,一步建成。',
+    accessSection: '接入信息',
+    keysSection: 'API Key',
+    presetAutoFill: '选择预设后自动带入推荐适配器与接入地址,可手改',
+    tierSeedsQuota: '档位的配额模板会播种给每个导入的账号',
+    accessRequired: '请完整填写名称、显示名、适配器类型与接入地址',
+    createdOk: '套餐池已创建,导入 {0} 个账号',
+    createdWithErrors: '套餐池已创建(供应商 #{0}),但 {1} 个账号导入失败——可在套餐池管理中补录',
+    drawerTitle: '套餐池 — {0}',
+    menuEntry: '套餐池',
   },
   provider: {
     title: '供应商管理',

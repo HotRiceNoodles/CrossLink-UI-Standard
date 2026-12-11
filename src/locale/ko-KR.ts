@@ -37,7 +37,6 @@ export default {
   menu: {
     dashboard: '대시보드',
     provider: '공급자',
-    planPool: '플랜 풀',
     model: '모델',
     key: 'API 키',
     authRoles: '역할',
@@ -176,11 +175,19 @@ export default {
   },
 
   planPool: {
-    title: '플랜 풀',
-    subtitle:
-      '연결 후 다중 계정 플랜 라우팅: 플랜 설정, 계정 풀 및 모델 동기화 — 공급자 연결과 별도의 진입점',
-    pickProvider: '공급자 선택',
-    empty: '플랜 풀을 관리할 공급자를 선택하세요',
+    addPool: '플랜 풀 추가',
+    createTitle: '플랜 풀 추가',
+    createTip:
+      '플랜 풀 = 접속 주소 하나 + 플랜 등급별로 스케줄되는 여러 API 키. 접속 정보를 입력하고 키를 붙여넣으면 한 번에 완성됩니다.',
+    accessSection: '접속 정보',
+    keysSection: 'API 키',
+    presetAutoFill: '프리셋 선택 시 권장 어댑터와 주소가 자동 입력되며 수정 가능',
+    tierSeedsQuota: '등급의 할당량 템플릿이 가져온 모든 계정에 적용됩니다',
+    accessRequired: '이름, 표시 이름, 어댑터 유형, 기본 URL이 필요합니다',
+    createdOk: '플랜 풀이 계정 {0}개로 생성되었습니다',
+    createdWithErrors: '풀 생성됨(공급자 #{0}), 계정 {1}개 실패 — 풀 관리에서 추가하세요',
+    drawerTitle: '플랜 풀 — {0}',
+    menuEntry: '플랜 풀',
   },
   provider: {
     title: '공급자',
