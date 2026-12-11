@@ -497,7 +497,9 @@ const importVisible = ref(false)
 // ---- 转移所有权(POST /keys/transfer;≤200)----
 const selectedKeyIds = ref<number[]>([])
 const transferVisible = ref(false)
-const canTransfer = computed(() => userStore.hasPermission('key:update'))
+// 密钥交接仅企业版(社区版无用户体系,后端端点在企业 overlay);
+// tier 随登录/权限刷新写入 store,社区版恒为 'community'
+const canTransfer = computed(() => userStore.isEnterprise && userStore.hasPermission('key:update'))
 
 function onTransferred() {
   transferVisible.value = false
