@@ -1711,6 +1711,10 @@ export default {
     passwordMismatch: '两次输入的密码不一致',
     passwordChangedSuccess: '密码修改成功',
     passwordChangeFail: '密码修改失败',
+    errOldRequired: '请输入旧密码',
+    errTooLong: '新密码过长(bcrypt 上限 72 字节;中日韩字符每字占 3 字节)',
+    errUnchanged: '新密码不能与当前密码相同',
+    newPasswordHint: '至少 8 个字符;最长 72 字节(中日韩字符每字 3 字节)',
   },
   notFound: {
     subtitle: '页面未找到',

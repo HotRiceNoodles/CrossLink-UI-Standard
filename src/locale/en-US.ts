@@ -1758,6 +1758,11 @@ export default {
     passwordMismatch: 'Passwords do not match',
     passwordChangedSuccess: 'Password changed successfully',
     passwordChangeFail: 'Failed to change password',
+    errOldRequired: 'Current password is required',
+    errTooLong:
+      'New password is too long (bcrypt caps input at 72 bytes; CJK characters take 3 each)',
+    errUnchanged: 'New password must differ from the current one',
+    newPasswordHint: 'At least 8 characters; at most 72 bytes (CJK characters count as 3)',
   },
   notFound: {
     subtitle: 'Page not found',

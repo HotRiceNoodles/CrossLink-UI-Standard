@@ -1742,6 +1742,10 @@ export default {
     passwordMismatch: '비밀번호가 일치하지 않습니다',
     passwordChangedSuccess: '비밀번호가 변경되었습니다',
     passwordChangeFail: '비밀번호 변경 실패',
+    errOldRequired: '현재 비밀번호를 입력하세요',
+    errTooLong: '새 비밀번호가 너무 깁니다 (bcrypt 최대 72바이트; CJK 문자는 3바이트)',
+    errUnchanged: '새 비밀번호는 현재 비밀번호와 달라야 합니다',
+    newPasswordHint: '8자 이상; 최대 72바이트 (CJK 문자는 3바이트)',
   },
   notFound: {
     subtitle: '페이지를 찾을 수 없습니다',

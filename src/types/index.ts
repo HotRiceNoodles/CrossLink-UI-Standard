@@ -689,6 +689,8 @@ export interface UsageLog {
   team_id?: number | null
   fallback_count: number
   retry_count: number
+  /** 计划溢出的 originating pool(000125;NULL = 旧行,按模型归属) */
+  plan_overflow_from_provider_id?: number | null
   guardrail_triggered: boolean
   guardrail_rule?: string
   /** 部分覆盖标志：内容超过大小上限被截断后检查，并非干净通过。 */

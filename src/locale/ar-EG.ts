@@ -1743,6 +1743,10 @@ export default {
     passwordMismatch: 'كلمتا المرور غير متطابقتين',
     passwordChangedSuccess: 'تم تغيير كلمة المرور بنجاح',
     passwordChangeFail: 'فشل تغيير كلمة المرور',
+    errOldRequired: 'كلمة المرور الحالية مطلوبة',
+    errTooLong: 'كلمة المرور الجديدة طويلة جدًا (حد bcrypt 72 بايت؛ الحروف CJK بثلاثة بايتات)',
+    errUnchanged: 'يجب أن تختلف كلمة المرور الجديدة عن الحالية',
+    newPasswordHint: '8 أحرف على الأقل؛ 72 بايتًا كحد أقصى (حروف CJK تُحسب 3)',
   },
   notFound: {
     subtitle: 'الصفحة غير موجودة',

@@ -21,6 +21,7 @@
           v-model="formData.new_password"
           :placeholder="t('profile.newPasswordPlaceholder')"
         />
+        <template #extra>{{ t('profile.newPasswordHint') }}</template>
       </a-form-item>
 
       <a-form-item field="confirm_password" :label="t('profile.confirmPassword')">
@@ -95,8 +96,18 @@ async function handleSubmit(done: (closed: boolean) => void) {
     formData.confirm_password = ''
     done(true)
   } catch (err: unknown) {
-    const error = err as { response?: { data?: { error?: string } } }
-    Message.error(error.response?.data?.error || t('profile.passwordChangeFail'))
+    const error = err as { response?: { data?: { error?: string; error_code?: string } } }
+    // 后端按原因拒绝(84b464b);映射为本地化提示
+    const codeMap: Record<string, string> = {
+      old_password_required: t('profile.errOldRequired'),
+      password_too_short: t('profile.passwordMinLength'),
+      password_too_long: t('profile.errTooLong'),
+      password_unchanged: t('profile.errUnchanged'),
+    }
+    const code = error.response?.data?.error_code
+    Message.error(
+      (code && codeMap[code]) || error.response?.data?.error || t('profile.passwordChangeFail'),
+    )
     done(false)
   } finally {
     setLoading(false)
