@@ -9,6 +9,10 @@
         <span class="provider-badge" :style="{ background: providerColor }"></span>
         <span class="provider-name">{{ provider.display_name }}</span>
         <a-tag size="small">{{ adapter?.display_name || provider.adapter_type }}</a-tag>
+        <!-- 套餐池供应商标识:一眼区分两种接入形态 -->
+        <a-tag v-if="planModeOn" color="arcoblue" size="small">
+          {{ t('provider.planModeOn') }}
+        </a-tag>
         <a-tag :color="provider.status === 1 ? 'green' : 'red'" size="small">
           {{ provider.status === 1 ? t('common.enabled') : t('common.disabled') }}
         </a-tag>
@@ -40,11 +44,10 @@
             <a-doption @click="emit('remote-models', provider)">
               {{ t('provider.remoteModels') }}
             </a-doption>
-            <a-doption @click="emit('account-pool', provider)">
+            <!-- 套餐池管理只对经套餐池创建(plan_mode 开启)的供应商显示——
+                 普通供应商不展示,避免把两种管理方式混在一个入口 -->
+            <a-doption v-if="planModeOn" @click="emit('account-pool', provider)">
               {{ t('planPool.menuEntry') }}
-              <a-tag v-if="planModeOn" color="arcoblue" size="small" style="margin-left: 6px">
-                {{ t('provider.planModeOn') }}
-              </a-tag>
             </a-doption>
             <a-doption @click="emit('delete-provider', provider)">
               <span style="color: rgb(var(--danger-6))">{{ t('provider.deleteProvider') }}</span>
