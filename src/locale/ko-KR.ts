@@ -37,6 +37,7 @@ export default {
   menu: {
     dashboard: '대시보드',
     provider: '공급자',
+    planPool: '플랜 풀',
     model: '모델',
     key: 'API 키',
     authRoles: '역할',
@@ -172,6 +173,14 @@ export default {
     },
     rangeLabel: '기간',
     vsLastPeriod: '이전 기간 대비',
+  },
+
+  planPool: {
+    title: '플랜 풀',
+    subtitle:
+      '연결 후 다중 계정 플랜 라우팅: 플랜 설정, 계정 풀 및 모델 동기화 — 공급자 연결과 별도의 진입점',
+    pickProvider: '공급자 선택',
+    empty: '플랜 풀을 관리할 공급자를 선택하세요',
   },
   provider: {
     title: '공급자',

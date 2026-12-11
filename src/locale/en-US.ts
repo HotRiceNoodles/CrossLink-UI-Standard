@@ -37,6 +37,7 @@ export default {
   menu: {
     dashboard: 'Dashboard',
     provider: 'Providers',
+    planPool: 'Plan Pools',
     model: 'Models',
     key: 'API Keys',
     authRoles: 'Roles',
@@ -173,6 +174,14 @@ export default {
     },
     rangeLabel: 'Time range',
     vsLastPeriod: 'vs. previous period',
+  },
+
+  planPool: {
+    title: 'Plan Pools',
+    subtitle:
+      'Multi-account plan routing after onboarding: plan config, account pools and model sync — a separate entry from provider onboarding',
+    pickProvider: 'Pick a provider',
+    empty: 'Select a provider to manage its plan pool',
   },
   provider: {
     title: 'Providers',

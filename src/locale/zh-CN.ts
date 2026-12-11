@@ -37,6 +37,7 @@ export default {
   menu: {
     dashboard: '仪表盘',
     provider: '供应商管理',
+    planPool: '套餐池',
     model: '模型管理',
     key: 'API 密钥',
     authRoles: '角色管理',
@@ -171,6 +172,13 @@ export default {
     },
     rangeLabel: '时间范围',
     vsLastPeriod: '较上一周期',
+  },
+
+  planPool: {
+    title: '套餐池',
+    subtitle: '供应商接入后的多账号套餐路由:计划配置、账号池与模型同步——与供应商接入分属两个入口',
+    pickProvider: '选择供应商',
+    empty: '选择一个供应商开始管理其套餐池',
   },
   provider: {
     title: '供应商管理',

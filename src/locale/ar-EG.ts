@@ -37,6 +37,7 @@ export default {
   menu: {
     dashboard: 'لوحة التحكم',
     provider: 'المزوّدون',
+    planPool: 'تجمعات الخطط',
     model: 'النماذج',
     key: 'مفاتيح API',
     authRoles: 'الأدوار',
@@ -173,6 +174,14 @@ export default {
     },
     rangeLabel: 'النطاق الزمني',
     vsLastPeriod: 'مقارنة بالفترة السابقة',
+  },
+
+  planPool: {
+    title: 'تجمعات الخطط',
+    subtitle:
+      'توجيه الخطط متعدد الحسابات بعد الربط: إعداد الخطة وتجمع الحسابات ومزامنة النماذج — مدخل منفصل عن ربط المزودين',
+    pickProvider: 'اختر مزودًا',
+    empty: 'اختر مزودًا لإدارة تجمع خطته',
   },
   provider: {
     title: 'المزوّدون',

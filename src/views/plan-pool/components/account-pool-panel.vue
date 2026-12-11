@@ -1,12 +1,5 @@
 <template>
-  <a-drawer
-    :visible="visible"
-    :width="920"
-    :title="t('provider.poolTitle', [provider?.display_name || provider?.name || ''])"
-    :footer="false"
-    unmount-on-close
-    @cancel="$emit('update:visible', false)"
-  >
+  <div class="account-pool-panel">
     <a-spin :loading="loading" style="width: 100%">
       <div class="pool-body">
         <!-- 汇总条 -->
@@ -251,7 +244,7 @@
       :remote-models="remoteModels"
       @synced="$emit('models-synced')"
     />
-  </a-drawer>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -272,8 +265,8 @@ import type {
   ProviderAccount,
   RemoteModelItem,
 } from '@/types'
-import AccountFormModal from './account-form-modal.vue'
-import BatchSyncModal from './batch-sync-modal.vue'
+import AccountFormModal from '@/views/provider/components/account-form-modal.vue'
+import BatchSyncModal from '@/views/provider/components/batch-sync-modal.vue'
 
 const props = defineProps<{
   visible: boolean
@@ -346,15 +339,16 @@ async function loadRemoteModels() {
 }
 
 watch(
-  () => props.visible,
-  (v) => {
-    if (v) {
+  () => [props.visible, props.provider?.id],
+  () => {
+    if (props.visible && props.provider) {
       testResults.value = {}
       fetch()
       loadPresets()
       loadRemoteModels()
     }
   },
+  { immediate: true },
 )
 
 // ---- 配额/冷却辅助 ----
