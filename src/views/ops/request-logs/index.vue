@@ -21,6 +21,18 @@
           </a-col>
           <a-col :span="4">
             <div class="filter-item">
+              <label class="filter-label">{{ t('usageStat.colSession') }}</label>
+              <a-input-search
+                v-model="filter.session_id"
+                :placeholder="t('ops.requestIdPh')"
+                allow-clear
+                @search="applyFilter"
+                @clear="applyFilter"
+              />
+            </div>
+          </a-col>
+          <a-col :span="4">
+            <div class="filter-item">
               <label class="filter-label">{{ t('ops.requestId') }}</label>
               <a-input-search
                 v-model="filter.request_id"
@@ -317,6 +329,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
 import { Message } from '@arco-design/web-vue'
@@ -333,6 +346,7 @@ import LogDetailDrawer from './components/log-detail-drawer.vue'
 import type { UsageLog, UsageQuery, Provider, APIKey } from '@/types'
 
 const { t } = useI18n()
+const route = useRoute()
 const { loading, setLoading } = useLoading()
 
 // Data
@@ -358,6 +372,7 @@ const filter = reactive({
   model: undefined as string | undefined,
   provider_id: undefined as number | undefined,
   request_id: undefined as string | undefined,
+  session_id: undefined as string | undefined,
   api_key_id: undefined as number | undefined,
   has_fallback: undefined as boolean | undefined,
   has_cache_read: undefined as boolean | undefined,
@@ -386,6 +401,7 @@ function buildQuery(): UsageQuery {
   if (filter.model) query.model = filter.model
   if (filter.provider_id != null) query.provider_id = filter.provider_id
   if (filter.request_id?.trim()) query.request_id = filter.request_id.trim()
+  if (filter.session_id?.trim()) query.session_id = filter.session_id.trim()
   if (filter.api_key_id != null) query.api_key_id = filter.api_key_id
   if (filter.has_fallback != null) query.has_fallback = filter.has_fallback
   if (filter.has_cache_read != null) query.has_cache_read = filter.has_cache_read
@@ -471,6 +487,7 @@ function resetFilter() {
   filter.has_fallback = undefined
   filter.has_cache_read = undefined
   filter.request_id = undefined
+  filter.session_id = undefined
   pagination.current = 1
   fetchData()
 }
@@ -502,6 +519,12 @@ function latencyClass(ms: number): string {
 
 // Init
 onMounted(() => {
+  // 会话下钻:usage 页会话面板带 ?session_id= 进入
+  const qSession = route.query.session_id
+  if (typeof qSession === 'string' && qSession) {
+    filter.session_id = qSession
+    applyFilter()
+  }
   fetchData()
   loadFilterOptions()
 })

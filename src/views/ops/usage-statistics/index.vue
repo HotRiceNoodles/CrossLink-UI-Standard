@@ -164,7 +164,7 @@
           :end-date="dateBounds.end_date"
           :currency="stats.currency"
         />
-        <SessionsPanel ref="sessionsPanelRef" :query="sessionsQuerySnapshot" />
+        <SessionsPanel :query="sessionsQuerySnapshot" @drill-session="onDrillSession" />
         <ReconciliationPanel :start-date="dateBounds.start_date" :end-date="dateBounds.end_date" />
 
         <!-- Trend -->
@@ -213,7 +213,7 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Message } from '@arco-design/web-vue'
 import { usageApi } from '@/api/usage'
@@ -260,6 +260,13 @@ const advancedVisible = ref(false)
 
 // 会话面板查询快照:与其它面板同节奏刷新(含「查询」按钮/时间预设切换)
 const sessionsQuerySnapshot = ref<UsageQuery>({})
+
+// 会话下钻:带 session_id 跳转请求日志(页面读取后自动过滤)
+const router = useRouter()
+
+function onDrillSession(sessionId: string) {
+  router.push({ path: '/ops/request-logs', query: { session_id: sessionId } })
+}
 
 function fetchAllAndRefreshPanels() {
   sessionsQuerySnapshot.value = sessionsQuery()
