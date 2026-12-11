@@ -9,7 +9,7 @@
           {{ t('provider.addProvider') }}
         </a-button>
         <!-- 套餐池:同一接入地址挂多个 API Key 按档位调度——与单 Key 接入并列的第二种形态 -->
-        <a-button @click="poolCreateVisible = true">
+        <a-button type="outline" @click="poolCreateVisible = true">
           <template #icon><icon-apps /></template>
           {{ t('planPool.addPool') }}
         </a-button>
