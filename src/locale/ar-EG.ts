@@ -52,7 +52,7 @@ export default {
     settings: 'الإعدادات',
     license: 'الترخيص',
     pats: 'رموز الوصول',
-    playground: 'Playground',
+    playground: 'الساحة',
     mcp: 'MCP',
     mcpServers: 'خوادم MCP',
     globalDashboard: 'لوحة التحكم',
@@ -812,7 +812,7 @@ export default {
       'system:update': 'تحديث النظام',
       'license:view': 'عرض الترخيص',
       'license:manage': 'إدارة الترخيص',
-      'playground:use': 'استخدام Playground',
+      'playground:use': 'استخدام الساحة',
       'insight:manage': 'إدارة التحليلات',
 
       // Provider
@@ -1994,6 +1994,9 @@ export default {
     streamError: 'خطأ في اتصال البث',
     aborted: 'تم إيقاف التوليد',
     tokensUsed: '{input} إدخال / {output} إخراج',
+    cacheHitRate: 'إصابة ذاكرة التخزين المؤقت {rate}%',
+    cacheHitTip:
+      'ذاكرة KV للمنبع: قراءة {read} / إدخال {input} رمزًا (معدل الإصابة = القراءة ÷ الإدخال)',
     failoverSwitches: 'تبديل مسار ×{n}',
     failoverTitle: 'سلسلة التبديل',
     failoverProvider: 'المزوّد',

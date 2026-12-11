@@ -1992,6 +1992,8 @@ export default {
     streamError: '스트림 연결 오류',
     aborted: '생성이 중지되었습니다',
     tokensUsed: '입력 {input} / 출력 {output}',
+    cacheHitRate: '캐시 히트 {rate}%',
+    cacheHitTip: '업스트림 KV 캐시: 읽기 {read} / 입력 {input} 토큰 (히트율 = 읽기 ÷ 입력)',
     failoverSwitches: '라우팅 전환 ×{n}',
     failoverTitle: '페일오버 체인',
     failoverProvider: '공급자',

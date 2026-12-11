@@ -2013,6 +2013,8 @@ export default {
     streamError: 'Stream connection error',
     aborted: 'Generation stopped',
     tokensUsed: '{input} in / {output} out',
+    cacheHitRate: 'Cache hit {rate}%',
+    cacheHitTip: 'Upstream KV cache: {read} read / {input} input tokens (hit rate = read ÷ input)',
     failoverSwitches: 'routing switched ×{n}',
     failoverTitle: 'Failover chain',
     failoverProvider: 'Provider',

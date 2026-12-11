@@ -59,6 +59,18 @@
           <icon-storage style="font-size: 12px" />
           {{ usage.provider }}
         </span>
+        <!-- 上游缓存命中率 = 读取 / 输入(与日志详情同口径,input 已含缓存读+写) -->
+        <a-tooltip
+          v-if="cacheHitRate != null"
+          :content="
+            t('playground.cacheHitTip', { read: usage.cache_read_tokens, input: usage.input })
+          "
+        >
+          <span class="usage-tag" :class="{ 'cache-hit-high': cacheHitRate >= 50 }">
+            <icon-storage style="font-size: 12px" />
+            {{ t('playground.cacheHitRate', { rate: cacheHitRate.toFixed(1) }) }}
+          </span>
+        </a-tooltip>
         <!-- 容灾链：count>0 = 本次请求发生了路由切换，展开可见逐行尝试 -->
         <fallback-chain :fallback="usage.fallback" />
       </div>
@@ -73,18 +85,12 @@ import { Message } from '@arco-design/web-vue'
 import { copyToClipboard } from '@/utils/clipboard'
 import { renderMarkdown } from '@/utils/render-markdown'
 import { splitThinking } from '@/utils/parse-thinking'
-import type { PlaygroundMessage } from '@/types'
+import type { PlaygroundMessage, PlaygroundUsage } from '@/types'
 import FallbackChain from './fallback-chain.vue'
 
 const props = defineProps<{
   message: PlaygroundMessage
-  usage?: {
-    input: number
-    output: number
-    latency_ms?: number
-    provider?: string
-    fallback?: PlaygroundFallback
-  }
+  usage?: PlaygroundUsage
   streaming?: boolean
 }>()
 
@@ -171,6 +177,16 @@ const roleLabel = computed(() => {
   if (props.message.role === 'user') return t('playground.roleUser')
   if (props.message.role === 'assistant') return t('playground.roleAssistant')
   return t('playground.roleSystem')
+})
+
+// 上游缓存命中率(百分比;null = 未命中不展示)。
+// 口径与请求日志详情一致:读取 / 输入 —— input 已包含缓存读取+写入
+// (后端计费口径,见 llmGateway translateAnthropicUsageToOpenAI),分母勿再加 read
+const cacheHitRate = computed<number | null>(() => {
+  const u = props.usage
+  const read = u?.cache_read_tokens ?? 0
+  if (!u || read <= 0 || u.input <= 0) return null
+  return (read / u.input) * 100
 })
 
 // Event-delegated copy handler — replaces the former global window.__copyCode
@@ -346,6 +362,11 @@ function onCodeClick(e: MouseEvent) {
   font-size: 11px;
   color: var(--color-text-4);
   line-height: 1;
+
+  // 缓存命中 ≥50%:绿色强调(与日志详情 banner 的分档一致)
+  &.cache-hit-high {
+    color: rgb(var(--arcogreen-6));
+  }
 }
 
 @keyframes blink {

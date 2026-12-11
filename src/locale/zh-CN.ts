@@ -52,7 +52,7 @@ export default {
     settings: '设置',
     license: '授权许可',
     pats: '访问令牌',
-    playground: 'Playground',
+    playground: '试验场',
     mcp: 'MCP',
     mcpServers: 'MCP 服务',
     globalDashboard: '仪表盘',
@@ -800,7 +800,7 @@ export default {
       'system:update': '更新系统',
       'license:view': '查看授权',
       'license:manage': '管理授权',
-      'playground:use': '使用 Playground',
+      'playground:use': '使用试验场',
       'insight:manage': '管理洞察',
 
       // 供应商
@@ -1959,6 +1959,8 @@ export default {
     streamError: '流式连接错误',
     aborted: '已停止生成',
     tokensUsed: '输入 {input} / 输出 {output}',
+    cacheHitRate: '缓存命中 {rate}%',
+    cacheHitTip: '上游 KV 缓存：读取 {read} / 输入 {input} token（命中率 = 读取 ÷ 输入）',
     failoverSwitches: '路由切换×{n}',
     failoverTitle: '容灾链',
     failoverProvider: '供应商',

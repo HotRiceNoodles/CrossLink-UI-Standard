@@ -21,6 +21,10 @@ export interface PlaygroundUsage {
   output: number
   latency_ms?: number
   provider?: string
+  /** 上游 prompt-cache 读取 token（input 的子集，后端计费口径） */
+  cache_read_tokens?: number
+  /** 上游 prompt-cache 写入 token（input 的子集） */
+  cache_creation_tokens?: number
   /** 容灾链执行记录（count>0 = 本次请求发生了路由切换） */
   fallback?: PlaygroundFallback
 }

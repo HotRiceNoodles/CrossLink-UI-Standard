@@ -118,6 +118,7 @@ import type {
   PlaygroundFallback,
   PlaygroundMessage,
   PlaygroundRequest,
+  PlaygroundUsage,
   ProviderModel,
 } from '@/types'
 import MessageItem from './components/message-item.vue'
@@ -142,9 +143,7 @@ const sending = ref(false)
 const errorMessage = ref('')
 
 // Usage per message (keyed by message index)
-const messageUsages = reactive<
-  Record<number, { input: number; output: number; latency_ms?: number; provider?: string }>
->({})
+const messageUsages = reactive<Record<number, PlaygroundUsage>>({})
 
 // Chat parameters
 const params = reactive({
