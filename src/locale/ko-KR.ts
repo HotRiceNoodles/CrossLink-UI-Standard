@@ -28,6 +28,7 @@ export default {
     deleteSuccess: '삭제되었습니다',
     deleteFail: '삭제 실패',
     operationFail: '작업 실패',
+    operationSuccess: '작업 성공',
     copied: '복사되었습니다',
     copyFail: '복사 실패',
     unlimited: '무제한',
@@ -145,6 +146,8 @@ export default {
     noData: '데이터 없음',
     totalSessions: '세션',
     firstTokenLatency: '첫 토큰',
+    cacheHitRate: '캐시 히트율',
+    respCacheHitRate: '응답 캐시 히트율',
     errorRate: '오류율',
     activeKeys: '활성 키',
     memberCount: '멤버',
@@ -251,6 +254,7 @@ export default {
     addAccount: '계정 추가',
     editAccount: '계정 편집',
     apiKeyKeepHint: '비어 있으면 저장된 키 유지',
+    planTier: '플랜 등급',
     planTierPh: '등급을 선택하거나 직접 입력',
     quotaConfig: '쿼터 및 쿨다운',
     quotaHint:
@@ -2110,6 +2114,9 @@ export default {
     band_suspicious: '의심',
     band_anomalous: '이상',
     band_critical: '심각',
+    fpCandidate: '후보',
+    fpApproved: '승인됨',
+    fpRetired: '폐기됨',
     colEntity: '엔티티',
     colBand: '밴드',
     colScore: '점수/피크',
@@ -2260,6 +2267,7 @@ export default {
     budgetLabel: '예산 상한',
     budgetPeriod: '예산 기간',
     optional: '선택',
+    add: '추가',
 
     // result
     resultTitle: '설정 완료',

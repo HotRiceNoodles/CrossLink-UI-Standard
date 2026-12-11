@@ -28,6 +28,7 @@ export default {
     deleteSuccess: 'Deleted successfully',
     deleteFail: 'Delete failed',
     operationFail: 'Operation failed',
+    operationSuccess: 'Operation successful',
     copied: 'Copied',
     copyFail: 'Copy failed',
     unlimited: 'Unlimited',
@@ -146,6 +147,8 @@ export default {
     noData: 'No data',
     totalSessions: 'Sessions',
     firstTokenLatency: 'First Token',
+    cacheHitRate: 'Cache hit rate',
+    respCacheHitRate: 'Response cache hit rate',
     errorRate: 'Error Rate',
     activeKeys: 'Active Keys',
     memberCount: 'Members',
@@ -254,6 +257,7 @@ export default {
     addAccount: 'Add account',
     editAccount: 'Edit account',
     apiKeyKeepHint: 'Empty = keep the stored key',
+    planTier: 'Plan tier',
     planTierPh: 'Pick a tier or type a custom one',
     quotaConfig: 'Quotas and cooldowns',
     quotaHint:
@@ -2131,6 +2135,9 @@ export default {
     band_suspicious: 'Suspicious',
     band_anomalous: 'Anomalous',
     band_critical: 'Critical',
+    fpCandidate: 'Candidate',
+    fpApproved: 'Approved',
+    fpRetired: 'Retired',
     colEntity: 'Entity',
     colBand: 'Band',
     colScore: 'Score/peak',
@@ -2286,6 +2293,7 @@ export default {
     budgetLabel: 'Budget cap',
     budgetPeriod: 'Budget period',
     optional: 'optional',
+    add: 'Add',
 
     // result
     resultTitle: 'Setup complete',

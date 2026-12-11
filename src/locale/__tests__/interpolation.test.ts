@@ -17,7 +17,7 @@ interface CallSite {
   file: string
   line: number
   key: string
-  arg: 'list' | 'named'
+  arg: 'list' | 'named' | 'none'
 }
 
 /** Recursively walk src/, returning every .vue/.ts file path. */
@@ -58,21 +58,23 @@ function placeholderStyle(msg: string): 'list' | 'named' | 'none' {
   return 'none'
 }
 
-// Scan sources for t('key', <array|object>) call sites with literal keys.
+// Scan sources for t('key') call sites with literal keys — with or without a
+// second argument. No-arg calls must also reference existing keys (a missing
+// key renders as the raw key string in the UI; cf. dashboard.respCacheHitRate).
 const callSites: CallSite[] = []
 for (const file of walk(resolve(__dirname, '../..'))) {
   const text = readFileSync(file, 'utf8')
   const lines = text.split('\n')
   lines.forEach((line, i) => {
-    // matches t('key', [ ... or t('key', { ... (single/double quoted key)
-    const re = /\bt\(\s*(['"])((?:(?!\1)[^\\])*)\1\s*,\s*(\[|\{)/g
+    // matches t('key', [ ... / t('key', { ... / t('key') (single/double quoted key)
+    const re = /\bt\(\s*(['"])((?:(?!\1)[^\\])*)\1\s*(?:(\[|\{)|(?=\)))/g
     let m: RegExpExecArray | null
     while ((m = re.exec(line))) {
       callSites.push({
         file: file.replace(/\\/g, '/').split('/src/')[1] ?? file,
         line: i + 1,
         key: m[2],
-        arg: m[3] === '[' ? 'list' : 'named',
+        arg: !m[3] ? 'none' : m[3] === '[' ? 'list' : 'named',
       })
     }
   })
@@ -83,6 +85,7 @@ describe('i18n interpolation arg style matches message placeholder style', () =>
 
   const mismatches = callSites
     .filter((c) => {
+      if (c.arg === 'none') return false
       const style = placeholderStyle(messages[c.key] ?? '')
       if (style === 'none') return false
       return style !== c.arg

@@ -42,10 +42,10 @@
                 allow-clear
                 @change="fetchAnomalies"
               >
-                <a-option value="open" :label="t('behavior.statusOpen')" />
-                <a-option value="confirmed" :label="t('behavior.statusConfirmed')" />
-                <a-option value="dismissed" :label="t('behavior.statusDismissed')" />
-                <a-option value="expired" :label="t('behavior.statusExpired')" />
+                <a-option value="open" :label="t('behavior.status_open')" />
+                <a-option value="confirmed" :label="t('behavior.status_confirmed')" />
+                <a-option value="dismissed" :label="t('behavior.status_dismissed')" />
+                <a-option value="expired" :label="t('behavior.status_expired')" />
               </a-select>
             </a-col>
             <a-col :span="6">
@@ -55,9 +55,9 @@
                 allow-clear
                 @change="fetchAnomalies"
               >
-                <a-option value="suspicious" :label="t('behavior.bandSuspicious')" />
-                <a-option value="anomalous" :label="t('behavior.bandAnomalous')" />
-                <a-option value="critical" :label="t('behavior.bandCritical')" />
+                <a-option value="suspicious" :label="t('behavior.band_suspicious')" />
+                <a-option value="anomalous" :label="t('behavior.band_anomalous')" />
+                <a-option value="critical" :label="t('behavior.band_critical')" />
               </a-select>
             </a-col>
             <a-col :span="6">
