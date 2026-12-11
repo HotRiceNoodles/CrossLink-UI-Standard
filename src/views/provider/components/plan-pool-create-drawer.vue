@@ -171,6 +171,17 @@ function onPresetChange() {
   }
 }
 
+// 更换适配器族 → base_url 同步为该预设在此协议族下的端点
+// (每个预设在 anthropic / openai_compatible 下各有一个不同地址;无对应项则保持不变)
+watch(
+  () => form.adapter_type,
+  (type) => {
+    if (!type) return
+    const entry = currentPreset.value?.adapters.find((a) => a.type === type)
+    if (entry?.base_url) form.base_url = entry.base_url
+  },
+)
+
 /** 选档位 → 默认命名前缀跟随档位;配额在批量导入时由 tier 模板播种 */
 function onTierChange() {
   // tier 选择仅作为批量导入的 plan_tier 与配额模板来源
