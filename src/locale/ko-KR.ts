@@ -2400,7 +2400,6 @@ export default {
     save: '변경 사항 저장',
     discard: '버리기',
     restartWarning: '적용하려면 게이트웨이 재시작: {keys}',
-    extraKeys: '백엔드가 보고했지만 여기서 아직 편집할 수 없는 키: {keys}',
     durationHint: 'Go duration 문자열, 예: 5m / 300s / 1h30m',
     saveSuccess: '설정이 업데이트되었습니다',
     saveFail: '설정 업데이트 실패',
