@@ -105,10 +105,16 @@ export function useUsageData(tFail: () => string) {
     range.value = '7d'
   }
 
+  /** 会话面板查询快照:过滤 + 时间;fetchAll 时由页面刷新 */
+  function sessionsQuery(): UsageQuery {
+    return { ...commonParams(), ...dateBounds.value }
+  }
+
   return {
     range,
     days,
     dateBounds,
+    sessionsQuery,
     filter,
     stats,
     daily,

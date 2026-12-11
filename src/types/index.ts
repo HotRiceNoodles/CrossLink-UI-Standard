@@ -350,6 +350,59 @@ export interface KeyImportResponse {
   results: KeyImportResult[]
 }
 
+// ---- 会话聚合(GET /usage/sessions;服务端分页/排序)----
+export interface UsageSessionRow {
+  session_id: string
+  first_at: string
+  last_at: string
+  requests: number
+  errors: number
+  input_tokens: number
+  output_tokens: number
+  total_tokens: number
+  /** 上游成本;非管理员视角下等于 billable_cost */
+  cost: number
+  billable_cost: number
+  api_key_id?: number | null
+  api_key_name?: string
+  team_id?: number | null
+  team_name?: string
+  currency: string
+}
+
+export interface UsageSessionsResponse {
+  data: UsageSessionRow[]
+  without_session_count: number
+  pagination: { total: number; page: number; page_size: number }
+}
+
+// ---- 对账预览(GET /usage/reconciliation;JSON,不写导出审计)----
+// cost_basis='dual'(管理员)时 upstream_cost/profit 可用;'billable' 时被掩码省略
+export interface ReconciliationRow {
+  api_key_id?: number | null
+  key_name: string
+  key_prefix: string
+  model_used: string
+  requests: number
+  input_tokens: number
+  output_tokens: number
+  image_count: number
+  upstream_cost?: number | null
+  billable_cost: number
+  profit?: number | null
+  cache_read_tokens: number
+  cache_creation_tokens: number
+  cache_discount?: number | null
+}
+
+export interface ReconciliationPreview {
+  start_date: string
+  end_date: string
+  currency: string
+  cost_basis: 'billable' | 'dual'
+  rows: ReconciliationRow[]
+}
+
 // POST /keys/transfer — 把 key 所有权转给同组织另一活跃用户(可选换团队)
 export interface KeyTransferRequest {
   key_ids: number[]

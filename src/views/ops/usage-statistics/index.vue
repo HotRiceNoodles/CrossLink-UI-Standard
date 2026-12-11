@@ -76,7 +76,9 @@
             <div class="filter-item filter-actions">
               <label class="filter-label">&nbsp;</label>
               <a-space>
-                <a-button type="primary" @click="fetchAll">{{ t('common.search') }}</a-button>
+                <a-button type="primary" @click="fetchAllAndRefreshPanels">
+                  {{ t('common.search') }}
+                </a-button>
                 <a-button @click="onReset">{{ t('common.reset') }}</a-button>
                 <a-tooltip :content="t('usageStat.exportReconciliationTip')">
                   <a-button :loading="exportLoading" @click="onExportReconciliation">
@@ -162,6 +164,8 @@
           :end-date="dateBounds.end_date"
           :currency="stats.currency"
         />
+        <SessionsPanel ref="sessionsPanelRef" :query="sessionsQuerySnapshot" />
+        <ReconciliationPanel :start-date="dateBounds.start_date" :end-date="dateBounds.end_date" />
 
         <!-- Trend -->
         <UsageTrendChart :data="daily" :currency="trendCurrency" class="section" />
@@ -222,11 +226,13 @@ import { logger } from '@/logger'
 import KpiCards from './components/kpi-cards.vue'
 import CachePanel from './components/cache-panel.vue'
 import PlanSummaryPanel from './components/plan-summary-panel.vue'
+import SessionsPanel from './components/sessions-panel.vue'
+import ReconciliationPanel from './components/reconciliation-panel.vue'
 import UsageTrendChart from './components/usage-trend-chart.vue'
 import DistributionTable from './components/distribution-table.vue'
 import RoutingPanel from './components/routing-panel.vue'
 import { useUsageData } from './composables/use-usage-data'
-import type { Provider, APIKey, Team } from '@/types'
+import type { Provider, APIKey, Team, UsageQuery } from '@/types'
 
 defineOptions({ name: 'UsageStatistics' })
 
@@ -236,6 +242,7 @@ const {
   range,
   days,
   dateBounds,
+  sessionsQuery,
   filter,
   stats,
   daily,
@@ -250,6 +257,14 @@ const {
 } = useUsageData(() => t('usageStat.fetchFail'))
 
 const advancedVisible = ref(false)
+
+// 会话面板查询快照:与其它面板同节奏刷新(含「查询」按钮/时间预设切换)
+const sessionsQuerySnapshot = ref<UsageQuery>({})
+
+function fetchAllAndRefreshPanels() {
+  sessionsQuerySnapshot.value = sessionsQuery()
+  fetchAll()
+}
 
 // filter dropdown options
 const modelOptions = ref<string[]>([])
@@ -326,7 +341,7 @@ async function loadFilterOptions() {
 
 function onReset() {
   resetFilter()
-  fetchAll()
+  fetchAllAndRefreshPanels()
 }
 
 // 对账 CSV 导出：仅映射时间范围(days)与 Key 筛选(key_id)，其余筛选器不参与
@@ -346,13 +361,13 @@ async function onExportReconciliation() {
 }
 
 // 切换时间预设立即查询；其它筛选项仍由「查询」按钮显式触发
-watch(range, () => fetchAll())
+watch(range, () => fetchAllAndRefreshPanels())
 
 onMounted(() => {
   // Drill-down from dashboard top-models: ?model=<name> pre-fills the filter.
   const qModel = route.query.model
   if (typeof qModel === 'string' && qModel) filter.model = qModel
-  fetchAll()
+  fetchAllAndRefreshPanels()
   loadFilterOptions()
 })
 </script>

@@ -10,6 +10,9 @@ import type {
   UsageLog,
   KeyUsageSummary,
   PlanSummaryResponse,
+  UsageSessionRow,
+  UsageSessionsResponse,
+  ReconciliationPreview,
 } from '@/types'
 
 /** 从 Content-Disposition 解析 filename，失败回退默认名。 */
@@ -21,6 +24,23 @@ function parseFilename(disposition: unknown, fallback: string): string {
 export const usageApi = {
   // GET /keys/usage-summary — per-key day/week/month 聚合（key 列表预算进度列）
   keyUsageSummary: () => get<KeyUsageSummary[]>('/keys/usage-summary'),
+
+  // 会话聚合:服务端按 session_id 分组(分页/排序;支持用量页全部过滤参数)
+  sessions: (params?: UsageQuery & { sort?: string }) =>
+    get<UsageSessionRow[]>('/usage/sessions', {
+      ...params,
+    } as Record<string, unknown>) as Promise<UsageSessionsResponse>,
+
+  // 对账预览:结构化 JSON(不写导出审计;管理员见双口径,团队范围仅计费口径)
+  reconciliationPreview: (params?: {
+    days?: number
+    start_date?: string
+    end_date?: string
+    key_id?: number
+  }) =>
+    get<ReconciliationPreview>('/usage/reconciliation', {
+      ...params,
+    } as Record<string, unknown>),
 
   // 套餐执行报表:按供应商的 in-plan/溢出/亲和/prompt-cache 视角(排除 test 流量)
   planSummary: (params?: { provider_id?: number; start_date?: string; end_date?: string }) =>
