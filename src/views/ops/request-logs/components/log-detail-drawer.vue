@@ -44,7 +44,8 @@
             </template>
             <div class="detail-row">
               <span class="detail-label">{{ t('logDetail.routeType') }}</span>
-              <span class="detail-value">{{ viewLog.route_type }}</span>
+              <!-- playground 族显示译名(与列表页一致),其余协议/探测类型保留原始值 -->
+              <span class="detail-value">{{ routeTypeLabel }}</span>
             </div>
             <div v-if="viewLog.agent_type" class="detail-row">
               <span class="detail-label">{{ t('logDetail.agentType') }}</span>
@@ -601,6 +602,15 @@ const detailError = ref<'not_found' | 'error' | null>(null)
 
 // 渲染目标：详情优先，列表行兜底（抽屉秒开，详情到达后新区块弹出）
 const viewLog = computed(() => detail.value ?? props.log)
+// 路由类型:playground 族用译名(ops.routePlayground,如「试验场」),
+// 子类型以原文后缀保留(playground_image → 试验场 · image)
+const routeTypeLabel = computed(() => {
+  const rt = viewLog.value?.route_type ?? ''
+  if (rt === 'playground') return t('ops.routePlayground')
+  if (rt.startsWith('playground_'))
+    return `${t('ops.routePlayground')} · ${rt.slice('playground_'.length)}`
+  return rt
+})
 // 竞态守卫：快速连点不同行时丢弃过期响应
 let fetchSeq = 0
 
