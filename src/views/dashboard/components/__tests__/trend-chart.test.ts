@@ -75,6 +75,7 @@ describe('trend-chart tabs', () => {
 describe('trend-chart option construction', () => {
   it('default tab maps daily → requests with MM/DD labels', () => {
     const opt = option(mountChart({ daily: days(2) }))
+    // dayjs local-time parsing: a date-only '2025-12-01' must not shift a day in UTC-negative zones
     expect(opt.xAxis.data).toEqual(['12/01', '12/02'])
     expect(opt.series).toHaveLength(1)
     expect(opt.series[0].data).toEqual([100, 100])
@@ -124,6 +125,21 @@ describe('trend-chart option construction', () => {
     expect(opt.series).toHaveLength(2)
     expect(opt.series[0]?.data).toEqual([100, 200])
     expect(opt.series[1]?.data).toEqual([50, 60])
+  })
+
+  it('pro flips off while latency tab active → falls back to requests option', async () => {
+    const wrapper = mountChart({
+      pro: true,
+      latency: { labels: ['a', 'b'], latency: [100, 200], ttft: [50, 60] },
+    })
+    await switchTab(wrapper, 'latency')
+    await wrapper.setProps({ pro: false })
+    expect(option(wrapper).series[0]?.data).toEqual([100, 100, 100])
+    // drill also resolves to the fallback metric, not latency
+    wrapper
+      .findComponent({ name: 'Chart' })
+      .vm.$emit('chartClick', { componentType: 'series', dataIndex: 0 })
+    expect(wrapper.emitted('drill')).toEqual([[{ date: '2025-12-01', metric: 'requests' }]])
   })
 })
 

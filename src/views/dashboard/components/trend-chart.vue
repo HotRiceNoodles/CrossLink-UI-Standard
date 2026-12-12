@@ -28,6 +28,7 @@ export interface LatencySeries {
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import dayjs from 'dayjs'
 import Chart from '@/components/chart/index.vue'
 import EmptyState from '@/components/empty-state.vue'
 import { getCurrencySymbol } from '@/utils/currency'
@@ -117,9 +118,9 @@ function formatMetricValue(m: DailyMetric, v: number | null | undefined): string
   return formatTokensCompact(v)
 }
 
+/** Local-time MM/DD label; dayjs (unlike `new Date`) does not treat 'YYYY-MM-DD' as UTC. */
 function dateLabel(date: string): string {
-  const d = new Date(date)
-  return `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`
+  return dayjs(date).format('MM/DD')
 }
 
 function dot(color: string): string {
@@ -349,6 +350,8 @@ function buildLatencyOption(): EChartsOption {
 
 function onChartClick(params: ECElementEvent) {
   // Latency tab has no per-date drill semantics; markPoint clicks are not data points.
+  // Note: clicking the prev-period dashed line drills into the current-period row at
+  // the same day index — intended, since both series share the current-period x axis.
   if (activeMetric.value === 'latency' || params.componentType !== 'series') return
   const row = props.daily?.[params.dataIndex]
   if (row) emit('drill', { date: row.date, metric: activeMetric.value })
