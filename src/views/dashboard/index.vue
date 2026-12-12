@@ -94,6 +94,8 @@
           :circuit-count="circuits.length"
           :currency="usageStats.currency"
           :range-days="days"
+          :key-stats="keyStats"
+          :ttft-ms="ttftAvgMs"
           @status-click="scrollToAttention"
         />
 
@@ -262,6 +264,8 @@ const healthFailed = ref(false)
 const attentionLoading = ref(false)
 const readinessAttentions = ref<ReadinessCheck[]>([])
 const budgetAttentions = ref<BudgetAttention[]>([])
+/** 活跃/总密钥数：active = usage-summary 里近 7 天有调用的 key 数 */
+const keyStats = ref<{ active: number; total: number } | null>(null)
 const systemInfo = ref<SystemInfoType | null>(null)
 const license = ref<LicenseStatus | null>(null)
 
@@ -313,10 +317,18 @@ const summary = computed(() => summarizeHealth(dailyTrend.value, circuits.value.
 
 const spark = computed(() => ({
   requests: dailyTrend.value.map((d) => d.count ?? 0),
+  tokens: dailyTrend.value.map((d) => d.tokens ?? 0),
   cost: dailyTrend.value.map((d) => d.cost ?? 0),
 }))
 
 const providerOnline = computed(() => (providers.value === null ? null : providers.value.length))
+
+/** 首 Token 延迟窗口均值（DataLens 日均序列的算术平均；社区版无数据 → null 显示 —）。 */
+const ttftAvgMs = computed(() => {
+  const series = perfTtft.value.filter((v) => Number.isFinite(v))
+  if (!series.length) return null
+  return series.reduce((sum, v) => sum + v, 0) / series.length
+})
 
 /** % change vs previous period; undefined when prev is missing/zero (avoid misleading ∞). */
 function pctDelta(cur: number, prev: number | undefined): number | undefined {
@@ -331,6 +343,7 @@ const kpiDeltas = computed<KpiDeltas>(() => {
   const prev = summarizeHealth(prevDailyTrend.value, 0).errorRate
   return {
     requests: pctDelta(usageStats.value.total_requests, prevStats.value?.total_requests),
+    tokens: pctDelta(usageStats.value.total_tokens, prevStats.value?.total_tokens),
     cost: pctDelta(usageStats.value.total_cost, prevStats.value?.total_cost),
     latency: pctDelta(usageStats.value.avg_latency_ms, prevStats.value?.avg_latency_ms),
     successRate: cur === null || prev === null ? undefined : (prev - cur) * 100,
@@ -477,6 +490,11 @@ async function fetchAttention() {
     }
     if (usageRes.status === 'fulfilled' && keysRes.status === 'fulfilled') {
       budgetAttentions.value = collectBudgetAttentions(keysRes.value.data, usageRes.value.data)
+      keyStats.value = {
+        // 近 7 天有调用即活跃（week_requests > 0）
+        active: usageRes.value.data.filter((u) => u.week_requests > 0).length,
+        total: keysRes.value.data.length,
+      }
     }
     if (sysRes.status === 'fulfilled' && sysRes.value) systemInfo.value = sysRes.value.data
     if (licRes.status === 'fulfilled' && licRes.value) license.value = licRes.value.data

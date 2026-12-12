@@ -116,6 +116,7 @@ export default {
   dashboard: {
     pageTitle: '운용 개요',
     totalRequests: '총 요청 수',
+    tokenUsage: '토큰 사용량',
     totalCost: '총 비용',
     avgLatency: '평균 지연',
     requestTrend: '요청 추이',
@@ -171,6 +172,11 @@ export default {
       hintRequests: '{n}일 · 완료일 기준',
       hintCost: '{n}일 · {cur} 정산가',
       hintSuccessRate: '4xx+5xx / 전체 요청',
+      hintTokens: '캐시 읽기/쓰기 포함',
+      activeKeys: '활성 키',
+      hintActiveKeys: '최근 7일 사용됨 / 전체',
+      ttft: '첫 토큰 지연',
+      hintTtft: 'Pro · 일평균',
     },
     section: {
       trend: '트래픽 & 품질',

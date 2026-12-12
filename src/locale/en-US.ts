@@ -117,6 +117,7 @@ export default {
   dashboard: {
     pageTitle: 'Operations Overview',
     totalRequests: 'Total Requests',
+    tokenUsage: 'Token Usage',
     totalCost: 'Total Cost',
     avgLatency: 'Avg Latency',
     requestTrend: 'Request Trend',
@@ -172,6 +173,11 @@ export default {
       hintRequests: '{n} days · by completion date',
       hintCost: '{n} days · settled in {cur}',
       hintSuccessRate: '4xx+5xx / total requests',
+      hintTokens: 'Incl. cache read/write',
+      activeKeys: 'Active Keys',
+      hintActiveKeys: 'Called in last 7 days / total',
+      ttft: 'First Token Latency',
+      hintTtft: 'Pro · daily average',
     },
     section: {
       trend: 'Traffic & Quality',

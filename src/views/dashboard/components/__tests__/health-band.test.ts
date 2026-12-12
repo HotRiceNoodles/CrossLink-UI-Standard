@@ -90,12 +90,15 @@ describe('health-band KPI 空态与 clamp', () => {
 
   it('cacheHitRate 超过 1 时显示层 clamp 到 100%', () => {
     const wrapper = mountBand({ summary: summary({ cacheHitRate: 1.2 }) })
-    expect(wrapper.find('.secondary-row .stat-value').text()).toBe('100.0%')
+    // 次级行顺序：活跃密钥 / TTFT / 缓存命中率 / 降级 / 重试 / 护栏
+    const values = wrapper.findAll('.secondary-row .stat-value').map((v) => v.text())
+    expect(values[2]).toBe('100.0%')
   })
 
   it('cacheHitRate 为 null 时显示 —', () => {
     const wrapper = mountBand({ summary: summary({ cacheHitRate: null }) })
-    expect(wrapper.find('.secondary-row .stat-value').text()).toBe('—')
+    const values = wrapper.findAll('.secondary-row .stat-value').map((v) => v.text())
+    expect(values[2]).toBe('—')
   })
 
   it('非零次级计数按数值渲染（默认 en-US locale）', () => {
@@ -103,6 +106,16 @@ describe('health-band KPI 空态与 clamp', () => {
       summary: summary({ fallbackCount: 12, retryCount: 345, guardrailCount: 6 }),
     })
     const values = wrapper.findAll('.secondary-row .stat-value').map((v) => v.text())
-    expect(values).toEqual(['—', '12', '345', '6'])
+    expect(values).toEqual(['—', '—', '—', '12', '345', '6'])
+  })
+
+  it('keyStats 与 ttftMs 填充活跃密钥与首 Token 延迟', () => {
+    const wrapper = mountBand({
+      keyStats: { active: 8, total: 24 },
+      ttftMs: 420,
+    })
+    const values = wrapper.findAll('.secondary-row .stat-value').map((v) => v.text())
+    expect(values[0]).toBe('8 / 24')
+    expect(values[1]).toBe('420ms')
   })
 })

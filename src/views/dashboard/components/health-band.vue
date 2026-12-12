@@ -22,7 +22,7 @@
         </div>
       </div>
 
-      <!-- 4 张主 KPI：bare 模式，无卡片壳 -->
+      <!-- 5 张主 KPI：bare 模式，无卡片壳 -->
       <div class="kpi-row">
         <KpiCard
           bare
@@ -32,6 +32,16 @@
           :delta="deltas.requests"
           :sparkline="spark.requests"
           :hint="t('dashboard.kpi.hintRequests', { n: rangeDays })"
+        />
+        <KpiCard
+          bare
+          :value="stats.total_tokens"
+          :label="t('dashboard.tokenUsage')"
+          tone="neutral"
+          :format="formatTokensCompact"
+          :delta="deltas.tokens"
+          :sparkline="spark.tokens"
+          :hint="t('dashboard.kpi.hintTokens')"
         />
         <KpiCard
           bare
@@ -67,9 +77,9 @@
       </div>
     </div>
 
-    <!-- 次级行：细分隔线下的 4 个轻量数据 -->
+    <!-- 次级行：细分隔线下的 6 个轻量数据（title 悬停给口径） -->
     <div class="secondary-row">
-      <div v-for="m in secondaryStats" :key="m.key" class="stat-cell">
+      <div v-for="m in secondaryStats" :key="m.key" class="stat-cell" :title="m.title">
         <span class="stat-value">{{ m.display }}</span>
         <span class="stat-label">{{ m.label }}</span>
       </div>
@@ -82,18 +92,19 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import KpiCard from './kpi-card.vue'
 import type { HealthSummary } from '../composables/health'
-import { formatLatency } from '@/utils/format'
+import { formatLatency, formatTokensCompact } from '@/utils/format'
 import { getCurrencySymbol } from '@/utils/currency'
 import type { UsageStats } from '@/types'
 
 /**
  * Period-over-period deltas computed by the parent when compare mode is on;
  * an empty object renders no delta chips. Units differ per metric:
- * requests/cost/latency are percent CHANGE vs the previous period,
+ * requests/tokens/cost/latency are percent CHANGE vs the previous period,
  * successRate is a difference in percentage POINTS.
  */
 export interface KpiDeltas {
   requests?: number
+  tokens?: number
   successRate?: number
   latency?: number
   cost?: number
@@ -105,13 +116,17 @@ const props = withDefaults(
     /** 总成本/平均延迟用 stats 口径（成功率等质量指标用 summary） */
     stats: UsageStats
     deltas?: KpiDeltas
-    spark?: { requests: number[]; cost: number[] }
+    spark?: { requests: number[]; tokens?: number[]; cost: number[] }
     /** null = 在线数未知（如供应商列表尚未加载） */
     providerOnline?: number | null
     circuitCount?: number
     currency?: string
     /** hint 文案「{n} 天」用 */
     rangeDays?: number
+    /** 活跃/总密钥数；null = 未加载（显示 —） */
+    keyStats?: { active: number; total: number } | null
+    /** 首 Token 延迟窗口均值（Pro · DataLens 日均）；null = 无数据（社区版或未加载） */
+    ttftMs?: number | null
   }>(),
   {
     deltas: () => ({}),
@@ -120,6 +135,8 @@ const props = withDefaults(
     circuitCount: 0,
     currency: 'CNY',
     rangeDays: 7,
+    keyStats: null,
+    ttftMs: null,
   },
 )
 
@@ -155,22 +172,43 @@ const cacheHitText = computed(() => {
   return `${(Math.min(rate, 1) * 100).toFixed(1)}%`
 })
 
+const activeKeysText = computed(() =>
+  props.keyStats ? `${props.keyStats.active} / ${props.keyStats.total}` : '—',
+)
+
+const ttftText = computed(() => (props.ttftMs == null ? '—' : formatLatency(props.ttftMs)))
+
 const secondaryStats = computed(() => [
-  { key: 'cacheHit', label: t('dashboard.kpi.cacheHit'), display: cacheHitText.value },
+  {
+    key: 'activeKeys',
+    label: t('dashboard.kpi.activeKeys'),
+    display: activeKeysText.value,
+    title: t('dashboard.kpi.hintActiveKeys'),
+  },
+  {
+    key: 'ttft',
+    label: t('dashboard.kpi.ttft'),
+    display: ttftText.value,
+    title: t('dashboard.kpi.hintTtft'),
+  },
+  { key: 'cacheHit', label: t('dashboard.kpi.cacheHit'), display: cacheHitText.value, title: '' },
   {
     key: 'fallbacks',
     label: t('dashboard.kpi.fallbacks'),
     display: props.summary.fallbackCount.toLocaleString(),
+    title: '',
   },
   {
     key: 'retries',
     label: t('dashboard.kpi.retries'),
     display: props.summary.retryCount.toLocaleString(),
+    title: '',
   },
   {
     key: 'guardrails',
     label: t('dashboard.kpi.guardrails'),
     display: props.summary.guardrailCount.toLocaleString(),
+    title: '',
   },
 ])
 </script>
@@ -252,7 +290,7 @@ const secondaryStats = computed(() => [
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 16px;
 }
 
@@ -270,11 +308,15 @@ const secondaryStats = computed(() => [
 // —— 次级行 ——
 .secondary-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 12px 24px;
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid var(--color-border-2);
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 .stat-cell {

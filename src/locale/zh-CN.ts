@@ -116,6 +116,7 @@ export default {
   dashboard: {
     pageTitle: '运营概览',
     totalRequests: '总请求数',
+    tokenUsage: 'Token 用量',
     totalCost: '总费用',
     avgLatency: '平均延迟',
     requestTrend: '请求趋势',
@@ -171,6 +172,11 @@ export default {
       hintRequests: '{n} 天 · 按完成日归档',
       hintCost: '{n} 天 · {cur} 结算价',
       hintSuccessRate: '4xx+5xx / 总请求',
+      hintTokens: '含缓存读写',
+      activeKeys: '活跃密钥',
+      hintActiveKeys: '近 7 天有调用 / 总数',
+      ttft: '首 Token 延迟',
+      hintTtft: 'Pro · 日均值',
     },
     section: {
       trend: '流量与质量',

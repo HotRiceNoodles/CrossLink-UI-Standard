@@ -117,6 +117,7 @@ export default {
   dashboard: {
     pageTitle: 'نظرة عامة على التشغيل',
     totalRequests: 'إجمالي الطلبات',
+    tokenUsage: 'استخدام الرموز',
     totalCost: 'إجمالي التكلفة',
     avgLatency: 'متوسط زمن الاستجابة',
     requestTrend: 'اتجاه الطلبات',
@@ -172,6 +173,11 @@ export default {
       hintRequests: '{n} أيام · حسب تاريخ الإكمال',
       hintCost: '{n} أيام · سعر التسوية بـ {cur}',
       hintSuccessRate: '4xx+5xx / إجمالي الطلبات',
+      hintTokens: 'يشمل قراءة/كتابة الذاكرة المؤقتة',
+      activeKeys: 'مفاتيح نشطة',
+      hintActiveKeys: 'استُخدمت خلال 7 أيام / الإجمالي',
+      ttft: 'زمن أول رمز',
+      hintTtft: 'Pro · متوسط يومي',
     },
     section: {
       trend: 'حركة المرور والجودة',
