@@ -1,4 +1,4 @@
-import { ref, computed } from 'vue'
+import { ref, computed, readonly } from 'vue'
 import dayjs from 'dayjs'
 import type { DataLensTimeRange } from '@/types'
 
@@ -20,6 +20,9 @@ export const RANGE_OPTIONS: RangeOption[] = [
   { value: '30d', labelKey: 'dashboard.range.30d' },
   { value: '90d', labelKey: 'dashboard.range.90d' },
 ]
+
+/** Upper bound for custom ranges (Task 7's date picker enforces the same limit). */
+export const MAX_RANGE_DAYS = 90
 
 const PRESET_DAYS: Record<RangePreset, number> = {
   today: 1,
@@ -56,17 +59,32 @@ export function useRange(
     mode.value = { type: 'preset', preset: p }
   }
 
+  /**
+   * Switch to a custom range. Invalid dates are rejected (state untouched);
+   * ranges longer than MAX_RANGE_DAYS keep `end` and pull `start` in, so every
+   * derived value (days / dateBounds / prevDateBounds) stays consistent.
+   */
   function setCustom(start: string, end: string) {
-    mode.value = { type: 'custom', start, end }
+    const s = dayjs(start)
+    const e = dayjs(end)
+    if (!s.isValid() || !e.isValid()) return
+    const clampedStart =
+      e.diff(s, 'day') + 1 > MAX_RANGE_DAYS ? e.subtract(MAX_RANGE_DAYS - 1, 'day') : s
+    mode.value = {
+      type: 'custom',
+      start: clampedStart.format('YYYY-MM-DD'),
+      end: e.format('YYYY-MM-DD'),
+    }
   }
 
-  /** Raw window length in days (custom = inclusive end-start+1, may be out of range). */
+  /** Window length in days (custom = inclusive end-start+1; setCustom already clamps). */
   const spanDays = computed(() => {
     if (mode.value.type === 'preset') return PRESET_DAYS[mode.value.preset]
     return dayjs(mode.value.end).diff(dayjs(mode.value.start), 'day') + 1
   })
 
-  const days = computed(() => Math.min(Math.max(spanDays.value, 1), 90))
+  // Redundant defense: setCustom normalizes, so custom spans are already in [1, MAX_RANGE_DAYS].
+  const days = computed(() => Math.min(Math.max(spanDays.value, 1), MAX_RANGE_DAYS))
 
   /** YYYY-MM-DD bounds for the /usage/stats `start_date`/`end_date` params. */
   const dateBounds = computed(() => {
@@ -105,17 +123,19 @@ export function useRange(
       }
     }
     if (mode.value.preset === 'today') {
+      // Single now() read — two calls could straddle midnight.
+      const n = now()
       return {
         type: 'absolute',
-        start: now().startOf('day').toISOString(),
-        end: now().toISOString(),
+        start: n.startOf('day').toISOString(),
+        end: n.toISOString(),
       }
     }
     return { type: 'preset', preset: DATALENS_PRESET[mode.value.preset] }
   })
 
   return {
-    mode,
+    mode: readonly(mode),
     compare,
     setPreset,
     setCustom,

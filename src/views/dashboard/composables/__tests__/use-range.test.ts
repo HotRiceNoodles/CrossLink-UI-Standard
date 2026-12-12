@@ -72,12 +72,35 @@ describe('useRange', () => {
       expect(days.value).toBe(1)
     })
 
-    it('clamps custom days to [1, 90]', () => {
-      const { days, setCustom } = useRange('7d', NOW)
-      setCustom('2026-01-01', '2026-12-12') // ~346 days
+    it('clamps custom ranges over MAX_RANGE_DAYS by pulling start in, keeping end', () => {
+      const { mode, days, dateBounds, prevDateBounds, setCustom } = useRange('7d', NOW)
+      setCustom('2026-01-01', '2026-12-12') // ~346 days → last 90 days ending 2026-12-12
+      expect(mode.value).toEqual({ type: 'custom', start: '2026-09-14', end: '2026-12-12' })
       expect(days.value).toBe(90)
-      setCustom('2026-12-12', '2026-11-01') // inverted range
+      // All derived values agree on the clamped window: bounds match mode,
+      // and the previous window is the equal-length 90 days before it.
+      expect(dateBounds.value).toEqual({ start_date: '2026-09-14', end_date: '2026-12-12' })
+      expect(prevDateBounds.value).toEqual({ start_date: '2026-06-16', end_date: '2026-09-13' })
+    })
+
+    it('clamps inverted custom ranges to 1 day', () => {
+      const { days, setCustom } = useRange('7d', NOW)
+      setCustom('2026-12-12', '2026-11-01')
       expect(days.value).toBe(1)
+    })
+
+    it('rejects invalid dates without touching state', () => {
+      const { mode, days, datalensTimeRange, setCustom } = useRange('7d', NOW)
+      const before = {
+        mode: { ...mode.value },
+        days: days.value,
+        tr: { ...datalensTimeRange.value },
+      }
+      setCustom('garbage', '2026-11-10')
+      setCustom('2026-11-01', 'not-a-date')
+      expect(mode.value).toEqual(before.mode)
+      expect(days.value).toBe(before.days)
+      expect(datalensTimeRange.value).toEqual(before.tr)
     })
 
     it('derives the equal-length previous window for custom ranges', () => {
