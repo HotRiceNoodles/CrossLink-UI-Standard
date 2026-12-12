@@ -133,6 +133,7 @@ export default {
     normal: '정상',
     abnormal: '오류',
     noData: '데이터 없음',
+    loadFailed: '데이터를 불러오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요.',
     firstTokenLatency: '첫 토큰',
     topKeys: '상위 API 키',
     topTeams: '상위 팀',

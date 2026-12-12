@@ -52,6 +52,15 @@
           />
         </div>
 
+        <!-- 健康层请求全部失败（会话过期/后端不可达）：归零的健康带会被误读为「一切正常」，
+             用显式错误 + 重试替代，且不更新 lastUpdated -->
+        <a-alert v-if="healthFailed" type="error" class="health-fail-banner">
+          {{ t('dashboard.loadFailed') }}
+          <a-button type="text" size="small" @click="refreshAll">
+            {{ t('dashboard.refresh') }}
+          </a-button>
+        </a-alert>
+
         <!-- 系统初始设置提醒横幅：后端 setup_needed 未完成时显示 -->
         <a-alert v-if="showSetupBanner" type="warning" class="setup-banner" closable>
           {{ t('setup.banner') }}
@@ -240,6 +249,8 @@ const circuits = ref<ProviderCircuit[]>([])
 /** null = 尚未加载（在线数显示 —）；也用于 onboarding 空判定 */
 const providers = ref<Provider[] | null>(null)
 const lastUpdated = ref('')
+/** 健康层核心请求全部失败时为 true：显示错误横幅 + 重试，而非归零的健康带。 */
+const healthFailed = ref(false)
 
 // 第二层（关注面板）
 const attentionLoading = ref(false)
@@ -348,13 +359,23 @@ const topNColumns = computed(() => [
 // ————————————————— 数据获取（三层渐进解锁） —————————————————
 
 /**
+ * 过期响应防护：快速切换范围（30d→7d）时，慢的旧响应不得覆盖新数据，
+ * 旧的 finally 也不得提前清掉新调用设置的 loading。每次调用递增 token，
+ * await 之后 token 已过期即放弃本次结果。
+ */
+let healthReqId = 0
+
+/** 健康层结果：ok=已应用；stale=已被更新的调用取代（不碰任何状态）；failed=核心请求全部失败。 */
+type HealthStatus = 'ok' | 'stale' | 'failed'
+
+/**
  * 第一层：健康带 + 趋势图骨架。compare 开启时 stats 打两个窗口；
  * daily 仅支持 days 参数（窗口止于今天），对比期通过拉取双倍窗口
  * 再按 dateBounds.start_date 切分得到，不产生额外请求。
  */
-async function fetchHealth() {
+async function fetchHealth(id: number): Promise<HealthStatus> {
   const wantCompare = compare.value
-  const [statsRes, prevStatsRes, dailyRes, circuitsRes, providersRes] = await Promise.allSettled([
+  const results = await Promise.allSettled([
     usageApi.stats({ ...dateBounds.value }),
     wantCompare ? usageApi.stats({ ...prevDateBounds.value }) : null,
     // 90d 对比时双倍窗口会被后端 clamp 到 90，对比期不完整 → delta 显示为无数据
@@ -362,14 +383,16 @@ async function fetchHealth() {
     providerApi.circuits(),
     providerApi.list(),
   ])
+  if (id !== healthReqId) return 'stale'
+  const [statsRes, prevStatsRes, dailyRes, circuitsRes, providersRes] = results
 
-  if (statsRes.status === 'fulfilled' && statsRes.value) usageStats.value = statsRes.value.data
+  if (statsRes.status === 'fulfilled') usageStats.value = statsRes.value.data
   prevStats.value =
     wantCompare && prevStatsRes.status === 'fulfilled' && prevStatsRes.value
       ? prevStatsRes.value.data
       : null
 
-  if (dailyRes.status === 'fulfilled' && dailyRes.value) {
+  if (dailyRes.status === 'fulfilled') {
     const all = dailyRes.value.data
     if (wantCompare) {
       // 双倍窗口止于今天：自定义历史区间须补 end_date 上界，
@@ -383,16 +406,25 @@ async function fetchHealth() {
     }
   }
 
-  if (circuitsRes.status === 'fulfilled' && circuitsRes.value) {
+  if (circuitsRes.status === 'fulfilled') {
     circuits.value = circuitsRes.value.data.circuits ?? []
   }
-  if (providersRes.status === 'fulfilled' && providersRes.value) {
+  if (providersRes.status === 'fulfilled') {
     providers.value = providersRes.value.data ?? []
   }
+
+  // 全部核心请求失败（如会话过期/后端不可达）→ 交由调用方报错；
+  // compare 关闭时的 null 占位按 fulfilled 计，需从分母剔除
+  const failures = results.filter((r) => r.status === 'rejected').length
+  const expected = wantCompare ? results.length : results.length - 1
+  return failures === expected ? 'failed' : 'ok'
 }
+
+let attentionSeq = 0
 
 /** 第二层：关注面板（readiness / 预算 / 版本与授权），不阻塞首屏。 */
 async function fetchAttention() {
+  const seq = ++attentionSeq
   attentionLoading.value = true
   try {
     const [readinessRes, usageRes, keysRes, sysRes, licRes] = await Promise.allSettled([
@@ -402,7 +434,10 @@ async function fetchAttention() {
       systemApi.info(),
       licenseApi.status(),
     ])
+    if (seq !== attentionSeq) return
 
+    // 单项失败保留旧值：关注面板的语义是「旧数据好过空列表」，
+    // 清空反而会渲染误导性的「一切正常」
     if (readinessRes.status === 'fulfilled' && readinessRes.value) {
       readinessAttentions.value = collectReadinessAttentions(readinessRes.value.data.checks ?? [])
     }
@@ -412,12 +447,16 @@ async function fetchAttention() {
     if (sysRes.status === 'fulfilled' && sysRes.value) systemInfo.value = sysRes.value.data
     if (licRes.status === 'fulfilled' && licRes.value) license.value = licRes.value.data
   } finally {
-    attentionLoading.value = false
+    // stale 调用不得清 loading：loading 属于进行中的最新调用
+    if (seq === attentionSeq) attentionLoading.value = false
   }
 }
 
+let detailSeq = 0
+
 /** 第三层：模型/团队明细（全 tier）+ Pro DataLens 延迟序列与密钥排行，后台加载。 */
 async function fetchDetail() {
+  const seq = ++detailSeq
   // 先清空，避免范围切换时短暂显示上一范围的旧序列
   modelDistribution.value = []
   topTeamRows.value = []
@@ -435,39 +474,45 @@ async function fetchDetail() {
       tr ? datalensApi.query(buildTimeseriesQuery(['avg_latency', 'avg_ttft'], tr)) : null,
       tr ? datalensApi.query(buildTopNQuery('key', TOPN_METRICS, tr, 'cost', 10)) : null,
     ])
+    if (seq !== detailSeq) return
 
-    if (modelsRes.status === 'fulfilled' && modelsRes.value) {
+    if (modelsRes.status === 'fulfilled') {
       modelDistribution.value = modelsRes.value.data
     }
-    if (teamsRes.status === 'fulfilled' && teamsRes.value) {
+    if (teamsRes.status === 'fulfilled') {
       topTeamRows.value = teamsRes.value.data.map((s) => ({
         name: s.team_name,
         values: { requests: s.total_requests, total_tokens: s.total_tokens, cost: s.total_cost },
       }))
     }
-    if (perfRes?.status === 'fulfilled' && perfRes.value) {
+    if (perfRes.status === 'fulfilled' && perfRes.value) {
       const rows = perfRes.value.data.rows
       perfLabels.value = toTimeLabels(rows)
       perfLatency.value = toSeries(rows, 'avg_latency')
       perfTtft.value = toSeries(rows, 'avg_ttft')
     }
-    if (keysRes?.status === 'fulfilled' && keysRes.value) {
+    if (keysRes.status === 'fulfilled' && keysRes.value) {
       topKeyRows.value = toTopN(keysRes.value.data, 'key', TOPN_METRICS)
     }
   } finally {
-    detailLoading.value = false
+    if (seq === detailSeq) detailLoading.value = false
   }
 }
 
-/** 健康层（带 loading 遮罩）；完成即点亮 lastUpdated。 */
+/** 健康层（带 loading 遮罩）；成功才点亮 lastUpdated，全部失败由 healthFailed 提示重试。 */
 async function loadHealthLayer() {
+  const id = ++healthReqId
   setLoading(true)
+  let status: HealthStatus = 'ok'
   try {
-    await fetchHealth()
+    status = await fetchHealth(id)
   } finally {
-    setLoading(false)
-    loaded.value = true
-    lastUpdated.value = dayjs().format('HH:mm:ss')
+    if (id === healthReqId) {
+      setLoading(false)
+      loaded.value = true
+      if (status === 'ok') lastUpdated.value = dayjs().format('HH:mm:ss')
+      if (status !== 'stale') healthFailed.value = status === 'failed'
+    }
   }
 }
 
@@ -505,12 +550,13 @@ function onModelDrill(modelName: string) {
   router.push({ name: 'usageStatistics', query: { model: modelName } })
 }
 
-/** 关注面板重置熔断（文案/参数与供应商页 resetCircuit 对齐）。 */
+/** 关注面板重置熔断（文案/参数与供应商页 resetCircuit 对齐）。
+ *  走 loadHealthLayer 而非裸 fetchHealth：数据确实刷新过，lastUpdated 应一并更新。 */
 async function onResetCircuit(circuit: ProviderCircuit) {
   try {
     await providerApi.resetCircuit(circuit.provider, circuit.model)
     Message.success(t('common.updateSuccess'))
-    await fetchHealth()
+    await loadHealthLayer()
   } catch {
     Message.error(t('common.operationFail'))
   }
@@ -602,7 +648,8 @@ onActivated(() => {
 }
 
 .onboarding-banner,
-.setup-banner {
+.setup-banner,
+.health-fail-banner {
   display: flex;
   align-items: center;
   gap: 12px;

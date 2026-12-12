@@ -527,12 +527,17 @@ onMounted(() => {
   }
   // 仪表盘趋势图下钻:?start_date=&end_date= 预填日期过滤（同一天 = 单日）。
   // 无需 applyFilter：下方 fetchData() 会带上已设置的 filter。
+  // isValid 校验：手工拼 URL 的坏日期不污染 range picker。
   const qStart = route.query.start_date
   const qEnd = route.query.end_date
   if (typeof qStart === 'string' && qStart && typeof qEnd === 'string' && qEnd) {
-    filter.start_date = qStart
-    filter.end_date = qEnd
-    dateRange.value = [dayjs(qStart).toDate(), dayjs(qEnd).toDate()]
+    const s = dayjs(qStart)
+    const e = dayjs(qEnd)
+    if (s.isValid() && e.isValid()) {
+      filter.start_date = qStart
+      filter.end_date = qEnd
+      dateRange.value = [s.toDate(), e.toDate()]
+    }
   }
   fetchData()
   loadFilterOptions()

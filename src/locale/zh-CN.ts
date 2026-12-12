@@ -133,6 +133,7 @@ export default {
     normal: '正常',
     abnormal: '异常',
     noData: '暂无数据',
+    loadFailed: '数据加载失败，请检查网络后重试',
     firstTokenLatency: '首 Token 延迟',
     topKeys: '密钥排行',
     topTeams: '团队排行',

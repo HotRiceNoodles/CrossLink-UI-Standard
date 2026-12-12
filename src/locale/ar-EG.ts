@@ -134,6 +134,7 @@ export default {
     normal: 'طبيعي',
     abnormal: 'خطأ',
     noData: 'لا توجد بيانات',
+    loadFailed: 'فشل تحميل البيانات. تحقق من الاتصال ثم أعد المحاولة.',
     firstTokenLatency: 'أول رمز',
     topKeys: 'أفضل مفاتيح API',
     topTeams: 'أفضل الفرق',

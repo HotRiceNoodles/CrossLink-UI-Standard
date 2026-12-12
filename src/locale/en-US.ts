@@ -134,6 +134,7 @@ export default {
     normal: 'Normal',
     abnormal: 'Error',
     noData: 'No data',
+    loadFailed: 'Failed to load data. Check your connection and retry.',
     firstTokenLatency: 'First Token',
     topKeys: 'Top API Keys',
     topTeams: 'Top Teams',
