@@ -89,7 +89,18 @@
         <!-- Core charts: traffic trend + model distribution -->
         <a-grid :cols="24" :col-gap="16" :row-gap="16" class="chart-section">
           <a-grid-item :span="14">
-            <TrendChart :data="dailyTrend" :title="trendTitle" />
+            <!-- prevDaily stays [] until the compare wiring lands; latency only for Pro -->
+            <TrendChart
+              :daily="dailyTrend"
+              :prev-daily="[]"
+              :latency="
+                userStore.isProOrAbove
+                  ? { labels: perfLabels, latency: perfLatency, ttft: perfTtft }
+                  : null
+              "
+              :currency="usageStats.currency"
+              :pro="userStore.isProOrAbove"
+            />
           </a-grid-item>
           <a-grid-item :span="10">
             <ModelPie :data="modelDistribution" :title="modelTitle" />
@@ -320,7 +331,6 @@ const currencySymbol = computed(() => {
 const rangeLabel = computed(() =>
   t(RANGE_OPTIONS.find((o) => o.value === range.value)?.labelKey ?? ''),
 )
-const trendTitle = computed(() => `${t('dashboard.requestTrend')} · ${rangeLabel.value}`)
 const modelTitle = computed(() => `${t('dashboard.modelDistribution')} · ${rangeLabel.value}`)
 
 /** % change vs previous period; undefined when prev is missing/zero (avoid misleading ∞). */

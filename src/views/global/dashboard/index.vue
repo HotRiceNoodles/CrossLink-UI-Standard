@@ -95,7 +95,8 @@
         :title="t('globalDashboard.trendTitle')"
         :bordered="false"
       >
-        <TrendChart :data="dailyTrend" />
+        <!-- prevDaily/latency/pro fall back to their defaults (no compare, no Pro extras) -->
+        <TrendChart :daily="dailyTrend" />
       </a-card>
 
       <!-- Empty State -->
