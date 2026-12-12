@@ -13,8 +13,12 @@ import {
   TooltipComponent,
   LegendComponent,
   TitleComponent,
+  DataZoomComponent,
+  MarkLineComponent,
+  MarkPointComponent,
 } from 'echarts/components'
 import type { EChartsOption } from 'echarts'
+import type { ECElementEvent } from 'echarts/core'
 
 echarts.use([
   CanvasRenderer,
@@ -25,12 +29,19 @@ echarts.use([
   TooltipComponent,
   LegendComponent,
   TitleComponent,
+  DataZoomComponent,
+  MarkLineComponent,
+  MarkPointComponent,
 ])
 
 const props = defineProps<{
   option: EChartsOption
   width?: string
   height?: string
+}>()
+
+const emit = defineEmits<{
+  chartClick: [params: ECElementEvent]
 }>()
 
 const chartRef = ref<HTMLDivElement>()
@@ -40,12 +51,9 @@ const debouncedResize = useDebounceFn(() => chartInstance?.resize(), 200)
 const initChart = () => {
   if (chartRef.value) {
     chartInstance = echarts.init(chartRef.value)
+    chartInstance.on('click', (params) => emit('chartClick', params))
     chartInstance.setOption(props.option)
   }
-}
-
-const handleResize = () => {
-  chartInstance?.resize()
 }
 
 watch(
