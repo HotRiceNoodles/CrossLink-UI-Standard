@@ -175,7 +175,7 @@ import { useUserStore } from '@/store'
 import { providerApi } from '@/api/provider'
 import { ONBOARDING_DONE_KEY, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
 import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
-import { useRange, RANGE_OPTIONS } from './composables/use-range'
+import { useRange, RANGE_OPTIONS, type RangePreset } from './composables/use-range'
 import { toTimeLabels, toSeries, toTopN, type TopNRow } from './composables/datalens-helpers'
 import type {
   UsageStats,
@@ -202,7 +202,14 @@ const { loading, setLoading } = useLoading(true)
 // 首次加载用骨架屏；之后的时间范围切换保持原内容不闪白
 const loaded = ref(false)
 const booting = computed(() => loading.value && !loaded.value)
-const { range, days, dateBounds, prevDateBounds, datalensTimeRange } = useRange('7d')
+const { mode, days, dateBounds, prevDateBounds, datalensTimeRange, setPreset } = useRange('7d')
+// 临时桥接：radio 只表达 preset 档位，custom 模式等 Task 11 的新工具栏接入
+const range = computed<RangePreset | undefined>({
+  get: () => (mode.value.type === 'preset' ? mode.value.preset : undefined),
+  set: (v) => {
+    if (v) setPreset(v)
+  },
+})
 
 const usageStats = ref<UsageStats>({
   total_requests: 0,
