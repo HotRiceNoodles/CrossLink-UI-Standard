@@ -77,7 +77,18 @@ const pickerValue = computed(() =>
 )
 
 function isDateDisabled(current: Date) {
-  return dayjs(current).isAfter(dayjs().endOf('day'))
+  const d = dayjs(current)
+  // /usage/daily 只支持止于今天的最长 90 天滚动窗口：
+  // 晚于今天或早于 today-(MAX_RANGE_DAYS-1) 的日期选了也拿不到数据，直接禁选。
+  // 选择窗口受限后，任何自定义区间都落在后端可达范围内。
+  return (
+    d.isAfter(dayjs().endOf('day')) ||
+    d.isBefore(
+      dayjs()
+        .subtract(MAX_RANGE_DAYS - 1, 'day')
+        .startOf('day'),
+    )
+  )
 }
 
 function onPresetChange(value: string | number | boolean) {

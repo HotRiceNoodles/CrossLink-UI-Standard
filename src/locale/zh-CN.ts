@@ -114,8 +114,7 @@ export default {
     forceChangeCancel: '取消',
   },
   dashboard: {
-    welcomeBack: '欢迎回来，{name}',
-    admin: '管理员',
+    pageTitle: '运营概览',
     totalRequests: '总请求数',
     totalCost: '总费用',
     avgLatency: '平均延迟',

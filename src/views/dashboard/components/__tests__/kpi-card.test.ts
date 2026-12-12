@@ -34,6 +34,10 @@ describe('tone → 卡片 class', () => {
   it('tone="warning" 渲染 tone-warning', () => {
     expect(mountCard({ tone: 'warning' }).classes()).toContain('tone-warning')
   })
+
+  it('accent=true 渲染 kpi-accent 左侧色条类', () => {
+    expect(mountCard({ accent: true, tone: 'critical' }).classes()).toContain('kpi-accent')
+  })
 })
 
 describe('bare 模式', () => {

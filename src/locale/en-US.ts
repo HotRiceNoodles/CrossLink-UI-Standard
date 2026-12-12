@@ -115,8 +115,7 @@ export default {
     forceChangeCancel: 'Cancel',
   },
   dashboard: {
-    welcomeBack: 'Welcome back, {name}',
-    admin: 'Admin',
+    pageTitle: 'Operations Overview',
     totalRequests: 'Total Requests',
     totalCost: 'Total Cost',
     avgLatency: 'Avg Latency',

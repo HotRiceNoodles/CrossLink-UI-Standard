@@ -28,11 +28,11 @@
 
     <a-spin v-else :loading="loading" style="width: 100%">
       <div class="page-content">
-        <!-- Header: greeting + tier badge + version | time-range toolbar -->
+        <!-- Header: 静态页标题 + tier badge + version | time-range toolbar -->
         <div class="dashboard-header">
           <div class="dash-greeting">
             <h1 class="greeting-title">
-              {{ t('dashboard.welcomeBack', { name: displayName }) }}
+              {{ t('dashboard.pageTitle') }}
               <a-tag v-if="license?.tier" color="arcoblue" size="small">
                 {{ tierLabel }}
               </a-tag>
@@ -188,7 +188,7 @@ import { useTierLabel } from '@/utils/license'
 import { getCurrencySymbol } from '@/utils/currency'
 import { ONBOARDING_DONE_KEY, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
 import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
-import { useRange, MAX_RANGE_DAYS, type RangeMode } from './composables/use-range'
+import { useRange, dailyFetchDays, type RangeMode } from './composables/use-range'
 import { toTimeLabels, toSeries, toTopN, type TopNRow } from './composables/datalens-helpers'
 import { summarizeHealth } from './composables/health'
 import {
@@ -277,9 +277,6 @@ const showSetupBanner = computed(
   () => userStore.setupNeeded && userStore.hasPermission('system:update'),
 )
 
-const displayName = computed(
-  () => userStore.user?.display_name || userStore.user?.username || t('dashboard.admin'),
-)
 const tierLabel = computed(() => tierLabelFn(license.value?.tier || 'community'))
 
 function reopenSetup() {
@@ -375,11 +372,15 @@ type HealthStatus = 'ok' | 'stale' | 'failed'
  */
 async function fetchHealth(id: number): Promise<HealthStatus> {
   const wantCompare = compare.value
+  // /usage/daily 只接受 days（止于今天的滚动窗口）：窗口长度须覆盖区间起点
+  // （daysBack = 今天到 start_date 的天数），否则自定义历史区间的早期日期会丢失。
+  // 早于 90 天的区间后端设计上不可达，选择器已禁选；clamp 仅作兜底。
+  const daysBack = dayjs().diff(dayjs(dateBounds.value.start_date), 'day') + 1
   const results = await Promise.allSettled([
     usageApi.stats({ ...dateBounds.value }),
     wantCompare ? usageApi.stats({ ...prevDateBounds.value }) : null,
     // 90d 对比时双倍窗口会被后端 clamp 到 90，对比期不完整 → delta 显示为无数据
-    usageApi.daily({ days: wantCompare ? Math.min(days.value * 2, MAX_RANGE_DAYS) : days.value }),
+    usageApi.daily({ days: dailyFetchDays(days.value, daysBack, wantCompare) }),
     providerApi.circuits(),
     providerApi.list(),
   ])

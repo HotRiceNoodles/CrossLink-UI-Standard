@@ -35,6 +35,7 @@
         />
         <KpiCard
           bare
+          accent
           :value="successRate"
           :label="t('dashboard.kpi.successRate')"
           :tone="levelTone"
@@ -86,8 +87,10 @@ import { getCurrencySymbol } from '@/utils/currency'
 import type { UsageStats } from '@/types'
 
 /**
- * Period-over-period deltas (percentage points), computed by the parent when
- * compare mode is on; an empty object renders no delta chips.
+ * Period-over-period deltas computed by the parent when compare mode is on;
+ * an empty object renders no delta chips. Units differ per metric:
+ * requests/cost/latency are percent CHANGE vs the previous period,
+ * successRate is a difference in percentage POINTS.
  */
 export interface KpiDeltas {
   requests?: number

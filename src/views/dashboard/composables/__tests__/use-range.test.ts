@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import dayjs from 'dayjs'
-import { useRange } from '../use-range'
+import { dailyFetchDays, useRange } from '../use-range'
 
 const NOW = () => dayjs('2026-12-12T10:00:00')
 
@@ -131,5 +131,34 @@ describe('useRange', () => {
       expect(mode.value).toEqual({ type: 'preset', preset: '30d' })
       expect(days.value).toBe(30)
     })
+  })
+})
+
+describe('dailyFetchDays', () => {
+  it('presets keep the span (doubled when comparing)', () => {
+    // 预设区间 daysBack === spanDays，行为与旧实现一致
+    expect(dailyFetchDays(1, 1, false)).toBe(1)
+    expect(dailyFetchDays(7, 7, false)).toBe(7)
+    expect(dailyFetchDays(7, 7, true)).toBe(14)
+    expect(dailyFetchDays(30, 30, true)).toBe(60)
+    // 90d 对比的双倍窗口被 clamp 到 90（后端上限），对比期不完整 → delta 无数据
+    expect(dailyFetchDays(90, 90, true)).toBe(90)
+  })
+
+  it('custom recent range: double span wins over daysBack', () => {
+    // 12/08–12/12（span 5，距今天 5 天）
+    expect(dailyFetchDays(5, 5, false)).toBe(5)
+    expect(dailyFetchDays(5, 5, true)).toBe(10)
+  })
+
+  it('custom historical range within 90d: window extends to cover range start', () => {
+    // 12/01–12/05（span 5，但今天 12/12，daysBack=12）→ 窗口必须到 12/01
+    expect(dailyFetchDays(5, 12, false)).toBe(12)
+    expect(dailyFetchDays(5, 12, true)).toBe(12) // max(10, 12)
+  })
+
+  it('clamps to [1, MAX_RANGE_DAYS]', () => {
+    expect(dailyFetchDays(5, 120, false)).toBe(90) // 超过后端可达范围的兜底
+    expect(dailyFetchDays(1, 1, false)).toBe(1)
   })
 })

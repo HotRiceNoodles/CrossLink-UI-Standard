@@ -2,7 +2,12 @@
   <component
     :is="bare ? 'div' : ArcoCard"
     class="kpi-card"
-    :class="[bare ? 'kpi-card-bare' : 'general-card', toneClass, `size-${size}`]"
+    :class="[
+      bare ? 'kpi-card-bare' : 'general-card',
+      toneClass,
+      accent && 'kpi-accent',
+      `size-${size}`,
+    ]"
   >
     <div class="kpi-body">
       <div class="kpi-inner">
@@ -91,6 +96,8 @@ const props = withDefaults(
     sparklineColor?: string
     /** Skip the a-card shell and render the inner body directly (for embedding in a larger card). */
     bare?: boolean
+    /** Render a 3px left border in the tone color — for cards with no icon/sparkline to carry the tone. */
+    accent?: boolean
   }>(),
   {
     tone: 'neutral',
@@ -129,10 +136,8 @@ const TONE_COLOR: Record<Tone, string> = {
   info: 'rgb(var(--purple-6))',
 }
 
-const resolvedTone = computed(() => props.tone)
-
-const toneClass = computed(() => `tone-${resolvedTone.value}`)
-const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolvedTone.value])
+const toneClass = computed(() => `tone-${props.tone}`)
+const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[props.tone])
 </script>
 
 <style scoped lang="less">
@@ -143,6 +148,26 @@ const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolve
 // bare: no a-card shell → no fill/padding/border of its own
 .kpi-card-bare {
   display: block;
+}
+
+// left accent bar: tone surface for cards with no icon chip / sparkline to
+// carry the color; padding keeps content off the bar (esp. in bare mode)
+.kpi-accent {
+  border-left: 3px solid rgb(var(--cl-primary-6));
+  padding-left: 10px;
+}
+
+.tone-positive.kpi-accent {
+  border-left-color: rgb(var(--green-6));
+}
+.tone-warning.kpi-accent {
+  border-left-color: rgb(var(--orange-6));
+}
+.tone-critical.kpi-accent {
+  border-left-color: rgb(var(--red-6));
+}
+.tone-info.kpi-accent {
+  border-left-color: rgb(var(--purple-6));
 }
 
 .kpi-body {

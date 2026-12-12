@@ -115,8 +115,7 @@ export default {
     forceChangeCancel: 'إلغاء',
   },
   dashboard: {
-    welcomeBack: 'مرحبًا بعودتك، {name}',
-    admin: 'المدير',
+    pageTitle: 'نظرة عامة على التشغيل',
     totalRequests: 'إجمالي الطلبات',
     totalCost: 'إجمالي التكلفة',
     avgLatency: 'متوسط زمن الاستجابة',

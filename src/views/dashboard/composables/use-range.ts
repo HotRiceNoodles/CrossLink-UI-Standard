@@ -24,6 +24,21 @@ export const RANGE_OPTIONS: RangeOption[] = [
 /** Upper bound for custom ranges (Task 7's date picker enforces the same limit). */
 export const MAX_RANGE_DAYS = 90
 
+/**
+ * Length for the /usage/daily fetch. The endpoint only accepts a `days` count
+ * and always returns a trailing window ending TODAY, so the window must reach
+ * back far enough to cover the selected range start (`daysBack` = distance
+ * from today to the range start, inclusive). Compare mode doubles the span so
+ * the previous period arrives in the same response. Presets keep the old
+ * behavior because daysBack === spanDays there. Ranges older than
+ * MAX_RANGE_DAYS days are unreachable by backend design; the picker blocks
+ * selecting them, the clamp here is defense in depth.
+ */
+export function dailyFetchDays(spanDays: number, daysBack: number, compare: boolean): number {
+  const need = Math.max(spanDays * (compare ? 2 : 1), daysBack)
+  return Math.min(Math.max(need, 1), MAX_RANGE_DAYS)
+}
+
 const PRESET_DAYS: Record<RangePreset, number> = {
   today: 1,
   '7d': 7,

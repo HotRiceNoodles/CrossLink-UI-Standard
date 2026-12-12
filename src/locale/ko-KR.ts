@@ -114,8 +114,7 @@ export default {
     forceChangeCancel: '취소',
   },
   dashboard: {
-    welcomeBack: '다시 오신 것을 환영합니다, {name}',
-    admin: '관리자',
+    pageTitle: '운용 개요',
     totalRequests: '총 요청 수',
     totalCost: '총 비용',
     avgLatency: '평균 지연',
