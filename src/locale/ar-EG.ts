@@ -177,7 +177,6 @@ export default {
     },
     rangeLabel: 'النطاق الزمني',
     vsLastPeriod: 'مقارنة بالفترة السابقة',
-    compare: 'مقارنة',
     compareLastPeriod: 'مقارنة بالفترة السابقة',
     refresh: 'تحديث',
     refreshedAt: 'آخر تحديث {time}',

@@ -175,7 +175,6 @@ export default {
     },
     rangeLabel: '时间范围',
     vsLastPeriod: '较上一周期',
-    compare: '对比',
     compareLastPeriod: '对比上一期',
     refresh: '刷新',
     refreshedAt: '最后更新 {time}',

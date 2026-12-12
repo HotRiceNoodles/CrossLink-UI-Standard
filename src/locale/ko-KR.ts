@@ -176,7 +176,6 @@ export default {
     },
     rangeLabel: '기간',
     vsLastPeriod: '이전 기간 대비',
-    compare: '비교',
     compareLastPeriod: '이전 기간과 비교',
     refresh: '새로 고침',
     refreshedAt: '마지막 업데이트 {time}',

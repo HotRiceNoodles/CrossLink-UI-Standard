@@ -177,7 +177,6 @@ export default {
     },
     rangeLabel: 'Time range',
     vsLastPeriod: 'vs. previous period',
-    compare: 'Compare',
     compareLastPeriod: 'Compare to previous period',
     refresh: 'Refresh',
     refreshedAt: 'Last updated {time}',
@@ -226,7 +225,7 @@ export default {
         latency: 'Latency · TTFT',
       },
       prevPeriod: 'Previous period',
-      anomalyDay: 'Anomaly',
+      anomalyDay: 'Anomalous day',
     },
     models: {
       byRequests: 'By requests',
