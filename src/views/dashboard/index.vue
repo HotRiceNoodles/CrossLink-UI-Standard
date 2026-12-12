@@ -93,7 +93,6 @@
           :provider-online="providerOnline"
           :circuit-count="circuits.length"
           :currency="usageStats.currency"
-          :range-days="days"
           :key-stats="keyStats"
           :ttft-ms="ttftAvgMs"
           @status-click="scrollToAttention"

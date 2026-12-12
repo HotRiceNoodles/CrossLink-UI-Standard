@@ -31,7 +31,6 @@
           tone="neutral"
           :delta="deltas.requests"
           :sparkline="spark.requests"
-          :hint="t('dashboard.kpi.hintRequests', { n: rangeDays })"
         />
         <KpiCard
           bare
@@ -41,7 +40,6 @@
           :format="formatTokensCompact"
           :delta="deltas.tokens"
           :sparkline="spark.tokens"
-          :hint="t('dashboard.kpi.hintTokens')"
         />
         <KpiCard
           bare
@@ -52,7 +50,6 @@
           :precision="1"
           suffix="%"
           :delta="deltas.successRate"
-          :hint="t('dashboard.kpi.hintSuccessRate')"
         />
         <KpiCard
           bare
@@ -72,7 +69,6 @@
           :prefix="currencySymbol"
           :delta="deltas.cost"
           :sparkline="spark.cost"
-          :hint="t('dashboard.kpi.hintCost', { n: rangeDays, cur: currency })"
         />
       </div>
     </div>
@@ -121,8 +117,6 @@ const props = withDefaults(
     providerOnline?: number | null
     circuitCount?: number
     currency?: string
-    /** hint 文案「{n} 天」用 */
-    rangeDays?: number
     /** 活跃/总密钥数；null = 未加载（显示 —） */
     keyStats?: { active: number; total: number } | null
     /** 首 Token 延迟窗口均值（Pro · DataLens 日均）；null = 无数据（社区版或未加载） */
@@ -134,7 +128,6 @@ const props = withDefaults(
     providerOnline: null,
     circuitCount: 0,
     currency: 'CNY',
-    rangeDays: 7,
     keyStats: null,
     ttftMs: null,
   },
