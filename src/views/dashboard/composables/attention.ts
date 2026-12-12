@@ -1,9 +1,11 @@
 import type { APIKey, KeyUsageSummary } from '@/types'
-import type { ReadinessCheck } from '@/types/readiness'
+import type { ReadinessCheck, ReadinessSeverity } from '@/types/readiness'
 
 export interface BudgetAttention {
   keyId: number
   keyName: string
+  /** 预算周期，用于「日/周/月预算已用 x%」文案 */
+  period: 'day' | 'week' | 'month'
   usage: number
   budget: number
   /** usage/budget, 0-1+（超支可大于 1，不做钳制） */
@@ -20,11 +22,13 @@ const PERIOD_COST_FIELD: Readonly<
 
 type BudgetPeriod = keyof typeof PERIOD_COST_FIELD
 
-function costFieldFor(period: string): keyof KeyUsageSummary | null {
+function costFieldFor(period: string): 'day_cost' | 'week_cost' | 'month_cost' | null {
   return Object.hasOwn(PERIOD_COST_FIELD, period) ? PERIOD_COST_FIELD[period as BudgetPeriod] : null
 }
 
 const RATIO_THRESHOLD = 0.8
+
+const SEVERITY_ORDER: Record<ReadinessSeverity, number> = { danger: 0, warn: 1, info: 2, ok: 3 }
 
 /**
  * 收集预算使用率需要关注的 key（纯函数，供 attention-panel 消费）。
@@ -54,7 +58,14 @@ export function collectBudgetAttentions(
     const ratio = used / k.max_budget
     if (ratio < RATIO_THRESHOLD) continue
 
-    attentions.push({ keyId: k.id, keyName: k.name, usage: used, budget: k.max_budget, ratio })
+    attentions.push({
+      keyId: k.id,
+      keyName: k.name,
+      period: k.budget_period as BudgetPeriod,
+      usage: used,
+      budget: k.max_budget,
+      ratio,
+    })
   }
 
   attentions.sort((a, b) => b.ratio - a.ratio)
@@ -66,7 +77,6 @@ export function collectBudgetAttentions(
  * 同级保持原有顺序。
  */
 export function collectReadinessAttentions(checks: ReadinessCheck[]): ReadinessCheck[] {
-  const SEVERITY_ORDER: Record<string, number> = { danger: 0, warn: 1 }
   return checks
     .filter((c) => c.severity === 'danger' || c.severity === 'warn')
     .sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])

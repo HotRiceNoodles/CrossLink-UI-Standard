@@ -57,7 +57,9 @@ describe('collectBudgetAttentions', () => {
       [key({ id: 1, budget_period: 'month', max_budget: 10 })],
       [usage({ api_key_id: 1, month_cost: 9 })],
     )
-    expect(result).toEqual([{ keyId: 1, keyName: 'key-a', usage: 9, budget: 10, ratio: 0.9 }])
+    expect(result).toEqual([
+      { keyId: 1, keyName: 'key-a', period: 'month', usage: 9, budget: 10, ratio: 0.9 },
+    ])
   })
 
   it('matches day_cost / week_cost for the respective periods', () => {
@@ -70,7 +72,9 @@ describe('collectBudgetAttentions', () => {
       [usage({ api_key_id: 2, week_cost: 10 })],
     )
     expect(day[0].usage).toBe(10)
+    expect(day[0].period).toBe('day')
     expect(week[0].usage).toBe(10)
+    expect(week[0].period).toBe('week')
   })
 
   it('excludes a key at ratio 0.79 and includes one at exactly 0.8', () => {
