@@ -11,7 +11,10 @@
           :key="item.key"
           class="attention-row"
           :class="{ clickable: !!item.action }"
+          :role="item.action ? 'button' : undefined"
+          :tabindex="item.action ? 0 : undefined"
           @click="item.action?.()"
+          @keydown.enter.prevent="item.action?.()"
         >
           <icon-exclamation-circle class="row-icon" :class="iconClass(item)" />
           <span class="row-text">{{ item.text }}</span>
@@ -38,6 +41,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { IconCheckCircleFill, IconExclamationCircle } from '@arco-design/web-vue/es/icon'
 import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
+import { useUserStore } from '@/store/modules/user'
 import type { ProviderCircuit } from '@/types'
 import type { ReadinessCheck } from '@/types/readiness'
 import type { BudgetAttention } from '../composables/attention'
@@ -61,6 +65,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const router = useRouter()
+const userStore = useUserStore()
 
 /** Priority: circuits > budgets > readiness danger > readiness warn;
  *  within a class the passed-in order is preserved. */
@@ -128,6 +133,9 @@ const hiddenCount = computed(() => Math.max(0, items.value.length - MAX_ITEMS))
 
 function fixAction(check: ReadinessCheck): (() => void) | undefined {
   if (check.fix_action === 'open_wizard') {
+    // Same gate as doctor-tab's canSetup: reopening the wizard writes system
+    // config, so users without system:update only see the plain text row.
+    if (!userStore.hasPermission('system:update')) return undefined
     return () => window.dispatchEvent(new CustomEvent(SETUP_REOPEN_EVENT))
   }
   if (check.fix_action === 'open_settings') {
@@ -170,6 +178,12 @@ function iconClass(item: AttentionItem): string {
 
   &:hover {
     background-color: var(--color-fill-1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgb(var(--cl-primary-6));
+    outline-offset: -2px;
+    border-radius: 2px;
   }
 }
 

@@ -22,7 +22,11 @@ function mountChart(props: Record<string, unknown> = {}) {
 function option(wrapper: ReturnType<typeof mountChart>) {
   return wrapper.findComponent({ name: 'Chart' }).props('option') as {
     yAxis: { data: string[] }
-    series: { data: { name: string; value: number; itemStyle: { color: string } }[] }[]
+    tooltip: { formatter: (params: { dataIndex: number }) => string }
+    series: {
+      data: { name: string; value: number; itemStyle: { color: string } }[]
+      label: { formatter: (p: { value?: number | string }) => string }
+    }[]
   }
 }
 
@@ -70,6 +74,44 @@ describe('model-bar-chart rows', () => {
     expect(other.name).toBe(i18n.global.t('dashboard.models.other'))
     expect(other.value).toBe(10 + 20) // models 11 and 12 by requests
     expect(other.itemStyle.color).toBe('#86909c')
+  })
+
+  it('remaps ""/"-" model names to the unknown-model label and suppresses their drill', () => {
+    const data: ModelDistribution[] = [
+      { model: 'gpt-x', count: 30, tokens: 0, cost: 0 },
+      { model: '-', count: 50, tokens: 0, cost: 0 },
+      { model: '', count: 40, tokens: 0, cost: 0 },
+    ]
+    const wrapper = mountChart({ data })
+    const unknown = i18n.global.t('dashboard.unknownModel')
+    expect(option(wrapper).yAxis.data).toEqual([unknown, unknown, 'gpt-x'])
+    const chart = wrapper.findComponent({ name: 'Chart' })
+    chart.vm.$emit('chartClick', { componentType: 'series', dataIndex: 0 })
+    chart.vm.$emit('chartClick', { componentType: 'series', dataIndex: 1 })
+    expect(wrapper.emitted('drill')).toBeUndefined()
+    chart.vm.$emit('chartClick', { componentType: 'series', dataIndex: 2 })
+    expect(wrapper.emitted('drill')).toEqual([['gpt-x']])
+  })
+
+  it('request labels use the compact formatter', () => {
+    const opt = option(mountChart())
+    expect(opt.series[0].label.formatter({ value: 1_234_567 })).toBe('1.2M')
+  })
+})
+
+describe('model-bar-chart tooltip share', () => {
+  it('computes the share against the full distribution total (12 models), not just drawn rows', () => {
+    const opt = option(mountChart({ data: models(12) }))
+    // other bucket = 30 requests, full total = 780 → 3.8%
+    const text = opt.tooltip.formatter({ dataIndex: 10 })
+    expect(text).toContain(`${i18n.global.t('dashboard.proportion')}: 3.8%`)
+  })
+
+  it('zero-total data renders no share line (divide-by-zero guard)', () => {
+    const data = models(2).map((m) => ({ ...m, count: 0, tokens: 0, cost: 0 }))
+    const text = option(mountChart({ data })).tooltip.formatter({ dataIndex: 0 })
+    expect(text).not.toContain('NaN')
+    expect(text).not.toContain(i18n.global.t('dashboard.proportion'))
   })
 })
 

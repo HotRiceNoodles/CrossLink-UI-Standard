@@ -56,7 +56,10 @@ const tabs: { value: Metric; labelKey: string }[] = [
 interface BarRow {
   name: string
   value: number
+  /** Neutral aggregate bucket for models beyond Top-10. */
   isOther: boolean
+  /** No drill target: "other" aggregate or a model-less traffic row. */
+  noDrill: boolean
 }
 
 function metricValue(row: ModelDistribution): number {
@@ -68,17 +71,23 @@ function metricValue(row: ModelDistribution): number {
 /** Rows for the current metric, ranked desc: Top-10 + a neutral "other" bucket. */
 const rows = computed<BarRow[]>(() => {
   const sorted = [...props.data].sort((a, b) => metricValue(b) - metricValue(a))
-  const list: BarRow[] = sorted.slice(0, TOP_N).map((r) => ({
-    name: r.model,
-    value: metricValue(r),
-    isOther: false,
-  }))
+  const list: BarRow[] = sorted.slice(0, TOP_N).map((r) => {
+    // Backend reports model-less traffic as '-' or '' (same remap as model-pie).
+    const isUnknown = !r.model || r.model === '-'
+    return {
+      name: isUnknown ? t('dashboard.unknownModel') : r.model,
+      value: metricValue(r),
+      isOther: false,
+      noDrill: isUnknown,
+    }
+  })
   const rest = sorted.slice(TOP_N)
   if (rest.length) {
     list.push({
       name: t('dashboard.models.other'),
       value: rest.reduce((sum, r) => sum + metricValue(r), 0),
       isOther: true,
+      noDrill: true,
     })
   }
   return list
@@ -92,8 +101,9 @@ const currencySymbol = computed(() => getCurrencySymbol(props.currency))
 
 function formatValue(v: number): string {
   if (metric.value === 'cost') return `${currencySymbol.value}${formatCost(v)}`
-  if (metric.value === 'tokens') return formatTokensCompact(v)
-  return v.toLocaleString()
+  // Compact for requests too: full locale numbers on big traffic can collide
+  // with the grid's right edge and get clipped.
+  return formatTokensCompact(v)
 }
 
 function formatPct(v: number): string {
@@ -166,8 +176,8 @@ const chartOption = computed<EChartsOption>(() => ({
 function onChartClick(params: ECElementEvent) {
   if (params.componentType !== 'series') return
   const row = rows.value[params.dataIndex]
-  // "Other" is an aggregate — no drill target.
-  if (!row || row.isOther) return
+  // "Other" (aggregate) and remapped unknown-name rows have no drill target.
+  if (!row || row.noDrill) return
   emit('drill', row.name)
 }
 </script>

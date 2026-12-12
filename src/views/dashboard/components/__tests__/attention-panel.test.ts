@@ -1,8 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { vi } from 'vitest'
 import ArcoVue from '@arco-design/web-vue'
+import { createPinia } from 'pinia'
 import { createRouter, createMemoryHistory } from 'vue-router'
 import i18n from '@/locale'
+import { useUserStore } from '@/store/modules/user'
 import AttentionPanel from '../attention-panel.vue'
 import type { ProviderCircuit } from '@/types'
 import type { ReadinessCheck } from '@/types/readiness'
@@ -17,10 +19,18 @@ const router = createRouter({
   ],
 })
 
-function mountPanel(props: Record<string, unknown> = {}) {
+function mountPanel(
+  props: Record<string, unknown> = {},
+  setupStore?: (store: ReturnType<typeof useUserStore>) => void,
+) {
+  // The user store persists its session (incl. permissions) to localStorage,
+  // which would leak grant-permission state from earlier tests into a fresh pinia.
+  localStorage.clear()
+  const pinia = createPinia()
+  setupStore?.(useUserStore(pinia))
   return mount(AttentionPanel, {
     props: { circuits: [], budgets: [], readiness: [], loading: false, ...props },
-    global: { plugins: [i18n, ArcoVue, router] },
+    global: { plugins: [i18n, ArcoVue, router, pinia] },
   })
 }
 
@@ -125,19 +135,35 @@ describe('attention-panel interactions', () => {
     expect(wrapper.emitted('reset-circuit')).toEqual([[c]])
   })
 
-  it('open_wizard readiness row dispatches the setup reopen event', async () => {
+  it('open_wizard readiness row is keyboard-accessible and dispatches the setup reopen event', async () => {
     const dispatch = vi.spyOn(window, 'dispatchEvent')
-    const wrapper = mountPanel({
-      readiness: [check({ fix_action: 'open_wizard' })],
+    const wrapper = mountPanel({ readiness: [check({ fix_action: 'open_wizard' })] }, (store) => {
+      store.permissions = ['system:update']
     })
-    await wrapper.find('.attention-row').trigger('click')
+    const row = wrapper.find('.attention-row')
+    expect(row.attributes('role')).toBe('button')
+    expect(row.attributes('tabindex')).toBe('0')
+    await row.trigger('keydown', { key: 'Enter' })
     const evt = dispatch.mock.calls[0][0] as CustomEvent
     expect(evt.type).toBe('reopen-system-setup')
   })
 
-  it('budget row navigates to the key management page', async () => {
+  it('open_wizard row without system:update permission is inert (no dispatch, not clickable)', async () => {
+    // vi.spyOn isn't auto-restored between tests — clear the previous test's calls.
+    const dispatch = vi.spyOn(window, 'dispatchEvent').mockClear()
+    const wrapper = mountPanel({ readiness: [check({ fix_action: 'open_wizard' })] })
+    const row = wrapper.find('.attention-row')
+    expect(row.attributes('role')).toBeUndefined()
+    expect(row.classes()).not.toContain('clickable')
+    await row.trigger('click')
+    expect(dispatch).not.toHaveBeenCalled()
+  })
+
+  it('budget row navigates to the key management page (Enter key)', async () => {
     const wrapper = mountPanel({ budgets: [budget()] })
-    await wrapper.find('.attention-row').trigger('click')
+    const row = wrapper.find('.attention-row')
+    expect(row.attributes('role')).toBe('button')
+    await row.trigger('keydown', { key: 'Enter' })
     await flushPromises()
     expect(router.currentRoute.value.name).toBe('key')
   })
