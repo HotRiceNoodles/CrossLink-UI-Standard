@@ -23,7 +23,10 @@ const PERIOD_COST_FIELD: Readonly<
 type BudgetPeriod = keyof typeof PERIOD_COST_FIELD
 
 function costFieldFor(period: string): 'day_cost' | 'week_cost' | 'month_cost' | null {
-  return Object.hasOwn(PERIOD_COST_FIELD, period) ? PERIOD_COST_FIELD[period as BudgetPeriod] : null
+  // hasOwnProperty.call 而非 Object.hasOwn：后者需要 es2022 lib，超出当前 tsconfig 目标
+  return Object.prototype.hasOwnProperty.call(PERIOD_COST_FIELD, period)
+    ? PERIOD_COST_FIELD[period as BudgetPeriod]
+    : null
 }
 
 const RATIO_THRESHOLD = 0.8
