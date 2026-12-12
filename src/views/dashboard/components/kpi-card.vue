@@ -68,27 +68,13 @@ import Sparkline from './sparkline.vue'
 type Tone = 'neutral' | 'positive' | 'warning' | 'critical' | 'info'
 type Size = 'lg' | 'sm'
 
-/**
- * Legacy color-named tone values still passed by data-panel.vue.
- * TODO(dashboard-redesign Task 11): drop LegacyTone + LEGACY_TONE_ALIAS once data-panel.vue is deleted.
- */
-type LegacyTone = 'blue' | 'green' | 'orange' | 'red' | 'purple'
-
-const LEGACY_TONE_ALIAS: Record<LegacyTone, Tone> = {
-  blue: 'neutral',
-  green: 'positive',
-  orange: 'warning',
-  red: 'critical',
-  purple: 'info',
-}
-
 const props = withDefaults(
   defineProps<{
     /** null/undefined = no data in range → renders an em-dash instead of a fake 0. */
     value: number | null | undefined
     label: string
     icon?: string
-    tone?: Tone | LegacyTone
+    tone?: Tone
     size?: Size
     precision?: number
     prefix?: string
@@ -143,9 +129,7 @@ const TONE_COLOR: Record<Tone, string> = {
   info: 'rgb(var(--purple-6))',
 }
 
-const resolvedTone = computed(
-  () => LEGACY_TONE_ALIAS[props.tone as LegacyTone] ?? (props.tone as Tone),
-)
+const resolvedTone = computed(() => props.tone)
 
 const toneClass = computed(() => `tone-${resolvedTone.value}`)
 const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolvedTone.value])

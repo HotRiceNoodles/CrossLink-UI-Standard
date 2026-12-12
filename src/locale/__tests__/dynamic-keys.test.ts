@@ -43,8 +43,6 @@ const FAMILIES: Record<string, string[]> = {
   'errorRule.scope': ['account', 'model'],
   // key import result statuses
   'key.import.status': ['created', 'duplicate', 'invalid', 'model_not_found', 'failed'],
-  // dashboard weekday header
-  'dashboard.weekDays': ['0', '1', '2', '3', '4', '5', '6'],
 }
 
 // Partial-key families: code builds keys as `<section>.<prefix><value>`, e.g.

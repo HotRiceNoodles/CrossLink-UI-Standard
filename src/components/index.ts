@@ -5,7 +5,7 @@ import type { App } from 'vue'
  *
  * Note: <Chart> used to be registered globally, which dragged the entire
  * echarts dependency into the initial bundle. It is now imported locally by
- * the dashboard sub-components that need it (model-pie.vue, trend-chart.vue),
+ * the dashboard sub-components that need it (model-bar-chart.vue, trend-chart.vue),
  * so echarts lands in the lazy dashboard chunk instead. Register components
  * here only if they are used app-wide and lightweight.
  */

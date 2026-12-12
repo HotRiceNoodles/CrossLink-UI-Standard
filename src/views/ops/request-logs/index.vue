@@ -525,6 +525,15 @@ onMounted(() => {
     filter.session_id = qSession
     applyFilter()
   }
+  // 仪表盘趋势图下钻:?start_date=&end_date= 预填日期过滤（同一天 = 单日）。
+  // 无需 applyFilter：下方 fetchData() 会带上已设置的 filter。
+  const qStart = route.query.start_date
+  const qEnd = route.query.end_date
+  if (typeof qStart === 'string' && qStart && typeof qEnd === 'string' && qEnd) {
+    filter.start_date = qStart
+    filter.end_date = qEnd
+    dateRange.value = [dayjs(qStart).toDate(), dayjs(qEnd).toDate()]
+  }
   fetchData()
   loadFilterOptions()
 })

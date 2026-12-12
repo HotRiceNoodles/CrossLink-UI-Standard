@@ -72,7 +72,7 @@ function metricValue(row: ModelDistribution): number {
 const rows = computed<BarRow[]>(() => {
   const sorted = [...props.data].sort((a, b) => metricValue(b) - metricValue(a))
   const list: BarRow[] = sorted.slice(0, TOP_N).map((r) => {
-    // Backend reports model-less traffic as '-' or '' (same remap as model-pie).
+    // Backend reports model-less traffic as '-' or ''.
     const isUnknown = !r.model || r.model === '-'
     return {
       name: isUnknown ? t('dashboard.unknownModel') : r.model,

@@ -31,12 +31,6 @@ describe('delta chip tone (invertTrend truth table)', () => {
 })
 
 describe('tone → 卡片 class', () => {
-  // 过渡期断言：data-panel.vue 仍传旧值（Task 11 删除 data-panel 时，
-  // 连同 LEGACY_TONE_ALIAS 一起删掉 tone="red" 这条）
-  it('旧值 tone="red" 渲染 tone-critical', () => {
-    expect(mountCard({ tone: 'red' }).classes()).toContain('tone-critical')
-  })
-
   it('tone="warning" 渲染 tone-warning', () => {
     expect(mountCard({ tone: 'warning' }).classes()).toContain('tone-warning')
   })

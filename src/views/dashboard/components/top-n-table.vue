@@ -1,6 +1,9 @@
 <template>
   <a-card class="general-card top-n-card">
     <template #title>{{ title }}</template>
+    <template v-if="$slots.extra" #extra>
+      <slot name="extra" />
+    </template>
     <a-spin :loading="loading" style="width: 100%">
       <EmptyState v-if="!loading && !rows.length" :desc="t('dashboard.noData')" />
       <div v-else class="top-n-list">
