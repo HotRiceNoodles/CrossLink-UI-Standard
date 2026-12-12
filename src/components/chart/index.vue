@@ -51,7 +51,7 @@ const debouncedResize = useDebounceFn(() => chartInstance?.resize(), 200)
 const initChart = () => {
   if (chartRef.value) {
     chartInstance = echarts.init(chartRef.value)
-    chartInstance.on('click', (params) => emit('chartClick', params))
+    chartInstance.on('click', (params: ECElementEvent) => emit('chartClick', params))
     chartInstance.setOption(props.option)
   }
 }
