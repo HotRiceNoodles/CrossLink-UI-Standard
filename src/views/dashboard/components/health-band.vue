@@ -102,7 +102,7 @@ const props = withDefaults(
     /** 总成本/平均延迟用 stats 口径（成功率等质量指标用 summary） */
     stats: UsageStats
     deltas?: KpiDeltas
-    spark?: { requests: number[]; cost: number[]; tokens: number[] }
+    spark?: { requests: number[]; cost: number[] }
     /** null = 在线数未知（如供应商列表尚未加载） */
     providerOnline?: number | null
     circuitCount?: number
@@ -112,7 +112,7 @@ const props = withDefaults(
   }>(),
   {
     deltas: () => ({}),
-    spark: () => ({ requests: [], cost: [], tokens: [] }),
+    spark: () => ({ requests: [], cost: [] }),
     providerOnline: null,
     circuitCount: 0,
     currency: 'CNY',

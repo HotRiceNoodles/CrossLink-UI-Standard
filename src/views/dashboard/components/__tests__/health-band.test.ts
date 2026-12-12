@@ -62,10 +62,23 @@ describe('health-band 状态徽章', () => {
     expect(sub.text()).toContain('—')
   })
 
+  it('providerOnline: 3 时副行渲染 {n} 插值（默认 en-US locale）', () => {
+    const sub = mountBand({ providerOnline: 3 }).find('.status-sub')
+    expect(sub.text()).toContain('3 providers online')
+  })
+
   it('点击徽章区 emit status-click', () => {
     const wrapper = mountBand()
     wrapper.find('.status-badge').trigger('click')
     expect(wrapper.emitted('status-click')).toHaveLength(1)
+  })
+
+  it('Enter/Space keydown 也 emit status-click', async () => {
+    const wrapper = mountBand()
+    const badge = wrapper.find('.status-badge')
+    await badge.trigger('keydown.enter')
+    await badge.trigger('keydown.space')
+    expect(wrapper.emitted('status-click')).toHaveLength(2)
   })
 })
 
@@ -83,5 +96,13 @@ describe('health-band KPI 空态与 clamp', () => {
   it('cacheHitRate 为 null 时显示 —', () => {
     const wrapper = mountBand({ summary: summary({ cacheHitRate: null }) })
     expect(wrapper.find('.secondary-row .stat-value').text()).toBe('—')
+  })
+
+  it('非零次级计数按数值渲染（默认 en-US locale）', () => {
+    const wrapper = mountBand({
+      summary: summary({ fallbackCount: 12, retryCount: 345, guardrailCount: 6 }),
+    })
+    const values = wrapper.findAll('.secondary-row .stat-value').map((v) => v.text())
+    expect(values).toEqual(['—', '12', '345', '6'])
   })
 })
