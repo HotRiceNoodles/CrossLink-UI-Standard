@@ -77,10 +77,6 @@ const LEGACY_TONE_ALIAS: Record<LegacyTone, Tone> = {
   purple: 'info',
 }
 
-function resolveTone(tone: Tone | LegacyTone): Tone {
-  return LEGACY_TONE_ALIAS[tone as LegacyTone] ?? (tone as Tone)
-}
-
 const props = withDefaults(
   defineProps<{
     /** null/undefined = no data in range → renders an em-dash instead of a fake 0. */
@@ -140,8 +136,12 @@ const TONE_COLOR: Record<Tone, string> = {
   info: 'rgb(var(--purple-6))',
 }
 
-const toneClass = computed(() => `tone-${resolveTone(props.tone)}`)
-const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolveTone(props.tone)])
+const resolvedTone = computed(
+  () => LEGACY_TONE_ALIAS[props.tone as LegacyTone] ?? (props.tone as Tone),
+)
+
+const toneClass = computed(() => `tone-${resolvedTone.value}`)
+const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolvedTone.value])
 </script>
 
 <style scoped lang="less">
