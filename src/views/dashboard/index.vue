@@ -7,7 +7,7 @@
         <a-skeleton animation :loading="true" :title="{ width: '20%' }" :paragraph="{ rows: 2 }" />
       </div>
       <div class="sk-kpi-row">
-        <div class="sk-card sk-card--wide">
+        <div class="sk-card">
           <a-skeleton
             animation
             :loading="true"
@@ -15,7 +15,7 @@
             :paragraph="{ rows: 4 }"
           />
         </div>
-        <div class="sk-card sk-card--wide">
+        <div class="sk-card">
           <a-skeleton
             animation
             :loading="true"
@@ -372,9 +372,11 @@ async function fetchHealth() {
   if (dailyRes.status === 'fulfilled' && dailyRes.value) {
     const all = dailyRes.value.data
     if (wantCompare) {
-      const startDate = dateBounds.value.start_date
-      dailyTrend.value = all.filter((d) => d.date >= startDate)
-      prevDailyTrend.value = all.filter((d) => d.date < startDate)
+      // 双倍窗口止于今天：自定义历史区间须补 end_date 上界，
+      // 否则当前期会吃到区间之后到今天的全部行，图表窗口被撑大
+      const { start_date, end_date } = dateBounds.value
+      dailyTrend.value = all.filter((d) => d.date >= start_date && d.date <= end_date)
+      prevDailyTrend.value = all.filter((d) => d.date < start_date)
     } else {
       dailyTrend.value = all
       prevDailyTrend.value = []
