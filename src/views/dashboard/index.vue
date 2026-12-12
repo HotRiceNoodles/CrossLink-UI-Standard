@@ -129,39 +129,41 @@
           </a-grid>
         </section>
 
-        <!-- 模型与消耗：模型分布条形图 + Top 团队 (+ Pro: Top 密钥) -->
+        <!-- 模型与消耗：模型分布条形图 + (Pro: Top 团队/密钥；团队是 Pro 及以上能力，社区版不渲染不发请求) -->
         <section class="dash-section">
           <h3 class="section-title">{{ t('dashboard.section.models') }}</h3>
           <a-grid :cols="24" :col-gap="16" :row-gap="16">
-            <a-grid-item :span="userStore.isProOrAbove ? 8 : 12">
+            <a-grid-item :span="userStore.isProOrAbove ? 8 : 24">
               <ModelBarChart
                 :data="modelDistribution"
                 :currency="usageStats.currency"
                 @drill="onModelDrill"
               />
             </a-grid-item>
-            <a-grid-item :span="userStore.isProOrAbove ? 8 : 12">
-              <TopNTable
-                :title="t('dashboard.topTeams')"
-                :rows="topTeamRows"
-                :columns="topNColumns"
-                :loading="detailLoading"
-                :currency-symbol="currencySymbol"
-              />
-            </a-grid-item>
-            <a-grid-item v-if="userStore.isProOrAbove" :span="8">
-              <TopNTable
-                :title="t('dashboard.topKeys')"
-                :rows="topKeyRows"
-                :columns="topNColumns"
-                :loading="detailLoading"
-                :currency-symbol="currencySymbol"
-              >
-                <template #extra>
-                  <a-tag color="arcoblue" size="small">{{ t('tier.pro') }}</a-tag>
-                </template>
-              </TopNTable>
-            </a-grid-item>
+            <template v-if="userStore.isProOrAbove">
+              <a-grid-item :span="8">
+                <TopNTable
+                  :title="t('dashboard.topTeams')"
+                  :rows="topTeamRows"
+                  :columns="topNColumns"
+                  :loading="detailLoading"
+                  :currency-symbol="currencySymbol"
+                />
+              </a-grid-item>
+              <a-grid-item :span="8">
+                <TopNTable
+                  :title="t('dashboard.topKeys')"
+                  :rows="topKeyRows"
+                  :columns="topNColumns"
+                  :loading="detailLoading"
+                  :currency-symbol="currencySymbol"
+                >
+                  <template #extra>
+                    <a-tag color="arcoblue" size="small">{{ t('tier.pro') }}</a-tag>
+                  </template>
+                </TopNTable>
+              </a-grid-item>
+            </template>
           </a-grid>
         </section>
       </div>
@@ -467,11 +469,12 @@ async function fetchDetail() {
   perfTtft.value = []
   detailLoading.value = true
   try {
-    // Pro 才有 DataLens 查询；非 Pro 传 null 占位，allSettled 结果仍按位取
+    // Pro 才有 DataLens 查询与团队维度（团队管理为 enterprise 能力，team-stats 聚合
+    // 自 Pro 起可用）；非 Pro 传 null 占位，allSettled 结果仍按位取
     const tr = userStore.isProOrAbove ? datalensTimeRange.value : null
     const [modelsRes, teamsRes, perfRes, keysRes] = await Promise.allSettled([
       usageApi.models({ days: days.value, limit: 100 }),
-      usageApi.teamStats({ days: days.value, limit: 10 }),
+      tr ? usageApi.teamStats({ days: days.value, limit: 10 }) : null,
       tr ? datalensApi.query(buildTimeseriesQuery(['avg_latency', 'avg_ttft'], tr)) : null,
       tr ? datalensApi.query(buildTopNQuery('key', TOPN_METRICS, tr, 'cost', 10)) : null,
     ])
@@ -480,7 +483,7 @@ async function fetchDetail() {
     if (modelsRes.status === 'fulfilled') {
       modelDistribution.value = modelsRes.value.data
     }
-    if (teamsRes.status === 'fulfilled') {
+    if (teamsRes.status === 'fulfilled' && teamsRes.value) {
       topTeamRows.value = teamsRes.value.data.map((s) => ({
         name: s.team_name,
         values: { requests: s.total_requests, total_tokens: s.total_tokens, cost: s.total_cost },
