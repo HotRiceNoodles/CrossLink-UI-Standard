@@ -22,7 +22,8 @@
       <a-switch :model-value="compare" size="small" @change="onCompareChange" />
     </label>
 
-    <a-tooltip :content="refreshTooltip">
+    <!-- Tooltip only when there is a timestamp; otherwise it would repeat the visible label -->
+    <a-tooltip v-if="lastUpdated" :content="t('dashboard.refreshedAt', { time: lastUpdated })">
       <a-button :loading="loading" @click="emit('refresh')">
         <template #icon>
           <icon-sync />
@@ -30,6 +31,12 @@
         {{ t('dashboard.refresh') }}
       </a-button>
     </a-tooltip>
+    <a-button v-else :loading="loading" @click="emit('refresh')">
+      <template #icon>
+        <icon-sync />
+      </template>
+      {{ t('dashboard.refresh') }}
+    </a-button>
   </div>
 </template>
 
@@ -81,6 +88,8 @@ function onRangeChange(values: (string | number | Date | undefined)[] | undefine
   if (!values || values.length !== 2 || !values[0] || !values[1]) return
   const start = dayjs(values[0])
   const end = dayjs(values[1])
+  // Guard against Arco odd paths emitting a reversed range
+  if (end.isBefore(start)) return
   if (end.diff(start, 'day') + 1 > MAX_RANGE_DAYS) {
     // Controlled picker: not emitting reverts the input to the current range.
     // useRange.setCustom clamps as well, but it is never reached from here.
@@ -97,12 +106,6 @@ function onRangeChange(values: (string | number | Date | undefined)[] | undefine
 function onCompareChange(value: string | number | boolean) {
   emit('update:compare', Boolean(value))
 }
-
-const refreshTooltip = computed(() =>
-  props.lastUpdated
-    ? t('dashboard.refreshedAt', { time: props.lastUpdated })
-    : t('dashboard.refresh'),
-)
 </script>
 
 <style scoped lang="less">
