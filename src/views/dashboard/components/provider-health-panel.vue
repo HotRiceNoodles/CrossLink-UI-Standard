@@ -113,34 +113,38 @@ const rows = computed<ProviderRow[]>(() => {
     list.push(c)
     byProvider.set(c.provider, list)
   }
-  return props.providers
-    .map((p) => {
-      const cs = (byProvider.get(p.name) ?? [])
-        .slice()
-        .sort((a, b) => (a.state === b.state ? 0 : a.state === 'open' ? -1 : 1))
-      const disabled = p.status !== 1
-      const level: ProviderLevel = disabled
-        ? 'disabled'
-        : cs.some((c) => c.state === 'open')
-          ? 'open'
-          : cs.length
-            ? 'half_open'
-            : 'ok'
-      return {
-        id: p.id,
-        name: p.name,
-        displayName: p.display_name || p.name,
-        adapterType: p.adapter_type,
-        level,
-        disabled,
-        circuitCount: cs.length,
-        circuits: cs,
-      }
-    })
-    .sort(
-      (a, b) =>
-        LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.displayName.localeCompare(b.displayName),
-    )
+  return (
+    props.providers
+      .map((p) => {
+        const cs = (byProvider.get(p.name) ?? [])
+          .slice()
+          .sort((a, b) => (a.state === b.state ? 0 : a.state === 'open' ? -1 : 1))
+        const disabled = p.status !== 1
+        const level: ProviderLevel = disabled
+          ? 'disabled'
+          : cs.some((c) => c.state === 'open')
+            ? 'open'
+            : cs.length
+              ? 'half_open'
+              : 'ok'
+        return {
+          id: p.id,
+          name: p.name,
+          displayName: p.display_name || p.name,
+          adapterType: p.adapter_type,
+          level,
+          disabled,
+          circuitCount: cs.length,
+          circuits: cs,
+        }
+      })
+      .sort(
+        (a, b) =>
+          LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.displayName.localeCompare(b.displayName),
+      )
+      // 面板空间有限：最多展示 10 家。排序后截断，异常（熔断/停用）供应商始终优先可见
+      .slice(0, 10)
+  )
 })
 
 function goProvider() {
