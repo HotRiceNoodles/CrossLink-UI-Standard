@@ -1,5 +1,5 @@
 <template>
-  <a-card class="general-card kpi-card" :class="[`tone-${tone}`, `size-${size}`]">
+  <a-card class="general-card kpi-card" :class="[toneClass, `size-${size}`]">
     <div class="kpi-body">
       <div class="kpi-inner">
         <div class="kpi-info">
@@ -59,8 +59,27 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import Sparkline from './sparkline.vue'
 
-type Tone = 'blue' | 'green' | 'orange' | 'red' | 'purple'
+/** Semantic tones: red = errors only, orange = warnings, green = healthy, blue = neutral traffic, purple = cost. */
+type Tone = 'neutral' | 'positive' | 'warning' | 'critical' | 'info'
 type Size = 'lg' | 'sm'
+
+/**
+ * Legacy color-named tone values still passed by data-panel.vue.
+ * TODO(dashboard-redesign Task 11): drop LegacyTone + LEGACY_TONE_ALIAS once data-panel.vue is deleted.
+ */
+type LegacyTone = 'blue' | 'green' | 'orange' | 'red' | 'purple'
+
+const LEGACY_TONE_ALIAS: Record<LegacyTone, Tone> = {
+  blue: 'neutral',
+  green: 'positive',
+  orange: 'warning',
+  red: 'critical',
+  purple: 'info',
+}
+
+function resolveTone(tone: Tone | LegacyTone): Tone {
+  return LEGACY_TONE_ALIAS[tone as LegacyTone] ?? (tone as Tone)
+}
 
 const props = withDefaults(
   defineProps<{
@@ -68,7 +87,7 @@ const props = withDefaults(
     value: number | null | undefined
     label: string
     icon?: string
-    tone?: Tone
+    tone?: Tone | LegacyTone
     size?: Size
     precision?: number
     prefix?: string
@@ -85,7 +104,7 @@ const props = withDefaults(
     sparklineColor?: string
   }>(),
   {
-    tone: 'blue',
+    tone: 'neutral',
     size: 'lg',
   },
 )
@@ -114,13 +133,15 @@ const deltaTone = computed(() => {
 const hasSparkline = computed(() => !!props.sparkline && props.sparkline.length > 1)
 
 const TONE_COLOR: Record<Tone, string> = {
-  blue: 'rgb(var(--cl-primary-6))',
-  green: 'rgb(var(--green-6))',
-  orange: 'rgb(var(--orange-6))',
-  red: 'rgb(var(--red-6))',
-  purple: 'rgb(var(--purple-6))',
+  neutral: 'rgb(var(--cl-primary-6))',
+  positive: 'rgb(var(--green-6))',
+  warning: 'rgb(var(--orange-6))',
+  critical: 'rgb(var(--red-6))',
+  info: 'rgb(var(--purple-6))',
 }
-const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[props.tone])
+
+const toneClass = computed(() => `tone-${resolveTone(props.tone)}`)
+const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolveTone(props.tone)])
 </script>
 
 <style scoped lang="less">
@@ -171,7 +192,7 @@ const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[props.t
 }
 
 .kpi-hint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-text-4);
   line-height: 1;
 }
@@ -249,23 +270,23 @@ const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[props.t
 }
 
 // tone → arco palette
-.tone-blue .kpi-icon {
+.tone-neutral .kpi-icon {
   background-color: rgba(var(--cl-primary-1), 0.8);
   color: rgb(var(--cl-primary-6));
 }
-.tone-green .kpi-icon {
+.tone-positive .kpi-icon {
   background-color: rgba(var(--green-1), 0.8);
   color: rgb(var(--green-6));
 }
-.tone-orange .kpi-icon {
+.tone-warning .kpi-icon {
   background-color: rgba(var(--orange-1), 0.8);
   color: rgb(var(--orange-6));
 }
-.tone-red .kpi-icon {
+.tone-critical .kpi-icon {
   background-color: rgba(var(--red-1), 0.8);
   color: rgb(var(--red-6));
 }
-.tone-purple .kpi-icon {
+.tone-info .kpi-icon {
   background-color: rgba(var(--purple-1), 0.8);
   color: rgb(var(--purple-6));
 }
