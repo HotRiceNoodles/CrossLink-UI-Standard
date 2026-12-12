@@ -95,8 +95,8 @@
         :title="t('globalDashboard.trendTitle')"
         :bordered="false"
       >
-        <!-- prevDaily/latency/pro fall back to their defaults (no compare, no Pro extras) -->
-        <TrendChart :daily="dailyTrend" />
+        <!-- Legacy dual-line chart: /overview is out of scope for the redesign -->
+        <SimpleTrendChart :data="dailyTrend" />
       </a-card>
 
       <!-- Empty State -->
@@ -125,7 +125,7 @@ import { usageApi } from '@/api/usage'
 import { useLoading } from '@/hooks/loading'
 import { formatCost, formatTokensCompact } from '@/utils/format'
 import type { Organization, UsageStats, DailyTrend } from '@/types'
-import TrendChart from '@/views/dashboard/components/trend-chart.vue'
+import SimpleTrendChart from '@/views/dashboard/components/simple-trend-chart.vue'
 
 // Named so <keep-alive :include="['Dashboard','GlobalDashboard']"> can target it.
 defineOptions({ name: 'GlobalDashboard' })
