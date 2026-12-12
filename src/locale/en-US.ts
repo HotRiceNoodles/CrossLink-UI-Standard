@@ -138,6 +138,7 @@ export default {
     topKeys: 'Top API Keys',
     topTeams: 'Top Teams',
     topnName: 'Name',
+    topModels: 'Top Models',
     topnDrillHint: 'Click for details',
     topnRequests: 'Requests',
     topnTokens: 'Tokens',
@@ -199,12 +200,6 @@ export default {
       },
       prevPeriod: 'Previous period',
       anomalyDay: 'Anomalous day',
-    },
-    models: {
-      byRequests: 'By requests',
-      byTokens: 'By tokens',
-      byCost: 'By cost',
-      other: 'Other',
     },
   },
 

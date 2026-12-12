@@ -138,6 +138,7 @@ export default {
     topKeys: 'أفضل مفاتيح API',
     topTeams: 'أفضل الفرق',
     topnName: 'الاسم',
+    topModels: 'أهم النماذج',
     topnDrillHint: 'انقر للتفاصيل',
     topnRequests: 'الطلبات',
     topnTokens: 'الرموز',
@@ -199,12 +200,6 @@ export default {
       },
       prevPeriod: 'الفترة السابقة',
       anomalyDay: 'يوم شاذ',
-    },
-    models: {
-      byRequests: 'حسب الطلبات',
-      byTokens: 'حسب الرموز',
-      byCost: 'حسب التكلفة',
-      other: 'أخرى',
     },
   },
 

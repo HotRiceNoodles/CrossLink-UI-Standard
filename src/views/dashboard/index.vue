@@ -129,15 +129,20 @@
           </a-grid>
         </section>
 
-        <!-- 模型与消耗：模型分布条形图 + (Pro: Top 团队/密钥；团队是 Pro 及以上能力，社区版不渲染不发请求) -->
+        <!-- 模型与消耗：Top 模型表（模型/请求/Token/费用一张表）+ (Pro: Top 团队/密钥；
+             团队是 Pro 及以上能力，社区版不渲染不发请求) -->
         <section class="dash-section">
           <h3 class="section-title">{{ t('dashboard.section.models') }}</h3>
           <a-grid :cols="24" :col-gap="16" :row-gap="16">
             <a-grid-item :span="userStore.isProOrAbove ? 8 : 24">
-              <ModelBarChart
-                :data="modelDistribution"
-                :currency="usageStats.currency"
-                @drill="onModelDrill"
+              <TopNTable
+                :title="t('dashboard.topModels')"
+                :rows="topModelRows"
+                :columns="topNColumnsBar"
+                :loading="detailLoading"
+                :currency-symbol="currencySymbol"
+                :drill-route="{ name: 'usageStatistics', queryKey: 'model' }"
+                badge
               />
             </a-grid-item>
             <template v-if="userStore.isProOrAbove">
@@ -203,7 +208,6 @@ import HealthBand from './components/health-band.vue'
 import type { KpiDeltas } from './components/health-band.vue'
 import TrendChart from './components/trend-chart.vue'
 import type { TrendMetric } from './components/trend-chart.vue'
-import ModelBarChart from './components/model-bar-chart.vue'
 import AttentionPanel from './components/attention-panel.vue'
 import TopNTable from './components/top-n-table.vue'
 import type {
@@ -354,6 +358,33 @@ const topNColumns = computed(() => [
     kind: 'currency' as const,
   },
 ])
+
+// models 表：Token 列带相对条形，请求/费用为数值列——一张表同时可比四个维度
+const topNColumnsBar = computed(() => [
+  {
+    key: 'requests' as DataLensMetricKey,
+    label: t('dashboard.topnRequests'),
+    kind: 'number' as const,
+  },
+  {
+    key: 'total_tokens' as DataLensMetricKey,
+    label: t('dashboard.topnTokens'),
+    kind: 'bar' as const,
+  },
+  {
+    key: 'cost' as DataLensMetricKey,
+    label: t('dashboard.topnCost'),
+    kind: 'currency' as const,
+  },
+])
+
+// Top 模型行来自 /usage/models（limit=100），全 tier 可用，无需 DataLens
+const topModelRows = computed<TopNRow[]>(() =>
+  modelDistribution.value.map((m) => ({
+    name: m.model && m.model !== '-' ? m.model : t('dashboard.unknownModel'),
+    values: { requests: m.count, total_tokens: m.tokens, cost: m.cost },
+  })),
+)
 
 // ————————————————— 数据获取（三层渐进解锁） —————————————————
 
@@ -547,11 +578,6 @@ function scrollToAttention() {
  */
 function onTrendDrill({ date }: { date: string; metric: TrendMetric }) {
   router.push({ name: 'requestLogs', query: { start_date: date, end_date: date } })
-}
-
-/** 模型条形图下钻 → 用量统计页按模型过滤（沿用 topModels drill 惯例）。 */
-function onModelDrill(modelName: string) {
-  router.push({ name: 'usageStatistics', query: { model: modelName } })
 }
 
 /** 关注面板重置熔断（文案/参数与供应商页 resetCircuit 对齐）。

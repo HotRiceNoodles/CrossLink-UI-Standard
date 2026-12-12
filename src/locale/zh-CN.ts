@@ -137,6 +137,7 @@ export default {
     topKeys: '密钥排行',
     topTeams: '团队排行',
     topnName: '名称',
+    topModels: 'Top 模型',
     topnDrillHint: '点击查看明细',
     topnRequests: '请求数',
     topnTokens: 'Token',
@@ -198,12 +199,6 @@ export default {
       },
       prevPeriod: '上一期',
       anomalyDay: '异常日',
-    },
-    models: {
-      byRequests: '按请求',
-      byTokens: '按 Token',
-      byCost: '按成本',
-      other: '其他',
     },
   },
 

@@ -137,6 +137,7 @@ export default {
     topKeys: '상위 API 키',
     topTeams: '상위 팀',
     topnName: '이름',
+    topModels: '상위 모델',
     topnDrillHint: '클릭하면 상세 보기',
     topnRequests: '요청',
     topnTokens: '토큰',
@@ -198,12 +199,6 @@ export default {
       },
       prevPeriod: '이전 기간',
       anomalyDay: '이상일',
-    },
-    models: {
-      byRequests: '요청순',
-      byTokens: '토큰순',
-      byCost: '비용순',
-      other: '기타',
     },
   },
 
