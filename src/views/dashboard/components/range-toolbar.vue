@@ -1,0 +1,130 @@
+<template>
+  <div class="range-toolbar">
+    <!-- Preset ranges: no item highlighted while a custom range is active -->
+    <a-radio-group type="button" :model-value="presetValue" @change="onPresetChange">
+      <a-radio v-for="opt in RANGE_OPTIONS" :key="opt.value" :value="opt.value">
+        {{ t(opt.labelKey) }}
+      </a-radio>
+    </a-radio-group>
+
+    <!-- Custom range: controlled — only updates when a valid span is picked -->
+    <a-range-picker
+      class="range-picker"
+      :model-value="pickerValue"
+      format="YYYY-MM-DD"
+      :placeholder="[t('dashboard.range.custom'), t('dashboard.range.custom')]"
+      :disabled-date="isDateDisabled"
+      @change="onRangeChange"
+    />
+
+    <label class="compare-toggle">
+      {{ t('dashboard.compareLastPeriod') }}
+      <a-switch :model-value="compare" size="small" @change="onCompareChange" />
+    </label>
+
+    <a-tooltip :content="refreshTooltip">
+      <a-button :loading="loading" @click="emit('refresh')">
+        <template #icon>
+          <icon-sync />
+        </template>
+        {{ t('dashboard.refresh') }}
+      </a-button>
+    </a-tooltip>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { Message } from '@arco-design/web-vue'
+import dayjs from 'dayjs'
+import { RANGE_OPTIONS, MAX_RANGE_DAYS } from '../composables/use-range'
+import type { RangeMode, RangePreset } from '../composables/use-range'
+
+const props = withDefaults(
+  defineProps<{
+    mode: RangeMode
+    compare: boolean
+    loading?: boolean
+    lastUpdated?: string
+  }>(),
+  { loading: false, lastUpdated: undefined },
+)
+
+const emit = defineEmits<{
+  'update:mode': [RangeMode]
+  'update:compare': [boolean]
+  refresh: []
+}>()
+
+const { t } = useI18n()
+
+/** Highlighted preset, or '' when a custom range is active (nothing selected). */
+const presetValue = computed(() => (props.mode.type === 'preset' ? props.mode.preset : ''))
+
+/** Picker only shows dates in custom mode; presets keep it empty via the placeholder. */
+const pickerValue = computed(() =>
+  props.mode.type === 'custom'
+    ? [dayjs(props.mode.start).toDate(), dayjs(props.mode.end).toDate()]
+    : undefined,
+)
+
+function isDateDisabled(current: Date) {
+  return dayjs(current).isAfter(dayjs().endOf('day'))
+}
+
+function onPresetChange(value: string | number | boolean) {
+  emit('update:mode', { type: 'preset', preset: value as RangePreset })
+}
+
+function onRangeChange(values: (string | number | Date | undefined)[] | undefined) {
+  if (!values || values.length !== 2 || !values[0] || !values[1]) return
+  const start = dayjs(values[0])
+  const end = dayjs(values[1])
+  if (end.diff(start, 'day') + 1 > MAX_RANGE_DAYS) {
+    // Controlled picker: not emitting reverts the input to the current range.
+    // useRange.setCustom clamps as well, but it is never reached from here.
+    Message.warning(t('dashboard.range.maxDays', { n: MAX_RANGE_DAYS }))
+    return
+  }
+  emit('update:mode', {
+    type: 'custom',
+    start: start.format('YYYY-MM-DD'),
+    end: end.format('YYYY-MM-DD'),
+  })
+}
+
+function onCompareChange(value: string | number | boolean) {
+  emit('update:compare', Boolean(value))
+}
+
+const refreshTooltip = computed(() =>
+  props.lastUpdated
+    ? t('dashboard.refreshedAt', { time: props.lastUpdated })
+    : t('dashboard.refresh'),
+)
+</script>
+
+<style scoped lang="less">
+.range-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.range-picker {
+  width: 260px;
+}
+
+.compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  cursor: pointer;
+  white-space: nowrap;
+  color: var(--color-text-2);
+  user-select: none;
+}
+</style>

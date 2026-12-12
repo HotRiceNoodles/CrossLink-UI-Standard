@@ -174,6 +174,7 @@ export default {
       '30d': 'Last 30 days',
       '90d': 'Last 90 days',
       custom: 'Custom',
+      maxDays: 'Custom range is limited to {n} days',
     },
     rangeLabel: 'Time range',
     vsLastPeriod: 'vs. previous period',

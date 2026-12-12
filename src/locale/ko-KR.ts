@@ -173,6 +173,7 @@ export default {
       '30d': '최근 30일',
       '90d': '최근 90일',
       custom: '사용자 지정',
+      maxDays: '사용자 지정 기간은 최대 {n}일까지 가능합니다',
     },
     rangeLabel: '기간',
     vsLastPeriod: '이전 기간 대비',

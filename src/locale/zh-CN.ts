@@ -172,6 +172,7 @@ export default {
       '30d': '近 30 天',
       '90d': '近 90 天',
       custom: '自定义',
+      maxDays: '自定义区间最长 {n} 天',
     },
     rangeLabel: '时间范围',
     vsLastPeriod: '较上一周期',
