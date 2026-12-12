@@ -1,0 +1,301 @@
+<template>
+  <a-card class="general-card health-band">
+    <div class="band-main">
+      <!-- 状态徽章区：整块可点击，跳转供应商/熔断详情 -->
+      <div
+        class="status-badge"
+        :class="`status-${summary.level}`"
+        role="button"
+        tabindex="0"
+        @click="emit('status-click')"
+        @keydown.enter.prevent="emit('status-click')"
+        @keydown.space.prevent="emit('status-click')"
+      >
+        <div class="status-main">
+          <span class="status-dot" />
+          <span class="status-word">{{ t(`dashboard.status.${summary.level}`) }}</span>
+        </div>
+        <div class="status-sub">
+          <span>{{ providersOnlineText }}</span>
+          <span class="status-sub-sep">·</span>
+          <span>{{ circuitsText }}</span>
+        </div>
+      </div>
+
+      <!-- 4 张主 KPI：bare 模式，无卡片壳 -->
+      <div class="kpi-row">
+        <KpiCard
+          bare
+          :value="stats.total_requests"
+          :label="t('dashboard.totalRequests')"
+          tone="neutral"
+          :delta="deltas.requests"
+          :sparkline="spark.requests"
+          :hint="t('dashboard.kpi.hintRequests', { n: rangeDays })"
+        />
+        <KpiCard
+          bare
+          :value="successRate"
+          :label="t('dashboard.kpi.successRate')"
+          :tone="levelTone"
+          :precision="1"
+          suffix="%"
+          :delta="deltas.successRate"
+          :hint="t('dashboard.kpi.hintSuccessRate')"
+        />
+        <KpiCard
+          bare
+          :value="stats.avg_latency_ms"
+          :label="t('dashboard.avgLatency')"
+          tone="neutral"
+          :format="formatLatency"
+          :delta="deltas.latency"
+          :invert-trend="true"
+        />
+        <KpiCard
+          bare
+          :value="stats.total_cost"
+          :label="t('dashboard.totalCost')"
+          tone="info"
+          :precision="2"
+          :prefix="currencySymbol"
+          :delta="deltas.cost"
+          :sparkline="spark.cost"
+          :hint="t('dashboard.kpi.hintCost', { n: rangeDays, cur: currency })"
+        />
+      </div>
+    </div>
+
+    <!-- 次级行：细分隔线下的 4 个轻量数据 -->
+    <div class="secondary-row">
+      <div v-for="m in secondaryStats" :key="m.key" class="stat-cell">
+        <span class="stat-value">{{ m.display }}</span>
+        <span class="stat-label">{{ m.label }}</span>
+      </div>
+    </div>
+  </a-card>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import KpiCard from './kpi-card.vue'
+import type { HealthSummary } from '../composables/health'
+import { formatLatency } from '@/utils/format'
+import { getCurrencySymbol } from '@/utils/currency'
+import type { UsageStats } from '@/types'
+
+/**
+ * Period-over-period deltas (percentage points), computed by the parent when
+ * compare mode is on; an empty object renders no delta chips.
+ */
+export interface KpiDeltas {
+  requests?: number
+  successRate?: number
+  latency?: number
+  cost?: number
+}
+
+const props = withDefaults(
+  defineProps<{
+    summary: HealthSummary
+    /** 总成本/平均延迟用 stats 口径（成功率等质量指标用 summary） */
+    stats: UsageStats
+    deltas?: KpiDeltas
+    spark?: { requests: number[]; cost: number[]; tokens: number[] }
+    /** null = 在线数未知（如供应商列表尚未加载） */
+    providerOnline?: number | null
+    circuitCount?: number
+    currency?: string
+    /** hint 文案「{n} 天」用 */
+    rangeDays?: number
+  }>(),
+  {
+    deltas: () => ({}),
+    spark: () => ({ requests: [], cost: [], tokens: [] }),
+    providerOnline: null,
+    circuitCount: 0,
+    currency: 'CNY',
+    rangeDays: 7,
+  },
+)
+
+const emit = defineEmits<{ 'status-click': [] }>()
+
+const { t } = useI18n()
+
+// 健康等级 → 成功率卡片语义色（ok=绿 / degraded=橙 / critical=红）
+const LEVEL_TONE = { ok: 'positive', degraded: 'warning', critical: 'critical' } as const
+const levelTone = computed(() => LEVEL_TONE[props.summary.level])
+
+/** 成功率显示为百分数（同 delta 的百分点口径）；errorRate 为 null 时保持 null → 空态 '—'。 */
+const successRate = computed(() =>
+  props.summary.errorRate == null ? null : (1 - props.summary.errorRate) * 100,
+)
+
+const currencySymbol = computed(() => getCurrencySymbol(props.currency))
+
+const providersOnlineText = computed(() =>
+  props.providerOnline == null ? '—' : t('dashboard.providersOnline', { n: props.providerOnline }),
+)
+
+const circuitsText = computed(() =>
+  props.circuitCount > 0
+    ? `${t('dashboard.activeCircuits')} ${props.circuitCount}`
+    : t('dashboard.noCircuits'),
+)
+
+/** 显示层 clamp 到 ≤100%，防脏数据（cacheHitRate 函数本身保持忠实比值）。 */
+const cacheHitText = computed(() => {
+  const rate = props.summary.cacheHitRate
+  if (rate == null) return '—'
+  return `${(Math.min(rate, 1) * 100).toFixed(1)}%`
+})
+
+const secondaryStats = computed(() => [
+  { key: 'cacheHit', label: t('dashboard.kpi.cacheHit'), display: cacheHitText.value },
+  {
+    key: 'fallbacks',
+    label: t('dashboard.kpi.fallbacks'),
+    display: props.summary.fallbackCount.toLocaleString(),
+  },
+  {
+    key: 'retries',
+    label: t('dashboard.kpi.retries'),
+    display: props.summary.retryCount.toLocaleString(),
+  },
+  {
+    key: 'guardrails',
+    label: t('dashboard.kpi.guardrails'),
+    display: props.summary.guardrailCount.toLocaleString(),
+  },
+])
+</script>
+
+<style scoped lang="less">
+.health-band {
+  :deep(.arco-card-body) {
+    padding: 20px 24px;
+  }
+}
+
+.band-main {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+
+// —— 状态徽章区 ——
+.status-badge {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px 8px 12px;
+  margin: -8px 0;
+  border-radius: var(--cl-radius-md);
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.2s;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-fill-2);
+    outline: none;
+  }
+}
+
+.status-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.status-word {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.status-ok .status-dot {
+  background-color: rgb(var(--green-6));
+}
+.status-degraded .status-dot {
+  background-color: rgb(var(--orange-6));
+}
+.status-critical .status-dot {
+  background-color: rgb(var(--red-6));
+}
+
+.status-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-3);
+  line-height: 1;
+}
+
+// —— 主 KPI 行 ——
+.kpi-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .band-main {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .kpi-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+// —— 次级行 ——
+.secondary-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 24px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-2);
+}
+
+.stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-text-1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--color-text-4);
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>

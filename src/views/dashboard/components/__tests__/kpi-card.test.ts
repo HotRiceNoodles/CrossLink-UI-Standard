@@ -41,3 +41,16 @@ describe('tone → 卡片 class', () => {
     expect(mountCard({ tone: 'warning' }).classes()).toContain('tone-warning')
   })
 })
+
+describe('bare 模式', () => {
+  it('无 a-card 壳（无 .arco-card 类）但仍渲染数值', () => {
+    const wrapper = mountCard({ bare: true })
+    expect(wrapper.classes()).not.toContain('arco-card')
+    expect(wrapper.classes()).toContain('kpi-card-bare')
+    expect(wrapper.find('.kpi-body').exists()).toBe(true)
+  })
+
+  it('默认仍渲染 a-card 壳', () => {
+    expect(mountCard().classes()).toContain('arco-card')
+  })
+})

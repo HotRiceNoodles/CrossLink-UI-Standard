@@ -101,4 +101,30 @@ describe('summarizeHealth', () => {
     expect(summary.errorRate).toBe(0)
     expect(summary.level).toBe('degraded')
   })
+
+  it('is degraded with null rates when circuits are active and the window is empty', () => {
+    const summary = summarizeHealth([], 2)
+    expect(summary.level).toBe('degraded')
+    expect(summary.errorRate).toBeNull()
+    expect(summary.cacheHitRate).toBeNull()
+  })
+
+  it('treats an undefined count like 0 (rates stay null)', () => {
+    const summary = summarizeHealth(
+      [day({ count: undefined as unknown as number, cache_requests: 5 })],
+      0,
+    )
+    expect(summary.totalRequests).toBe(0)
+    expect(summary.errorRate).toBeNull()
+    expect(summary.cacheHitRate).toBeNull()
+  })
+
+  it('distinguishes cacheHitRate 0 (requests but no cache hits) from null (no requests)', () => {
+    // requests exist, all cache_requests undefined → 0, not null
+    const hit0 = summarizeHealth([day({ count: 100 })], 0)
+    expect(hit0.cacheHitRate).toBe(0)
+    // no requests at all → null
+    const noData = summarizeHealth([day({ count: 0 })], 0)
+    expect(noData.cacheHitRate).toBeNull()
+  })
 })

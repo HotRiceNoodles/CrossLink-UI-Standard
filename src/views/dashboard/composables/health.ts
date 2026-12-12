@@ -32,7 +32,7 @@ export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number)
   let guardrailCount = 0
 
   for (const d of daily) {
-    totalRequests += d.count
+    totalRequests += d.count ?? 0
     cacheRequests += d.cache_requests ?? 0
     errorCount += d.error_count_daily ?? 0
     fallbackCount += d.fallback_count_daily ?? 0

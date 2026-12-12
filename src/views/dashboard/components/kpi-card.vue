@@ -1,5 +1,9 @@
 <template>
-  <a-card class="general-card kpi-card" :class="[toneClass, `size-${size}`]">
+  <component
+    :is="bare ? 'div' : ArcoCard"
+    class="kpi-card"
+    :class="[bare ? 'kpi-card-bare' : 'general-card', toneClass, `size-${size}`]"
+  >
     <div class="kpi-body">
       <div class="kpi-inner">
         <div class="kpi-info">
@@ -51,12 +55,13 @@
         />
       </div>
     </div>
-  </a-card>
+  </component>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Card as ArcoCard } from '@arco-design/web-vue'
 import Sparkline from './sparkline.vue'
 
 /** Semantic tones: red = errors only, orange = warnings, green = healthy, blue = neutral traffic, purple = cost. */
@@ -98,6 +103,8 @@ const props = withDefaults(
     /** Daily series for the mini sparkline. */
     sparkline?: number[]
     sparklineColor?: string
+    /** Skip the a-card shell and render the inner body directly (for embedding in a larger card). */
+    bare?: boolean
   }>(),
   {
     tone: 'neutral',
@@ -147,6 +154,11 @@ const sparklineColor = computed(() => props.sparklineColor || TONE_COLOR[resolve
 <style scoped lang="less">
 .kpi-card {
   height: 100%;
+}
+
+// bare: no a-card shell → no fill/padding/border of its own
+.kpi-card-bare {
+  display: block;
 }
 
 .kpi-body {
