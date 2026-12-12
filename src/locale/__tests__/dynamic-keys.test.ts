@@ -45,7 +45,6 @@ const FAMILIES: Record<string, string[]> = {
   'key.import.status': ['created', 'duplicate', 'invalid', 'model_not_found', 'failed'],
   // dashboard health level / budget attention period (frontend enums)
   'dashboard.status': ['ok', 'degraded', 'critical'],
-  'dashboard.attention.period': ['day', 'week', 'month'],
 }
 
 // Partial-key families: code builds keys as `<section>.<prefix><value>`, e.g.

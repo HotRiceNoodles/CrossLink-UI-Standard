@@ -116,6 +116,7 @@ export default {
   },
   dashboard: {
     pageTitle: 'نظرة عامة على التشغيل',
+    providerHealth: 'صحة المزودين',
     totalRequests: 'إجمالي الطلبات',
     tokenUsage: 'استخدام الرموز',
     totalCost: 'إجمالي التكلفة',
@@ -181,20 +182,7 @@ export default {
     },
     section: {
       trend: 'حركة المرور والجودة',
-      attention: 'بحاجة إلى انتباه',
       models: 'النماذج والاستهلاك',
-    },
-    attention: {
-      allClear: 'كل الأنظمة طبيعية',
-      more: 'و{n} أخرى',
-      circuitItem: '{provider} / {model} قاطع الدائرة مفتوح',
-      resetCircuit: 'إعادة تعيين',
-      budgetItem: 'ميزانية {name} {period}: تم استخدام {pct}%',
-      period: {
-        day: 'اليومية',
-        week: 'الأسبوعية',
-        month: 'الشهرية',
-      },
     },
     trend: {
       tab: {

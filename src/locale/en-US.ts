@@ -116,6 +116,7 @@ export default {
   },
   dashboard: {
     pageTitle: 'Operations Overview',
+    providerHealth: 'Provider Health',
     totalRequests: 'Total Requests',
     tokenUsage: 'Token Usage',
     totalCost: 'Total Cost',
@@ -181,20 +182,7 @@ export default {
     },
     section: {
       trend: 'Traffic & Quality',
-      attention: 'Needs Attention',
       models: 'Models & Spend',
-    },
-    attention: {
-      allClear: 'All systems normal',
-      more: '{n} more',
-      circuitItem: '{provider} / {model} circuit open',
-      resetCircuit: 'Reset',
-      budgetItem: '{name} {period} budget {pct}% used',
-      period: {
-        day: 'day',
-        week: 'week',
-        month: 'month',
-      },
     },
     trend: {
       tab: {

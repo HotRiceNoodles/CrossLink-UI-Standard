@@ -115,6 +115,7 @@ export default {
   },
   dashboard: {
     pageTitle: '운용 개요',
+    providerHealth: '공급자 상태',
     totalRequests: '총 요청 수',
     tokenUsage: '토큰 사용량',
     totalCost: '총 비용',
@@ -180,20 +181,7 @@ export default {
     },
     section: {
       trend: '트래픽 & 품질',
-      attention: '주의 필요',
       models: '모델 & 소비',
-    },
-    attention: {
-      allClear: '모두 정상',
-      more: '외 {n}건',
-      circuitItem: '{provider} / {model} 서킷 오픈',
-      resetCircuit: '재설정',
-      budgetItem: '{name} {period} 예산 {pct}% 사용',
-      period: {
-        day: '일',
-        week: '주',
-        month: '월',
-      },
     },
     trend: {
       tab: {

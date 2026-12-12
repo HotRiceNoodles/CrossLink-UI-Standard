@@ -115,6 +115,7 @@ export default {
   },
   dashboard: {
     pageTitle: '运营概览',
+    providerHealth: '供应商健康',
     totalRequests: '总请求数',
     tokenUsage: 'Token 用量',
     totalCost: '总费用',
@@ -180,20 +181,7 @@ export default {
     },
     section: {
       trend: '流量与质量',
-      attention: '需要关注',
       models: '模型与消耗',
-    },
-    attention: {
-      allClear: '一切正常',
-      more: '还有 {n} 项',
-      circuitItem: '{provider} / {model} 熔断中',
-      resetCircuit: '重置',
-      budgetItem: '{name} {period}预算已用 {pct}%',
-      period: {
-        day: '日',
-        week: '周',
-        month: '月',
-      },
     },
     trend: {
       tab: {

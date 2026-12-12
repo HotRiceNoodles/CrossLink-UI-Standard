@@ -99,7 +99,7 @@
           @status-click="scrollToAttention"
         />
 
-        <!-- 流量与质量：趋势图 + 关注面板 -->
+        <!-- 流量与质量：趋势图 + 供应商健康面板 -->
         <section class="dash-section">
           <h3 class="section-title">{{ t('dashboard.section.trend') }}</h3>
           <a-grid :cols="24" :col-gap="16" :row-gap="16">
@@ -119,11 +119,9 @@
             </a-grid-item>
             <a-grid-item :span="8">
               <div ref="attentionAnchor" class="attention-anchor">
-                <AttentionPanel
+                <ProviderHealthPanel
+                  :providers="providers"
                   :circuits="circuits"
-                  :budgets="budgetAttentions"
-                  :readiness="readinessAttentions"
-                  :loading="attentionLoading"
                   @reset-circuit="onResetCircuit"
                 />
               </div>
@@ -189,7 +187,6 @@ import { systemApi } from '@/api/system'
 import { licenseApi } from '@/api/license'
 import { keyApi } from '@/api/key'
 import { providerApi } from '@/api/provider'
-import { readinessApi } from '@/api/readiness'
 import { datalensApi, buildTimeseriesQuery, buildTopNQuery } from '@/api/datalens'
 import { useLoading } from '@/hooks/loading'
 import { useUserStore } from '@/store'
@@ -200,17 +197,12 @@ import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
 import { useRange, dailyFetchDays, type RangeMode } from './composables/use-range'
 import { toTimeLabels, toSeries, toTopN, type TopNRow } from './composables/datalens-helpers'
 import { summarizeHealth } from './composables/health'
-import {
-  collectBudgetAttentions,
-  collectReadinessAttentions,
-  type BudgetAttention,
-} from './composables/attention'
 import RangeToolbar from './components/range-toolbar.vue'
 import HealthBand from './components/health-band.vue'
 import type { KpiDeltas } from './components/health-band.vue'
 import TrendChart from './components/trend-chart.vue'
 import type { TrendMetric } from './components/trend-chart.vue'
-import AttentionPanel from './components/attention-panel.vue'
+import ProviderHealthPanel from './components/provider-health-panel.vue'
 import TopNTable from './components/top-n-table.vue'
 import type {
   UsageStats,
@@ -222,7 +214,6 @@ import type {
   LicenseStatus,
   DataLensMetricKey,
 } from '@/types'
-import type { ReadinessCheck } from '@/types/readiness'
 
 // Named so <keep-alive :include="['Dashboard','GlobalDashboard']> can target it.
 defineOptions({ name: 'Dashboard' })
@@ -260,10 +251,7 @@ const lastUpdated = ref('')
 /** 健康层核心请求全部失败时为 true：显示错误横幅 + 重试，而非归零的健康带。 */
 const healthFailed = ref(false)
 
-// 第二层（关注面板）
-const attentionLoading = ref(false)
-const readinessAttentions = ref<ReadinessCheck[]>([])
-const budgetAttentions = ref<BudgetAttention[]>([])
+// 第二层（健康带补充数据）
 /** 活跃/总密钥数：active = usage-summary 里近 7 天有调用的 key 数 */
 const keyStats = ref<{ active: number; total: number } | null>(null)
 const systemInfo = ref<SystemInfoType | null>(null)
@@ -469,13 +457,11 @@ async function fetchHealth(id: number): Promise<HealthStatus> {
 
 let attentionSeq = 0
 
-/** 第二层：关注面板（readiness / 预算 / 版本与授权），不阻塞首屏。 */
+/** 第二层：健康带补充数据（活跃密钥 / 版本与授权），不阻塞首屏。 */
 async function fetchAttention() {
   const seq = ++attentionSeq
-  attentionLoading.value = true
   try {
-    const [readinessRes, usageRes, keysRes, sysRes, licRes] = await Promise.allSettled([
-      readinessApi.get(),
+    const [usageRes, keysRes, sysRes, licRes] = await Promise.allSettled([
       usageApi.keyUsageSummary(),
       keyApi.list(),
       systemApi.info(),
@@ -483,13 +469,8 @@ async function fetchAttention() {
     ])
     if (seq !== attentionSeq) return
 
-    // 单项失败保留旧值：关注面板的语义是「旧数据好过空列表」，
-    // 清空反而会渲染误导性的「一切正常」
-    if (readinessRes.status === 'fulfilled' && readinessRes.value) {
-      readinessAttentions.value = collectReadinessAttentions(readinessRes.value.data.checks ?? [])
-    }
+    // 单项失败保留旧值（keyStats 需两份都成功才能算活跃占比）
     if (usageRes.status === 'fulfilled' && keysRes.status === 'fulfilled') {
-      budgetAttentions.value = collectBudgetAttentions(keysRes.value.data, usageRes.value.data)
       keyStats.value = {
         // 近 7 天有调用即活跃（week_requests > 0）
         active: usageRes.value.data.filter((u) => u.week_requests > 0).length,
@@ -499,8 +480,7 @@ async function fetchAttention() {
     if (sysRes.status === 'fulfilled' && sysRes.value) systemInfo.value = sysRes.value.data
     if (licRes.status === 'fulfilled' && licRes.value) license.value = licRes.value.data
   } finally {
-    // stale 调用不得清 loading：loading 属于进行中的最新调用
-    if (seq === attentionSeq) attentionLoading.value = false
+    // stale 调用不得碰状态：属于进行中的最新调用
   }
 }
 
