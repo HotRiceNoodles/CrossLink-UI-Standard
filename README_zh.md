@@ -9,7 +9,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 
-[English](README.md) | [中文](#-概述)
+[English](README.md) | [中文](#-概述) | [العربية](README_ar.md)
 
 </div>
 
@@ -46,14 +46,14 @@ CrossLink 是一个面向企业用户的 LLM API 网关，为需要统一对接�
 
 六种路由策略，满足不同优先级需求：
 
-| 策略 | 适用场景 |
-|---|---|
-| **加权随机** | 渐进式流量迁移 |
-| **轮询** | 均匀负载分配 |
-| **最低延迟** | 延迟敏感型应用 |
-| **最低成本** | 预算优先部署 |
+| 策略           | 适用场景           |
+| -------------- | ------------------ |
+| **加权随机**   | 渐进式流量迁移     |
+| **轮询**       | 均匀负载分配       |
+| **最低延迟**   | 延迟敏感型应用     |
+| **最低成本**   | 预算优先部署       |
 | **金丝雀发布** | 安全的模型灰度上线 |
-| **最闲优先** | 最大化吞吐量 |
+| **最闲优先**   | 最大化吞吐量       |
 
 ### API 密钥治理
 
@@ -69,16 +69,49 @@ CrossLink 是一个面向企业用户的 LLM API 网关，为需要统一对接�
 
 当供应商不可用时自动重试与降级。系统静默地将请求路由到健康模型，同时你在日志中能看到完整的故障链路。
 
+### 内容安全与护栏 <sub>Pro</sub>
+
+请求/响应护栏规则、面向提示词注入防御的应用安全档案、可回溯的告警日志——另有行为基线防护，提供异常裁决与覆盖率追踪（仅观察模式）。
+
+### 提示词模板 <sub>Pro</sub>
+
+面向 Context Engineering 的版本化提示词模板：统一管理、迭代，并在 API 调用中引用，无需在应用中硬编码提示词。
+
+### MCP 服务器管理
+
+注册并查看 MCP（Model Context Protocol）服务器——连通性状态与详情，统一登记管理。
+
+### 团队与 RBAC <sub>Enterprise</sub>
+
+成员、角色与组织，配合细粒度权限位。菜单入口与 API 访问均按权限门控，每个角色只看到它该看到的。
+
+### 调试沙箱（Playground）
+
+在管理后台直接测试模型、路由策略与提示词，支持流式响应——无需 curl。
+
+### 运维大屏
+
+面向 NOC / 大屏投放的实时运维视图，全屏监控网关运行状态。
+
+### 版本与定价
+
+| 能力                                    | Community | Pro | Enterprise |
+| --------------------------------------- | :-------: | :-: | :--------: |
+| 路由、密钥、仪表盘、日志、MCP、调试沙箱 |    ✅     | ✅  |     ✅     |
+| 内容安全、行为防护、提示词模板          |     —     | ✅  |     ✅     |
+| 成员 / 角色 / 组织（RBAC）              |     —     |  —  |     ✅     |
+
 ## 🛠 技术栈
 
-| 层级 | 选型 |
-|---|---|
-| **框架** | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/) |
-| **构建** | [Vite 6](https://vitejs.dev/) |
-| **UI** | [Arco Design Vue](https://arco.design/vue) |
-| **状态管理** | [Pinia](https://pinia.vuejs.org/) |
-| **图表** | [ECharts 5](https://echarts.apache.org/) |
-| **国际化** | [vue-i18n](https://vue-i18n.intlify.dev/) — 中文 & English |
+| 层级         | 选型                                                                            |
+| ------------ | ------------------------------------------------------------------------------- |
+| **框架**     | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/) |
+| **构建**     | [Vite 6](https://vitejs.dev/)                                                   |
+| **UI**       | [Arco Design Vue](https://arco.design/vue)                                      |
+| **状态管理** | [Pinia](https://pinia.vuejs.org/)                                               |
+| **图表**     | [ECharts 5](https://echarts.apache.org/)                                        |
+| **国际化**   | [vue-i18n](https://vue-i18n.intlify.dev/) — 简体中文、English、한국어、العربية  |
+| **测试**     | [Vitest](https://vitest.dev/) + happy-dom                                       |
 
 ## 🚀 快速开始
 
@@ -116,18 +149,26 @@ pnpm build
 pnpm type-check
 ```
 
+### 测试与代码检查
+
+```bash
+pnpm test        # 运行单元测试 (Vitest)
+pnpm lint        # 代码检查并自动修复 (ESLint)
+```
+
 ## 📁 项目结构
 
 ```
 src/
 ├── api/              # API 请求层 (Axios 拦截器)
 ├── assets/           # 静态资源与全局样式
-├── components/       # 通用组件 (Chart 等)
-├── hooks/            # 组合式函数 (useLoading, useVisible 等)
+├── components/       # 通用组件
+├── composables/      # 跨页面组合式函数 (CRUD、引导向导、沙箱流式…)
+├── hooks/            # UI 组合式函数 (useLoading, useVisible 等)
 ├── layout/           # 布局组件 (侧边栏, 导航栏, 面包屑)
-├── locale/           # 国际化语言包 (zh-CN, en-US)
-├── logger/           # 生产级前端日志模块
-├── router/           # 路由定义与导航守卫
+├── locale/           # 国际化语言包 (zh-CN, en-US, ko-KR, ar-EG)
+├── logger/           # 前端日志模块
+├── router/           # 路由定义与守卫 (权限 / 版本门控)
 ├── store/            # Pinia 状态管理
 ├── types/            # TypeScript 类型定义
 ├── utils/            # 工具函数
@@ -136,21 +177,30 @@ src/
     ├── provider/     # 供应商管理与健康检测
     ├── model/        # 模型配置与路由策略
     ├── key/          # API 密钥生命周期管理
-    ├── ops/          # 请求日志与可观测性
-    ├── login/        # 登录认证
-    └── profile/      # 个人设置
+    ├── ops/          # 请求日志、请求调试、用量统计
+    ├── error-rule/   # 错误归类规则（可观测性）
+    ├── mcp/          # MCP 服务器登记与详情
+    ├── playground/   # 交互式模型调试（流式）
+    ├── prompt-templates/ # 提示词模板管理 (Pro+)
+    ├── safety/       # 护栏规则、应用安全档案、告警日志 (Pro+)
+    ├── behavior/     # 行为基线防护 (Pro+)
+    ├── auth/         # 成员、角色与组织 (Enterprise)
+    ├── global/       # 跨组织管理视图
+    ├── screen/       # 运维大屏
+    ├── settings/     # 系统设置
+    ├── license/      # 许可证与版本管理
+    ├── pat/          # 个人访问令牌
+    └── login/        # 登录认证
 ```
 
 ## 🧭 路线图
 
-- [ ] 团队管理与 RBAC 权限
 - [ ] 自定义告警规则
 - [ ] 成本预算告警（邮件 / Webhook）
-- [ ] API 调试沙箱
 - [ ] 深色模式
 - [ ] Docker Compose 一键部署
 
-*有想法？[提交 Issue](https://github.com/HotRiceNoodles/CrossLinkweb/issues) 或发起讨论！*
+_有想法？[提交 Issue](https://github.com/HotRiceNoodles/CrossLinkweb/issues) 或发起讨论！_
 
 ## 🤝 参与贡献
 
@@ -162,7 +212,7 @@ src/
 4. **推送**到你的 Fork：`git push origin feat/my-feature`
 5. **发起** Pull Request
 
-提交前请确保 `pnpm type-check` 通过。
+提交前请确保 `pnpm type-check`、`pnpm lint` 和 `pnpm test` 通过。
 
 ## 📄 许可证
 
