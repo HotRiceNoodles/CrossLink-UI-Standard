@@ -41,6 +41,10 @@
 
     <ProviderDocs />
 
+    <HomeQuickStart />
+
+    <HomeFaq />
+
     <HomeFooter />
   </div>
 </template>
@@ -53,6 +57,8 @@ import HomeHeader from './components/home-header.vue'
 import DataPlaneCanvas from './components/data-plane-canvas.vue'
 import CapabilityCards from './components/capability-cards.vue'
 import ProviderDocs from './components/provider-docs.vue'
+import HomeQuickStart from './components/home-quick-start.vue'
+import HomeFaq from './components/home-faq.vue'
 import HomeFooter from './components/home-footer.vue'
 import { useEntrance } from '@/composables/use-entrance'
 
