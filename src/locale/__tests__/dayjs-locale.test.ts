@@ -35,6 +35,12 @@ describe('changeLanguage switches dayjs locale', () => {
     expect(document.documentElement.dir).toBe('ltr')
   })
 
+  it('sets dayjs to de when language is de-DE', () => {
+    changeLanguage('de-DE')
+    expect(dayjs.locale()).toBe('de')
+    expect(document.documentElement.dir).toBe('ltr')
+  })
+
   it('sets document direction to rtl for Arabic and ltr otherwise', () => {
     changeLanguage('ar-EG')
     expect(document.documentElement.dir).toBe('rtl')

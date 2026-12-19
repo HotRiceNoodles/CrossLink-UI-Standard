@@ -14,6 +14,7 @@ import arcoEnUS from '@arco-design/web-vue/es/locale/lang/en-us'
 import arcoArEG from '@arco-design/web-vue/es/locale/lang/ar-eg'
 import arcoKoKR from '@arco-design/web-vue/es/locale/lang/ko-kr'
 import arcoJaJP from '@arco-design/web-vue/es/locale/lang/ja-jp'
+import arcoDeDE from '@arco-design/web-vue/es/locale/lang/de-de'
 import ErrorBoundary from '@/components/error-boundary.vue'
 
 const { locale } = useI18n()
@@ -23,6 +24,7 @@ const arcoLocale = computed(() => {
   if (locale.value === 'ar-EG') return arcoArEG
   if (locale.value === 'ko-KR') return arcoKoKR
   if (locale.value === 'ja-JP') return arcoJaJP
+  if (locale.value === 'de-DE') return arcoDeDE
   return arcoZhCN
 })
 </script>
