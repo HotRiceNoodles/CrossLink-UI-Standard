@@ -57,13 +57,40 @@ function isFile(path) {
   }
 }
 
+function exists(path) {
+  try {
+    accessSync(path, constants.F_OK)
+    return true
+  } catch {
+    return false
+  }
+}
+
+const ENV_PATHS = ['PRERENDER_BROWSER_PATH', 'PUPPETEER_EXECUTABLE_PATH', 'CHROME_PATH']
+
+/**
+ * @returns {{ executablePath: string | null, reason: string, hint: string }}
+ *   `reason` / `hint` explain the skip and are only read without a browser.
+ */
 function findBrowser() {
-  const fromEnv =
-    process.env.PRERENDER_BROWSER_PATH ||
-    process.env.PUPPETEER_EXECUTABLE_PATH ||
-    process.env.CHROME_PATH
-  if (fromEnv) return isFile(fromEnv) ? fromEnv : null
-  return BROWSERS[process.platform]?.find(isFile) ?? null
+  const fromEnv = ENV_PATHS.find((name) => process.env[name])
+  if (fromEnv) {
+    const path = process.env[fromEnv]
+    if (isFile(path)) return { executablePath: path, reason: '', hint: '' }
+    // Docker builds always set the variable, so "no browser found" plus
+    // "point PRERENDER_BROWSER_PATH at one" would send the user in a circle.
+    return {
+      executablePath: null,
+      reason: `${fromEnv} points at a path that is not an executable: ${path}.`,
+      hint: `Fix or unset ${fromEnv} to fall back to an installed browser.`,
+    }
+  }
+  const path = BROWSERS[process.platform]?.find(isFile) ?? null
+  return {
+    executablePath: path,
+    reason: 'no Chrome/Chromium found.',
+    hint: 'Install Chromium, or point PRERENDER_BROWSER_PATH at a browser executable.',
+  }
 }
 
 /**
@@ -106,12 +133,23 @@ async function render(browser, origin) {
 }
 
 async function main() {
-  const executablePath = findBrowser()
+  const { executablePath, reason, hint } = findBrowser()
   if (!executablePath) {
     console.warn(
-      '\n[prerender] skipped: no Chrome/Chromium found. The build still works, but ' +
+      `\n[prerender] skipped: ${reason} The build still works, but ` +
         'home and login will be served as an empty shell to crawlers that do not run JS.\n' +
-        '         Install Chromium, or point PRERENDER_BROWSER_PATH at a browser executable.\n',
+        `         ${hint}\n`,
+    )
+    return
+  }
+
+  // Without a build every route waits out the 30 s navigation timeout and
+  // fails with a message that says nothing about the cause.
+  if (!exists(join(ROOT, 'dist/index.html'))) {
+    console.warn(
+      '\n[prerender] skipped: dist/index.html not found, run the build first. ' +
+        'The build still works, but home and login will be served as an empty shell ' +
+        'to crawlers that do not run JS.\n',
     )
     return
   }
@@ -126,8 +164,14 @@ async function main() {
     const origin = server.resolvedUrls.local[0].replace(/\/$/, '')
     const { default: puppeteer } = await import('puppeteer-core')
     const args = []
-    // Chromium refuses to start as root without it (Docker build stage).
-    if (process.getuid?.() === 0) args.push('--no-sandbox')
+    if (process.getuid?.() === 0) {
+      // Chromium refuses to start as root without it (Docker build stage).
+      args.push('--no-sandbox')
+      // The default 64 MB /dev/shm in containers crashes Chromium, and every
+      // failure here is swallowed as "skipped": the image would silently ship
+      // without snapshots.
+      args.push('--disable-dev-shm-usage')
+    }
     const browser = await puppeteer.launch({ executablePath, args })
     try {
       await render(browser, origin)
