@@ -5,14 +5,26 @@
     <section class="hero">
       <DataPlaneCanvas class="hero-bg" />
       <div class="hero-content">
-        <div class="eyebrow cl-fade-up">{{ t('home.eyebrow') }}</div>
-        <h1 class="hero-title cl-fade-up" style="animation-delay: 0.08s">
+        <div class="eyebrow" :class="{ 'cl-fade-up': animate }">{{ t('home.eyebrow') }}</div>
+        <h1
+          class="hero-title"
+          :class="{ 'cl-fade-up': animate }"
+          :style="animate ? { animationDelay: '0.08s' } : undefined"
+        >
           {{ t('home.title') }}
         </h1>
-        <p class="hero-subtitle cl-fade-up" style="animation-delay: 0.16s">
+        <p
+          class="hero-subtitle"
+          :class="{ 'cl-fade-up': animate }"
+          :style="animate ? { animationDelay: '0.16s' } : undefined"
+        >
           {{ t('home.subtitle') }}
         </p>
-        <div class="hero-cta cl-fade-up" style="animation-delay: 0.24s">
+        <div
+          class="hero-cta"
+          :class="{ 'cl-fade-up': animate }"
+          :style="animate ? { animationDelay: '0.24s' } : undefined"
+        >
           <a-button type="primary" size="large" @click="goLogin">
             {{ t('home.cta.primary') }}
           </a-button>
@@ -41,10 +53,12 @@ import DataPlaneCanvas from './components/data-plane-canvas.vue'
 import CapabilityCards from './components/capability-cards.vue'
 import ProviderDocs from './components/provider-docs.vue'
 import HomeFooter from './components/home-footer.vue'
+import { useEntrance } from '@/composables/use-entrance'
 
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
+const { animate } = useEntrance()
 
 const WEB_REPO = 'https://github.com/HotRiceNoodles/CrossLink'
 

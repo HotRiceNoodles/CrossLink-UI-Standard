@@ -3,8 +3,9 @@
     <div
       v-for="(card, i) in cards"
       :key="card.key"
-      class="cap-card cl-fade-up"
-      :style="{ animationDelay: `${0.05 * i}s` }"
+      class="cap-card"
+      :class="{ 'cl-fade-up': animate }"
+      :style="animate ? { animationDelay: `${0.05 * i}s` } : undefined"
     >
       <div class="cap-icon-wrap">
         <component :is="card.icon" class="cap-icon" />
@@ -18,8 +19,10 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { IconBranch, IconSwap, IconEye, IconSafe } from '@arco-design/web-vue/es/icon'
+import { useEntrance } from '@/composables/use-entrance'
 
 const { t } = useI18n()
+const { animate } = useEntrance()
 
 const cards = [
   {
