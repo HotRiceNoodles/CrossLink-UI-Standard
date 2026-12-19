@@ -72,6 +72,11 @@ export default {
     enterprise: 'Enterprise',
   },
   login: {
+    meta: {
+      title: 'Connexion | CrossLink',
+      description:
+        'Connectez-vous à la console CrossLink pour gérer les fournisseurs, les modèles, les API Key et l’utilisation de chaque appel AI.',
+    },
     title: 'Connexion',
     subtitle: 'CrossLink Admin',
     username: 'Nom d’utilisateur',
@@ -2359,7 +2364,12 @@ export default {
       'Si les entités actives des 7 derniers jours ont des bases — aucune entité silencieuse non protégée admise',
   },
   home: {
-    eyebrow: 'Passerelle API LLM d’entreprise',
+    eyebrow: 'CrossLink · Hub de contrôle AI open source',
+    meta: {
+      title: 'CrossLink | Hub de contrôle AI d’entreprise',
+      description:
+        'CrossLink est un hub de contrôle AI open source pour les entreprises, qui rend chaque appel AI sécurisé, gouvernable et traçable.',
+    },
     title: 'Un plan de contrôle entre vos apps et vos modèles.',
     subtitle:
       'Chaque fournisseur, convergé en un pipeline contrôlable et observable derrière une seule API.',
@@ -2404,6 +2414,52 @@ export default {
         glm: 'Famille GLM-4 de Zhipu AI',
         minimax: 'Multimodal — voix et contexte long',
         ernie: 'Série ERNIE de Baidu',
+      },
+    },
+    quickStart: {
+      title: 'Opérationnel en trois commandes',
+      subtitle:
+        'CrossLink se déploie sous forme de pile Docker Compose : passerelle, console d’administration, PostgreSQL et Redis.',
+      prerequisite: 'Nécessite Docker et Docker Compose.',
+      quickStart: 'Guide de démarrage rapide complet',
+      quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+      deployment: 'Guide de déploiement',
+      deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+    },
+    faq: {
+      title: 'Questions fréquentes',
+      learnMore: 'En savoir plus',
+      items: {
+        what: {
+          q: 'Qu’est-ce que CrossLink ?',
+          a: 'CrossLink est une passerelle AI open source : un hub de contrôle placé entre vos applications et vos fournisseurs de modèles AI. Vos apps appellent une seule API, et CrossLink gère le routage, le repli, les budgets et le traçage de chaque requête.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        providers: {
+          q: 'Quels fournisseurs de modèles CrossLink prend-il en charge ?',
+          a: 'OpenAI, Anthropic, Azure, DeepSeek, Qwen, Ollama, ainsi que tout fournisseur compatible OpenAI.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        deploy: {
+          q: 'Comment déployer CrossLink ?',
+          a: 'Lancez le script d’installation du dépôt. Il construit ou télécharge les images, génère vos secrets et démarre la passerelle, la console d’administration, PostgreSQL et Redis avec Docker Compose.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
+        license: {
+          q: 'CrossLink est-il gratuit ? Sous quelle licence ?',
+          a: 'Oui. CrossLink est publié sous licence Apache 2.0 et est libre d’utilisation, de modification et d’auto-hébergement.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#license',
+        },
+        data: {
+          q: 'Où résident mes données ?',
+          a: 'Sur vos propres serveurs. CrossLink est auto-hébergé : sa configuration et ses enregistrements d’utilisation sont stockés dans les instances PostgreSQL et Redis que vous déployez avec lui, et sa clé principale de chiffrement est conservée dans votre fichier .env.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+        },
+        sdk: {
+          q: 'CrossLink fonctionne-t-il avec les SDK OpenAI et Anthropic ?',
+          a: 'Oui. CrossLink parle à la fois le protocole OpenAI et le protocole Anthropic : les SDK OpenAI et Anthropic existants fonctionnent dès lors que vous ne changez que la Base URL et l’API Key.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
       },
     },
   },
