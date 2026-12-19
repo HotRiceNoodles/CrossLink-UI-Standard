@@ -4,6 +4,7 @@ import arEG from '../ar-EG'
 import koKR from '../ko-KR'
 import jaJP from '../ja-JP'
 import deDE from '../de-DE'
+import frFR from '../fr-FR'
 
 /**
  * Pins the DYNAMIC i18n key families — template-literal t() calls whose key is
@@ -84,6 +85,7 @@ const LOCALES: [string, unknown][] = [
   ['ko-KR', koKR],
   ['ja-JP', jaJP],
   ['de-DE', deDE],
+  ['fr-FR', frFR],
 ]
 
 describe('dynamic i18n key families (mirrors backend enums)', () => {

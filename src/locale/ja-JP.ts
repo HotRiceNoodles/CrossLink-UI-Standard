@@ -1575,10 +1575,10 @@ export default {
     sortCost: 'コスト順',
     drillBySession: 'このセッションでログを絞り込み',
     withoutSession: 'セッション ID のない {0} 件のリクエストは一覧に含まれません',
-    reconTitle: '対診プレビュー',
+    reconTitle: '照合プレビュー',
     reconTip:
       'キー × モデル別の課金明細。管理者には上流コスト/利益の二重基準が表示され、チームスコープは課金のみ',
-    reconEmpty: 'この期間に対診対象はありません',
+    reconEmpty: 'この期間に照合対象はありません',
     reconUpstream: '上流コスト',
     reconBillable: '課金額',
     reconProfit: '利益',
@@ -1656,9 +1656,9 @@ export default {
     colDeviation: '偏差',
     empty: '現在のフィルターに該当するデータがありません',
     fetchFail: '統計の取得に失敗しました',
-    exportReconciliation: '対診レポートをエクスポート',
+    exportReconciliation: '照合レポートをエクスポート',
     exportReconciliationTip:
-      'キー × モデル別に集計した課金対診レポート(CSV、現在の期間とキーフィルター)',
+      'キー × モデル別に集計した課金照合レポート(CSV、現在の期間とキーフィルター)',
     exportFail: 'エクスポートに失敗しました',
   },
   requestDebug: {
@@ -2108,6 +2108,10 @@ export default {
     chatError: 'チャットリクエストに失敗しました',
     streamError: 'ストリーム接続エラー',
     aborted: '生成を停止しました',
+    retry: '再試行',
+    regenerate: '再生成',
+    copyMessage: 'コピー',
+    copySuccess: 'コピーしました',
     tokensUsed: '入力 {input} / 出力 {output}',
     cacheHitRate: 'キャッシュヒット {rate}%',
     cacheHitTip:

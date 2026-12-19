@@ -4,6 +4,7 @@ import arEG from '../ar-EG'
 import koKR from '../ko-KR'
 import jaJP from '../ja-JP'
 import deDE from '../de-DE'
+import frFR from '../fr-FR'
 
 /**
  * Pins the doctor.check.* locale keys to the backend readiness checker
@@ -62,6 +63,7 @@ const LOCALES: [string, unknown][] = [
   ['ko-KR', koKR],
   ['ja-JP', jaJP],
   ['de-DE', deDE],
+  ['fr-FR', frFR],
 ]
 
 describe('doctor check locale coverage (mirrors backend readiness.go)', () => {
