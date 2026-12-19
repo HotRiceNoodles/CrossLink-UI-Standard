@@ -444,6 +444,15 @@
                 </a-tooltip>
               </span>
             </div>
+            <div v-if="viewLog.engine_cache_created_tokens" class="detail-row">
+              <span class="detail-label">{{ t('logDetail.engineCache') }}</span>
+              <span class="detail-value">
+                {{ viewLog.engine_cache_created_tokens }}
+                <a-tooltip :content="t('logDetail.engineCacheTip')">
+                  <icon-info-circle style="font-size: 12px; color: var(--color-text-4)" />
+                </a-tooltip>
+              </span>
+            </div>
             <div v-if="viewLog.cache_discount" class="detail-row">
               <span class="detail-label">{{ t('logDetail.cacheDiscount') }}</span>
               <span class="detail-value">

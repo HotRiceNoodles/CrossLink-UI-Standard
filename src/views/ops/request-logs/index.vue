@@ -1,5 +1,8 @@
 <template>
   <div class="request-logs-page">
+    <!-- 未识别参数普查(只读诊断):为什么我的参数没生效 -->
+    <unknown-params-card />
+
     <a-card class="general-card">
       <template #title>
         <span class="page-title">{{ t('ops.requestLogs') }}</span>
@@ -172,7 +175,7 @@
         row-key="id"
         size="small"
         :bordered="false"
-        row-class="clickable-row"
+        :row-class="canViewDetail ? 'clickable-row' : ''"
         @page-change="onPageChange"
         @page-size-change="onPageSizeChange"
         @row-click="openDrawer"
@@ -329,8 +332,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useUserStore } from '@/store'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
 import { Message } from '@arco-design/web-vue'
@@ -344,10 +348,12 @@ import { formatTime, formatLatency, statusClass, formatTokensLocale } from '@/ut
 import { logger } from '@/logger'
 import { getCurrencySymbol } from '@/utils/currency'
 import LogDetailDrawer from './components/log-detail-drawer.vue'
+import UnknownParamsCard from './components/unknown-params-card.vue'
 import type { UsageLog, UsageQuery, Provider, APIKey } from '@/types'
 
 const { t } = useI18n()
 const route = useRoute()
+const userStore = useUserStore()
 const { loading, setLoading } = useLoading()
 
 // Data
@@ -505,8 +511,12 @@ function onPageSizeChange(pageSize: number) {
   fetchData()
 }
 
-// Drawer
+// Drawer — 单条详情(含 prompt/响应内容)要求 usage:detail;
+// 汇总查看角色(77cf78f 拆分)能看列表但不可下钻
+const canViewDetail = computed(() => userStore.hasPermission('usage:detail'))
+
 function openDrawer(record: UsageLog) {
+  if (!canViewDetail.value) return
   currentLog.value = record
   drawerVisible.value = true
 }

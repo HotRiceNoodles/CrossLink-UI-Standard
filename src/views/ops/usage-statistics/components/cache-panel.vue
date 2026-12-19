@@ -56,6 +56,11 @@
           <a-descriptions-item :label="t('usageStat.cacheWrite1h')">
             {{ formatTokensCompact(stats.cache_creation_1h_tokens ?? 0) }}
           </a-descriptions-item>
+          <a-descriptions-item :label="t('usageStat.engineCache')">
+            <a-tooltip :content="t('usageStat.engineCacheTip')">
+              {{ formatTokensCompact(stats.engine_cache_created_tokens ?? 0) }}
+            </a-tooltip>
+          </a-descriptions-item>
           <a-descriptions-item :label="t('usageStat.cacheHitDiscount')">
             <template v-if="(stats.cache_hit_discount_rows ?? 0) > 0">
               {{ symbol }}{{ (stats.cache_hit_discount ?? 0).toFixed(4) }}

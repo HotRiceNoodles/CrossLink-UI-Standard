@@ -753,6 +753,8 @@ export interface UsageLog {
   cache_creation_tokens?: number
   /** 其中 1 小时 TTL 的写入部分（ephemeral_1h，2× 输入价计价） */
   cache_creation_1h_tokens?: number
+  /** 上游引擎级缓存写入(如 vLLM prefix-cache KV 复用),区别于请求级 prompt-cache */
+  engine_cache_created_tokens?: number
   /** 缓存计价相对线性价的折扣额（cache pricing 乘数作用的结果） */
   cache_discount?: number | null
   /** /v1/responses 直通请求的有效服务档位；空 = 默认档 / 非 responses 请求 */
@@ -821,3 +823,5 @@ export * from './setup'
 export * from './ssrf'
 export * from './behavior'
 export * from './prompt-security'
+export * from './provider-account'
+export * from './model-catalog'
