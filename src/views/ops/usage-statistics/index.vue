@@ -164,6 +164,9 @@
           :end-date="dateBounds.end_date"
           :currency="stats.currency"
         />
+        <!-- 归因聚合:项目/应用/成本中心/用户(usage:stats;未归属桶 ID=0) -->
+        <AttributionPanel v-if="userStore.hasPermission('usage:stats')" :days="days" />
+
         <SessionsPanel :query="sessionsQuerySnapshot" @drill-session="onDrillSession" />
         <ReconciliationPanel :start-date="dateBounds.start_date" :end-date="dateBounds.end_date" />
 
@@ -227,6 +230,7 @@ import KpiCards from './components/kpi-cards.vue'
 import CachePanel from './components/cache-panel.vue'
 import PlanSummaryPanel from './components/plan-summary-panel.vue'
 import SessionsPanel from './components/sessions-panel.vue'
+import AttributionPanel from './components/attribution-panel.vue'
 import ReconciliationPanel from './components/reconciliation-panel.vue'
 import UsageTrendChart from './components/usage-trend-chart.vue'
 import DistributionTable from './components/distribution-table.vue'

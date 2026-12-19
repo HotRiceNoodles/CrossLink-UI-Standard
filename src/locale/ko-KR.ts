@@ -1531,6 +1531,17 @@ export default {
     metricCache: '캐시',
     savingsLabel: '캐시 절감',
     planTitle: '플랜 실행',
+    attributionTitle: '귀속 분석',
+    attributionTip:
+      '프로젝트/애플리케이션/비용 센터/사용자별 사용량과 비용 집계; 거버넌스 마스터 데이터 없는 커뮤니티에서는 각 차원이 비어 있음',
+    attrProject: '프로젝트',
+    attrApplication: '애플리케이션',
+    attrCostCenter: '비용 센터',
+    attrUser: '사용자',
+    attrColName: '귀속 대상',
+    attrUnassigned: '미배정',
+    attrDeleted: '삭제됨',
+    attrEmpty: '이 차원에 기록된 사용량 없음',
     sessionsTitle: '세션',
     sessionsTip:
       'session_id별 서버 집계: 요청/오류/토큰/비용 및 첫/마지막 활동; 페이지 필터와 기간을 따름',

@@ -12,6 +12,7 @@ import type {
   PlanSummaryResponse,
   UsageSessionRow,
   UsageSessionsResponse,
+  AttributionResponse,
   ReconciliationPreview,
 } from '@/types'
 
@@ -24,6 +25,17 @@ function parseFilename(disposition: unknown, fallback: string): string {
 export const usageApi = {
   // GET /keys/usage-summary — per-key day/week/month 聚合（key 列表预算进度列）
   keyUsageSummary: () => get<KeyUsageSummary[]>('/keys/usage-summary'),
+
+  // 归因聚合:按 项目/应用/成本中心/用户 维度的用量与成本(usage:stats)
+  attribution: (params: {
+    by: 'project' | 'application' | 'cost_center' | 'user'
+    days?: number
+    limit?: number
+    page?: number
+  }) =>
+    get<AttributionResponse['data']>('/usage/attribution', {
+      ...params,
+    } as Record<string, unknown>) as Promise<AttributionResponse>,
 
   // 会话聚合:服务端按 session_id 分组(分页/排序;支持用量页全部过滤参数)
   sessions: (params?: UsageQuery & { sort?: string }) =>

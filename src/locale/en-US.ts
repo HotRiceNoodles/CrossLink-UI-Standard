@@ -1544,6 +1544,17 @@ export default {
     metricCache: 'Cache',
     savingsLabel: 'Cache savings',
     planTitle: 'Plan execution',
+    attributionTitle: 'Attribution',
+    attributionTip:
+      'Usage and cost aggregated by project / application / cost center / user; empty across dims without governance master data (Community)',
+    attrProject: 'Project',
+    attrApplication: 'Application',
+    attrCostCenter: 'Cost center',
+    attrUser: 'User',
+    attrColName: 'Attributed to',
+    attrUnassigned: 'Unassigned',
+    attrDeleted: 'deleted',
+    attrEmpty: 'No usage recorded under this dimension',
     sessionsTitle: 'Sessions',
     sessionsTip:
       'Server-side aggregation by session_id: requests/errors/tokens/cost and first/last seen; follows the page filters and range',

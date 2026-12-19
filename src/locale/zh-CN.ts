@@ -1506,6 +1506,17 @@ export default {
     metricCache: '缓存',
     savingsLabel: '缓存节省',
     planTitle: '套餐执行',
+    attributionTitle: '归因分析',
+    attributionTip:
+      '按 项目/应用/成本中心/用户 维度的用量与成本聚合;社区版无治理主数据时各维度通常为空',
+    attrProject: '项目',
+    attrApplication: '应用',
+    attrCostCenter: '成本中心',
+    attrUser: '用户',
+    attrColName: '归属',
+    attrUnassigned: '未归属',
+    attrDeleted: '已删除',
+    attrEmpty: '该维度下没有用量记录',
     sessionsTitle: '会话',
     sessionsTip:
       '按 session_id 服务端聚合:每会话的请求/错误/Token/费用与起止时间;支持页面过滤与时间范围',

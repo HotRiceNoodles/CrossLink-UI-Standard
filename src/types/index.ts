@@ -350,6 +350,29 @@ export interface KeyImportResponse {
   results: KeyImportResult[]
 }
 
+// ---- 归因聚合(GET /usage/attribution;by=project|application|cost_center|user)----
+// ID 0 = 未归属桶(该维度无值的请求);ID>0 且 deleted=true = 主数据已删但历史用量仍可达
+export interface AttributionStat {
+  id: number
+  name: string
+  deleted: boolean
+  total_requests: number
+  total_tokens: number
+  total_cost: number
+  total_billable_cost: number
+  input_tokens: number
+  cache_read_tokens: number
+  cache_creation_tokens: number
+  cache_requests: number
+  cache_discount: number
+}
+
+export interface AttributionResponse {
+  data: AttributionStat[]
+  currency: string
+  pagination: { total: number; page: number; page_size: number }
+}
+
 // ---- 会话聚合(GET /usage/sessions;服务端分页/排序)----
 export interface UsageSessionRow {
   session_id: string
@@ -755,6 +778,11 @@ export interface UsageLog {
   cache_creation_1h_tokens?: number
   /** 上游引擎级缓存写入(如 vLLM prefix-cache KV 复用),区别于请求级 prompt-cache */
   engine_cache_created_tokens?: number
+  /** 治理归因维度(overlay 治理主数据写入;社区版恒为 null) */
+  user_id?: number | null
+  project_id?: number | null
+  application_id?: number | null
+  cost_center_id?: number | null
   /** 缓存计价相对线性价的折扣额（cache pricing 乘数作用的结果） */
   cache_discount?: number | null
   /** /v1/responses 直通请求的有效服务档位；空 = 默认档 / 非 responses 请求 */

@@ -1532,6 +1532,17 @@ export default {
     metricCache: 'التخزين المؤقت',
     savingsLabel: 'وفر التخزين المؤقت',
     planTitle: 'تنفيذ الخطة',
+    attributionTitle: 'الإسناد',
+    attributionTip:
+      'الاستخدام والتكلفة مجمّعان حسب المشروع/التطبيق/مركز التكلفة/المستخدم; فارغ عبر الأبعاد دون بيانات الحوكمة (المجتمعية)',
+    attrProject: 'المشروع',
+    attrApplication: 'التطبيق',
+    attrCostCenter: 'مركز التكلفة',
+    attrUser: 'المستخدم',
+    attrColName: 'مُسنَد إلى',
+    attrUnassigned: 'غير مُسنَد',
+    attrDeleted: 'محذوف',
+    attrEmpty: 'لا استخدام مسجل في هذا البعد',
     sessionsTitle: 'الجلسات',
     sessionsTip:
       'تجميع على الخادم حسب session_id: الطلبات/الأخطاء/الرموز/التكلفة وأول/آخر ظهور; يتبع مرشحات الصفحة والنطاق',
