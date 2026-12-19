@@ -173,7 +173,12 @@
           </a-radio-group>
         </a-form-item>
         <a-form-item v-if="form.lifecycle === 'deprecated'" :label="t('catalog.deprecatedAt')">
-          <a-date-picker v-model="form.deprecated_at" style="width: 100%" format="YYYY-MM-DD" />
+          <a-date-picker
+            v-model="form.deprecated_at"
+            style="width: 100%"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+          />
           <template #extra>{{ t('catalog.deprecatedAtTip') }}</template>
         </a-form-item>
         <a-form-item :label="t('catalog.colDescription')">
@@ -221,6 +226,8 @@ const pageSize = 20
 const filter = reactive<{ q?: string; lifecycle?: string; status?: string }>({})
 
 async function fetch() {
+  // 过滤变化后旧页码可能超出新结果范围
+  page.value = 1
   setLoading(true)
   try {
     const res = await modelCatalogApi.list({

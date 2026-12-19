@@ -88,8 +88,8 @@ import type { ApiResponse } from '@/types'
 // GET /gateway/unknown-params?days=7 — 只读诊断,无 RequireAction
 interface CensusRejection {
   provider: string
-  status: number
-  times: number
+  model: string
+  count: number
 }
 
 interface CensusItem {
@@ -128,7 +128,9 @@ async function fetchCensus() {
 }
 
 function rejectedTooltip(record: CensusItem): string {
-  return (record.rejected_by ?? []).map((r) => `${r.provider}: ${r.status} ×${r.times}`).join('\n')
+  return (record.rejected_by ?? [])
+    .map((r) => `${r.provider}${r.model ? ` / ${r.model}` : ''}: ×${r.count}`)
+    .join('\n')
 }
 
 onMounted(fetchCensus)
