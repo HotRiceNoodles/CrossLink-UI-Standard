@@ -2,6 +2,7 @@ import zhCN from '../zh-CN'
 import enUS from '../en-US'
 import arEG from '../ar-EG'
 import koKR from '../ko-KR'
+import jaJP from '../ja-JP'
 
 /** Recursively collect dotted key paths from a nested message object. */
 function collectKeys(obj: unknown, prefix = ''): string[] {
@@ -39,5 +40,12 @@ describe('locale key parity', () => {
     const missingFromKo = [...enKeys].filter((k) => !koKeys.has(k))
     const extraInKo = [...koKeys].filter((k) => !enKeys.has(k))
     expect({ missingFromKo, extraInKo }).toEqual({ missingFromKo: [], extraInKo: [] })
+  })
+
+  it('ja-JP matches en-US', () => {
+    const jaKeys = new Set(collectKeys(jaJP))
+    const missingFromJa = [...enKeys].filter((k) => !jaKeys.has(k))
+    const extraInJa = [...jaKeys].filter((k) => !enKeys.has(k))
+    expect({ missingFromJa, extraInJa }).toEqual({ missingFromJa: [], extraInJa: [] })
   })
 })

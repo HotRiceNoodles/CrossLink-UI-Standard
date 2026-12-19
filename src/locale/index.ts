@@ -4,10 +4,12 @@ import dayjs from 'dayjs'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/ar'
 import 'dayjs/locale/ko'
+import 'dayjs/locale/ja'
 import zhCN from './zh-CN'
 import enUS from './en-US'
 import arEG from './ar-EG'
 import koKR from './ko-KR'
+import jaJP from './ja-JP'
 
 const LOCALE_KEY = 'locale'
 
@@ -17,6 +19,7 @@ const LOCALES = {
   'en-US': { htmlLang: 'en', dayjs: 'en', dir: 'ltr' },
   'ar-EG': { htmlLang: 'ar', dayjs: 'ar', dir: 'rtl' },
   'ko-KR': { htmlLang: 'ko', dayjs: 'ko', dir: 'ltr' },
+  'ja-JP': { htmlLang: 'ja', dayjs: 'ja', dir: 'ltr' },
 } as const
 
 export type AppLocale = keyof typeof LOCALES
@@ -35,6 +38,7 @@ const i18n = createI18n({
     'en-US': enUS,
     'ar-EG': arEG,
     'ko-KR': koKR,
+    'ja-JP': jaJP,
   },
 })
 
@@ -72,6 +76,7 @@ export const availableLocales: { value: AppLocale; label: string }[] = [
   { value: 'en-US', label: 'English' },
   { value: 'ar-EG', label: 'العربية' },
   { value: 'ko-KR', label: '한국어' },
+  { value: 'ja-JP', label: '日本語' },
 ]
 
 export default i18n
