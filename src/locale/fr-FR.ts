@@ -2365,6 +2365,7 @@ export default {
   },
   home: {
     eyebrow: 'CrossLink · Hub de contrôle AI open source',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
     meta: {
       title: "CrossLink {'|'} Hub de contrôle AI d’entreprise",
       description:

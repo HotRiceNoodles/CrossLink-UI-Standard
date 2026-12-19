@@ -35,6 +35,10 @@ const enKeys = [
   'home.quickStart.title',
   'home.quickStart.subtitle',
   'home.quickStart.prerequisite',
+  'home.quickStart.quickStart',
+  'home.quickStart.quickStartUrl',
+  'home.quickStart.deployment',
+  'home.quickStart.deploymentUrl',
   'home.faq.title',
   'home.faq.learnMore',
 ]
@@ -93,14 +97,29 @@ describe('brand copy', () => {
 })
 
 // vue-i18n gives `|`, `@`, `{` and `}` special meaning (plural forms, linked
-// messages, interpolation). A raw one in a message is silently swallowed or
-// misparsed by `t()`, so every public string must render back to its source
-// text. `{'|'}` is the documented literal escape and is undone here.
+// messages, interpolation), and `t()` silently swallows or misparses a raw one.
+// `{'|'}` is the documented literal escape used for the pipe in page titles.
+// Two layers of defense per key:
+//   - rendered: `t()` must return the source text with the escape undone,
+//     proving the escaped titles still render as intended;
+//   - source: with the escape stripped, the message must contain no special
+//     character at all. `t()` returns a syntactically broken message verbatim,
+//     so the rendered check alone cannot catch an unpaired `{` or `}` — this can.
+const SPECIAL = /[{}@|]/
+
 describe('brand copy renders through vue-i18n unchanged', () => {
   it.each(Object.entries(LOCALES))('%s', (locale, messages) => {
     const { t, tm } = render(messages)
+    const problems: string[] = []
     for (const key of renderedKeys) {
-      expect(t(key), `${locale} ${key}`).toBe(tm(key).replace("{'|'}", '|'))
+      const source = tm(key)
+      if (t(key) !== source.replace("{'|'}", '|')) {
+        problems.push(`${key}: t() rendered "${t(key)}" instead of "${source}"`)
+      }
+      if (SPECIAL.test(source.replace("{'|'}", ''))) {
+        problems.push(`${key}: unescaped vue-i18n special character in "${source}"`)
+      }
     }
+    expect(problems, locale).toEqual([])
   })
 })

@@ -2262,6 +2262,7 @@ export default {
   },
   home: {
     eyebrow: '搭桥 CrossLink · 企业 AI 统一控制中枢',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
     meta: {
       title: "搭桥 CrossLink {'|'} 企业 AI 统一控制中枢",
       description:
