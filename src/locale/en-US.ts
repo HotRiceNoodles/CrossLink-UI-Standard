@@ -73,7 +73,7 @@ export default {
   },
   login: {
     meta: {
-      title: 'Sign in | CrossLink',
+      title: "Sign in {'|'} CrossLink",
       description:
         'Sign in to the CrossLink console to manage providers, models, API keys and usage across every AI call.',
     },
@@ -2327,8 +2327,9 @@ export default {
   },
   home: {
     eyebrow: 'CrossLink · Open-source AI Control Hub',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
     meta: {
-      title: 'CrossLink | Enterprise AI Control Hub',
+      title: "CrossLink {'|'} Enterprise AI Control Hub",
       description:
         'CrossLink is an open-source control hub for enterprise AI that makes every AI call secure, governable, and traceable.',
     },

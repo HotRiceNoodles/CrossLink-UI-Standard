@@ -73,9 +73,9 @@ export default {
   },
   login: {
     meta: {
-      title: '로그인 | CrossLink',
+      title: "로그인 {'|'} CrossLink",
       description:
-        'CrossLink 콘솔에 로그인하여 공급자, 모델, API Key, 그리고 모든 AI 호출의 사용량을 하나에서 관리하세요.',
+        'CrossLink 콘솔에 로그인하여 공급자, 모델, API 키, 그리고 모든 AI 호출의 사용량을 하나에서 관리하세요.',
     },
     title: '로그인',
     subtitle: 'CrossLink 관리자',
@@ -2302,7 +2302,7 @@ export default {
   home: {
     eyebrow: 'CrossLink · 오픈소스 AI 컨트롤 허브',
     meta: {
-      title: 'CrossLink | 엔터프라이즈 AI 컨트롤 허브',
+      title: "CrossLink {'|'} 엔터프라이즈 AI 컨트롤 허브",
       description:
         'CrossLink는 모든 AI 호출을 안전하고, 관리 가능하고, 추적 가능하게 만드는 오픈소스 엔터프라이즈 AI 컨트롤 허브입니다.',
     },
@@ -2351,11 +2351,11 @@ export default {
       },
     },
     quickStart: {
-      title: '명령어 세 번이면 실행 완료',
+      title: '명령어 세 개로 바로 실행',
       subtitle:
         'CrossLink는 게이트웨이, 대시보드, PostgreSQL, Redis로 구성된 Docker Compose 스택으로 제공됩니다.',
       prerequisite: 'Docker와 Docker Compose가 필요합니다.',
-      quickStart: '전체 퀵 스타트',
+      quickStart: '퀵 스타트 전체 보기',
       quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
       deployment: '배포 가이드',
       deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
@@ -2391,7 +2391,7 @@ export default {
         },
         sdk: {
           q: 'OpenAI 및 Anthropic SDK와 함께 사용할 수 있나요?',
-          a: '네. CrossLink는 OpenAI와 Anthropic 양쪽 프로토콜을 모두 지원하므로, 기존 OpenAI·Anthropic SDK는 Base URL과 API Key만 바꾸면 그대로 사용할 수 있습니다.',
+          a: '네. CrossLink는 OpenAI와 Anthropic 양쪽 프로토콜을 모두 지원하므로, 기존 OpenAI·Anthropic SDK는 Base URL과 API 키만 바꾸면 그대로 사용할 수 있습니다.',
           href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
         },
       },

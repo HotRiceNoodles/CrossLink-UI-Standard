@@ -73,9 +73,9 @@ export default {
   },
   login: {
     meta: {
-      title: 'サインイン | CrossLink',
+      title: "サインイン {'|'} CrossLink",
       description:
-        'CrossLink コンソールにサインインして、プロバイダー、モデル、API Key、そしてすべての AI 呼び出しの使用量を一元管理します。',
+        'CrossLink コンソールにサインインして、プロバイダー、モデル、API キー、そしてすべての AI 呼び出しの使用量を一元管理します。',
     },
     title: 'ログイン',
     subtitle: 'CrossLink 管理者',
@@ -2334,7 +2334,7 @@ export default {
   home: {
     eyebrow: 'CrossLink · オープンソース AI コントロールハブ',
     meta: {
-      title: 'CrossLink | エンタープライズ AI コントロールハブ',
+      title: "CrossLink {'|'} エンタープライズ AI コントロールハブ",
       description:
         'CrossLink は、エンタープライズ AI のためのオープンソースのコントロールハブです。すべての AI 呼び出しを安全・管理可能・トレース可能にします。',
     },
@@ -2386,9 +2386,9 @@ export default {
     quickStart: {
       title: '3 つのコマンドで起動',
       subtitle:
-        'CrossLink は Docker Compose スタックとして提供されます：ゲートウェイ、ダッシュボード、PostgreSQL、Redis。',
+        'CrossLink はゲートウェイ、ダッシュボード、PostgreSQL、Redis からなる Docker Compose スタックとして提供されます。',
       prerequisite: 'Docker と Docker Compose が必要です。',
-      quickStart: '完全なクイックスタート',
+      quickStart: '詳細なクイックスタート',
       quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
       deployment: 'デプロイガイド',
       deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
@@ -2419,12 +2419,12 @@ export default {
         },
         data: {
           q: 'データはどこに保存されますか？',
-          a: 'お客様自身のサーバーに保存されます。CrossLink はセルフホスト型で、設定と利用記録は同時にデプロイする PostgreSQL と Redis に保存され、マスター暗号鍵はお客様の .env ファイルに保管されます。',
+          a: 'ご自身のサーバーに保存されます。CrossLink はセルフホスト型で、設定と利用記録は同時にデプロイする PostgreSQL と Redis に保存され、マスター暗号鍵はご自身の .env ファイルに保管されます。',
           href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
         },
         sdk: {
           q: 'OpenAI や Anthropic の SDK と連携できますか？',
-          a: 'はい。CrossLink は OpenAI と Anthropic 両方のプロトコルに対応しているため、既存の OpenAI・Anthropic SDK は Base URL と API Key を変更するだけでそのまま使えます。',
+          a: 'はい。CrossLink は OpenAI と Anthropic 両方のプロトコルに対応しているため、既存の OpenAI・Anthropic SDK は Base URL と API キーを変更するだけでそのまま使えます。',
           href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
         },
       },

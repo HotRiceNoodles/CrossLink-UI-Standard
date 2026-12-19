@@ -73,7 +73,7 @@ export default {
   },
   login: {
     meta: {
-      title: 'تسجيل الدخول | CrossLink',
+      title: "تسجيل الدخول {'|'} CrossLink",
       description:
         'سجّل الدخول إلى وحدة تحكم CrossLink لإدارة المزوّدين والنماذج ومفاتيح API والاستخدام عبر كل استدعاء AI.',
     },
@@ -2304,7 +2304,7 @@ export default {
   home: {
     eyebrow: 'CrossLink · مركز تحكم AI مفتوح المصدر',
     meta: {
-      title: 'CrossLink | مركز تحكم AI للمؤسسات',
+      title: "CrossLink {'|'} مركز تحكم AI للمؤسسات",
       description:
         'CrossLink مركز تحكم مفتوح المصدر لـ AI في المؤسسات، يجعل كل استدعاء AI آمنًا وقابلًا للحوكمة وقابلًا للتتبع.',
     },
@@ -2371,7 +2371,7 @@ export default {
           href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
         },
         providers: {
-          q: 'ما مزوّدي النماذج الذين يدعمهم CrossLink؟',
+          q: 'ما مزوّدو النماذج التي يدعمها CrossLink؟',
           a: 'OpenAI وAnthropic وAzure وDeepSeek وQwen وOllama، وأي مزوّد متوافق مع OpenAI.',
           href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
         },
@@ -2392,7 +2392,7 @@ export default {
         },
         sdk: {
           q: 'هل يعمل CrossLink مع حزمتَي SDK من OpenAI وAnthropic؟',
-          a: 'نعم. يتحدث CrossLink بروتوكولَي OpenAI وAnthropic معًا، لذا تعمل حزم SDK الحالية من OpenAI وAnthropic بعد تغيير Base URL وAPI Key فقط.',
+          a: 'نعم. يدعم CrossLink بروتوكولَي OpenAI وAnthropic معًا، لذا يكفي تغيير عنوان الأساس ومفتاح API لتعمل حزم SDK الخاصة بـ OpenAI وAnthropic.',
           href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
         },
       },

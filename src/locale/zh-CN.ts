@@ -73,7 +73,7 @@ export default {
   },
   login: {
     meta: {
-      title: '登录 | 搭桥 CrossLink',
+      title: "登录 {'|'} 搭桥 CrossLink",
       description: '登录搭桥（CrossLink）管理后台，统一管理供应商、模型、API Key 与调用用量。',
     },
     title: '登录',
@@ -2263,7 +2263,7 @@ export default {
   home: {
     eyebrow: '搭桥 CrossLink · 企业 AI 统一控制中枢',
     meta: {
-      title: '搭桥 CrossLink | 企业 AI 统一控制中枢',
+      title: "搭桥 CrossLink {'|'} 企业 AI 统一控制中枢",
       description:
         '搭桥（CrossLink）是企业 AI 的统一控制中枢，让每一次 AI 调用都安全、可控、可追溯。',
     },

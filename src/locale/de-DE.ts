@@ -73,9 +73,9 @@ export default {
   },
   login: {
     meta: {
-      title: 'Anmelden | CrossLink',
+      title: "Anmelden {'|'} CrossLink",
       description:
-        'Melden Sie sich in der CrossLink-Konsole an, um Anbieter, Modelle, API Key und die Nutzung über alle AI-Aufrufe hinweg zu verwalten.',
+        'Melden Sie sich in der CrossLink-Konsole an, um Anbieter, Modelle, API-Schlüssel und die Nutzung über alle AI-Aufrufe hinweg zu verwalten.',
     },
     title: 'Anmelden',
     subtitle: 'CrossLink Admin',
@@ -2362,7 +2362,7 @@ export default {
   home: {
     eyebrow: 'CrossLink · Open-Source-Kontrollhub für Enterprise-AI',
     meta: {
-      title: 'CrossLink | Kontrollhub für Enterprise-AI',
+      title: "CrossLink {'|'} Kontrollhub für Enterprise-AI",
       description:
         'CrossLink ist ein Open-Source-Kontrollhub für Enterprise-AI, der jeden AI-Aufruf sicher, kontrollierbar und nachvollziehbar macht.',
     },
@@ -2453,7 +2453,7 @@ export default {
         },
         sdk: {
           q: 'Funktioniert CrossLink mit den OpenAI- und Anthropic-SDKs?',
-          a: 'Ja. CrossLink spricht sowohl das OpenAI- als auch das Anthropic-Protokoll, sodass die bestehenden OpenAI- und Anthropic-SDKs funktionieren, sobald Sie nur Base URL und API Key ändern.',
+          a: 'Ja. CrossLink spricht sowohl das OpenAI- als auch das Anthropic-Protokoll, sodass die bestehenden OpenAI- und Anthropic-SDKs funktionieren, sobald Sie lediglich die Base-URL und den API-Schlüssel ändern.',
           href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
         },
       },
