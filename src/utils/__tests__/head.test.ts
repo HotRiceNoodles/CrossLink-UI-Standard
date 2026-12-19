@@ -161,6 +161,20 @@ describe('installHead', () => {
     expect(canonical()).toBe('http://localhost:3000/login/')
     expect(meta('name', 'robots')).toBe('index, follow')
   })
+
+  it('stops touching <head> once uninstalled', async () => {
+    const router = await createTestRouter()
+    uninstall = installHead(router)
+    await router.push('/home')
+    await router.isReady()
+    const before = document.head.innerHTML
+    uninstall()
+    uninstall = undefined
+    i18n.global.locale.value = 'zh-CN'
+    await router.push('/login')
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(document.head.innerHTML).toBe(before)
+  })
 })
 
 // index.html carries the tags for the SPA shell; applyHead must find and
@@ -176,8 +190,20 @@ describe('applyHead against the real index.html', () => {
 
   const count = (selector: string) => document.head.querySelectorAll(selector).length
 
+  // Tags index.html already carries and applyHead must update in place. Checked
+  // before every applyHead: applyHead creates a missing tag without complaint,
+  // so a renamed attribute in index.html would only ever show up as a second tag.
+  const SHELL_TAGS = [
+    'meta[name="description"]',
+    'meta[property="og:title"]',
+    'meta[property="og:description"]',
+    'meta[property="og:image"]',
+    'meta[name="robots"]',
+  ]
+
   beforeEach(() => {
     document.head.innerHTML = head
+    for (const selector of SHELL_TAGS) expect(count(selector), selector).toBe(1)
   })
 
   it('flips the shell to index, follow', () => {

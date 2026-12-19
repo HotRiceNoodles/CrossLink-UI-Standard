@@ -4,8 +4,9 @@
 // dist/home/index.html through `try_files $uri $uri/ /index.html`.
 //
 // A missing browser is not an error: the build then ships the plain SPA shell
-// (the pre-prerender behaviour) and says so.
-import { accessSync, constants, mkdirSync, writeFileSync } from 'node:fs'
+// (the pre-prerender behaviour) and says so. A snapshot that fails its checks
+// is the opposite: the app regressed, so the build fails.
+import { accessSync, constants, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { preview } from 'vite'
@@ -101,59 +102,87 @@ function findBrowser() {
  * It also must not replay the entrance animation when Vue takes over.
  */
 function cleanSnapshot(html, origin) {
-  const cleaned = html
-    .replace(/<link[^>]*\brel="canonical"[^>]*>/g, '')
-    .replace(/<meta[^>]*\bproperty="og:url"[^>]*>/g, '')
-    .split(`${origin}/`)
-    .join('/')
-    // Entrance animation: drop the class and its inline delay, and flag the
-    // document so the live app skips the animation on its first render.
-    .replace(/\s*cl-fade-up/g, '')
-    .replace(/\s*style="animation-delay:[^"]*"/g, '')
-    .replace('<body', '<body data-prerendered')
-  if (cleaned.includes(origin)) {
-    throw new Error(`snapshot still contains the preview origin ${origin}`)
-  }
-  return cleaned
+  return (
+    html
+      .replace(/<link[^>]*\brel="canonical"[^>]*>/g, '')
+      .replace(/<meta[^>]*\bproperty="og:url"[^>]*>/g, '')
+      .split(`${origin}/`)
+      .join('/')
+      // Entrance animation: drop the class and its inline delay, and flag the
+      // document so the live app skips the animation on its first render.
+      .replace(/\s*cl-fade-up/g, '')
+      .replace(/\s*style="animation-delay:[^"]*"/g, '')
+      .replace('<body', '<body data-prerendered')
+  )
 }
 
 /**
- * index.html ships `noindex, follow` because it is also what every route
- * without a snapshot falls back to. The public pages must lift that at runtime
- * (src/utils/head.ts) before the snapshot is taken: a snapshot that still says
- * noindex is what crawlers that do not run JS will read, and they will not
- * index it. Both attribute values are matched exactly.
+ * Why a cleaned snapshot must not ship, or an empty string if it may. Both
+ * checks mean the app regressed, so unlike an environment problem they fail
+ * the build instead of skipping the prerender.
  */
-function isIndexable(html) {
-  return /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="index, follow")[^>]*>/.test(html)
+function rejectionReason(html, origin) {
+  if (html.includes(origin)) {
+    return (
+      `the snapshot still contains the preview origin ${origin}, so it would ` +
+      "be served with the build machine's URL baked into it."
+    )
+  }
+  // index.html ships `noindex, follow` because it is also what every route
+  // without a snapshot falls back to. The public pages must lift that at
+  // runtime (src/utils/head.ts) before the snapshot is taken; a snapshot that
+  // still says noindex is what crawlers that do not run JS will read. Both
+  // attribute values are matched exactly.
+  if (!/<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="index, follow")[^>]*>/.test(html)) {
+    return (
+      'the snapshot has no <meta name="robots" content="index, follow">, so crawlers ' +
+      'that do not run JS would not index this public page: the runtime did not lift ' +
+      'the noindex that index.html ships as the SPA shell default (src/utils/head.ts).'
+    )
+  }
+  return ''
 }
 
-/** @returns {{ route: string, reason: string }[]} the routes whose snapshot was not written */
+const REJECTED_HINT =
+  'This is a code regression, not an environment problem, so the build fails. ' +
+  '(A missing browser is reported separately as "skipped" and does not fail the build.)'
+
+function snapshotDir(route) {
+  return join(ROOT, 'dist', route.slice(1))
+}
+
+/**
+ * Removes the snapshot of a route this run refuses to ship, so one left by an
+ * earlier run is not served instead. The whole route directory goes: nginx's
+ * `try_files $uri $uri/` would otherwise pick the empty directory and answer
+ * 403 instead of falling back to the SPA shell.
+ */
+function removeSnapshot(route) {
+  rmSync(snapshotDir(route), { recursive: true, force: true })
+}
+
+/** @returns {{ route: string, reason: string }[]} the routes whose snapshot was rejected */
 async function render(browser, origin) {
   const page = await browser.newPage()
   await page.setViewport(VIEWPORT)
-  const skipped = []
+  const rejected = []
   for (const [route, readySelector] of Object.entries(ROUTES)) {
     await page.goto(`${origin}${route}`, { waitUntil: 'networkidle0' })
     await page.waitForSelector(readySelector)
     const html = cleanSnapshot(await page.content(), origin)
-    if (!isIndexable(html)) {
-      skipped.push({
-        route,
-        reason:
-          'the snapshot has no <meta name="robots" content="index, follow">. ' +
-          'A public page served as noindex is not indexed by crawlers that do not run JS. ' +
-          'Check that src/utils/head.ts lifts the noindex from index.html at runtime.',
-      })
+    const reason = rejectionReason(html, origin)
+    if (reason) {
+      rejected.push({ route, reason })
+      removeSnapshot(route)
       continue
     }
-    const file = join(ROOT, 'dist', route.slice(1), 'index.html')
+    const file = join(snapshotDir(route), 'index.html')
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)
     console.log(`  ${route} -> ${join('dist', route.slice(1), 'index.html')}`)
   }
   await page.close()
-  return skipped
+  return rejected
 }
 
 async function main() {
@@ -184,6 +213,10 @@ async function main() {
     logLevel: 'silent',
     preview: { host: '127.0.0.1', port: 4173, strictPort: false, open: false },
   })
+  // Filled by render(); printed in the finally below so the reasons survive
+  // an environment error that aborts the run part-way.
+  /** @type {{ route: string, reason: string }[]} */
+  const rejected = []
   try {
     const origin = server.resolvedUrls.local[0].replace(/\/$/, '')
     const { default: puppeteer } = await import('puppeteer-core')
@@ -197,22 +230,23 @@ async function main() {
       args.push('--disable-dev-shm-usage')
     }
     const browser = await puppeteer.launch({ executablePath, args })
-    let skipped
     try {
-      skipped = await render(browser, origin)
+      rejected.push(...(await render(browser, origin)))
     } finally {
       await browser.close()
     }
-    // Reported here rather than thrown so one bad route does not take the
-    // other one's snapshot down with it; the build still exits 0.
-    for (const { route, reason } of skipped) {
-      console.warn(`\n[prerender] skipped ${route}: ${reason}\n`)
-    }
   } finally {
+    for (const { route, reason } of rejected) {
+      console.warn(`\n[prerender] rejected ${route}: ${reason}\n         ${REJECTED_HINT}\n`)
+    }
+    if (rejected.length) process.exitCode = 1
     await new Promise((done) => server.httpServer.close(done))
   }
 }
 
 main().catch((error) => {
   console.warn(`\n[prerender] skipped: ${error.message}\n`)
+  if (process.exitCode) {
+    console.warn('[prerender] the build still fails because of the rejected snapshot(s) above.\n')
+  }
 })

@@ -89,15 +89,22 @@ function applyRouteHead(router: Router): void {
  * @returns Unsubscribe: stops the locale watcher and removes the router hook.
  */
 export function installHead(router: Router): () => void {
+  let disposed = false
   const removeAfterEach = router.afterEach(() => applyRouteHead(router))
   const stopLocaleWatch = watch(i18n.global.locale, () => applyRouteHead(router))
-  // The initial navigation's outcome is reported by the router itself; a
-  // rejected `isReady` must not surface as an unhandled rejection here.
+  // This one cannot be unsubscribed from, so it checks the flag instead. The
+  // two hooks above are stopped by their own teardown, which is what the
+  // cleanup test relies on.
   void router
     .isReady()
-    .then(() => applyRouteHead(router))
+    .then(() => {
+      if (!disposed) applyRouteHead(router)
+    })
+    // The initial navigation's outcome is reported by the router itself; a
+    // rejected `isReady` must not surface as an unhandled rejection here.
     .catch(() => {})
   return () => {
+    disposed = true
     stopLocaleWatch()
     removeAfterEach()
   }
