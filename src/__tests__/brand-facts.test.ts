@@ -3,8 +3,14 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const root = resolve(__dirname, '../..')
-const read = (file: string) => readFileSync(resolve(root, file), 'utf8')
+// core.autocrlf turns every text file into CRLF on a fresh Windows checkout,
+// so compare against LF-normalised content only.
+const read = (file: string) => readFileSync(resolve(root, file), 'utf8').replace(/\r\n/g, '\n')
 const indexHtml = read('index.html')
+// Tag assertions run on a copy where the whitespace between tags and between
+// attributes is collapsed, so they do not depend on how prettier wraps <head>.
+// Attribute values (and the JSON-LD block) are left as written.
+const indexHtmlTags = indexHtml.replace(/>\s+</g, '> <').replace(/"\s+(?=[\w:-]+=")/g, '" ')
 
 const POSITIONING =
   'CrossLink is an open-source control hub for enterprise AI that makes every AI call secure, governable, and traceable.'
@@ -17,8 +23,8 @@ function ldJson(): Record<string, unknown> {
 
 describe('static brand facts in index.html', () => {
   it('has the brand-first title and the positioning statement as description', () => {
-    expect(indexHtml).toContain('<title>CrossLink | Enterprise AI Control Hub</title>')
-    expect(indexHtml).toContain(`name="description" content="${POSITIONING}"`)
+    expect(indexHtmlTags).toContain('<title>CrossLink | Enterprise AI Control Hub</title>')
+    expect(indexHtmlTags).toContain(`name="description" content="${POSITIONING}"`)
   })
 
   it('declares Open Graph and Twitter cards', () => {
@@ -29,7 +35,7 @@ describe('static brand facts in index.html', () => {
       'property="og:image" content="/og-cover.jpg"',
       'name="twitter:card" content="summary_large_image"',
     ]) {
-      expect(indexHtml).toContain(tag)
+      expect(indexHtmlTags).toContain(tag)
     }
   })
 
