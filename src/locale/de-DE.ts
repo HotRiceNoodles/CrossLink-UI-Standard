@@ -2131,6 +2131,10 @@ export default {
     chatError: 'Chat-Anforderung fehlgeschlagen',
     streamError: 'Stream-Verbindungsfehler',
     aborted: 'Generierung gestoppt',
+    retry: 'Wiederholen',
+    regenerate: 'Neu generieren',
+    copyMessage: 'Kopieren',
+    copySuccess: 'Kopiert',
     tokensUsed: '{input} rein / {output} raus',
     cacheHitRate: 'Cache-Treffer {rate}%',
     cacheHitTip:

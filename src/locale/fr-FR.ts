@@ -2136,6 +2136,10 @@ export default {
     chatError: 'Échec de la requête de chat',
     streamError: 'Erreur de connexion au flux',
     aborted: 'Génération arrêtée',
+    retry: 'Réessayer',
+    regenerate: 'Régénérer',
+    copyMessage: 'Copier',
+    copySuccess: 'Copié',
     tokensUsed: '{input} entrée / {output} sortie',
     cacheHitRate: 'Hit de cache {rate}%',
     cacheHitTip:

@@ -40,7 +40,7 @@
 
         <!-- Chat tab -->
         <div v-if="activeTab === 'chat'" class="chat-area">
-          <div ref="messagesContainer" class="messages-container">
+          <div ref="messagesContainer" class="messages-container" @scroll="handleScroll">
             <div v-if="messages.length === 0" class="chat-empty">
               <div class="chat-empty-icon">
                 <icon-message style="font-size: 32px; color: var(--color-text-4)" />
@@ -55,11 +55,18 @@
                 :message="msg"
                 :usage="messageUsages[idx]"
                 :streaming="streaming && idx === messages.length - 1 && msg.role === 'assistant'"
+                :can-regenerate="
+                  !streaming && !sending && idx === messages.length - 1 && msg.role === 'assistant'
+                "
+                @regenerate="handleRegenerate"
               />
             </template>
             <div v-if="errorMessage" class="error-message">
               <icon-exclamation-circle style="font-size: 14px" />
-              {{ errorMessage }}
+              <span class="error-text">{{ errorMessage }}</span>
+              <a-button size="mini" type="text" status="danger" @click="handleRetry">
+                {{ t('playground.retry') }}
+              </a-button>
             </div>
             <!-- 全链失败：逐行尝试仍可诊断（谁失败/谁被跳过） -->
             <div v-if="errorMessage && streamErrorFallback" class="error-fallback">
@@ -88,7 +95,7 @@
       <!-- Parameter panel -->
       <parameter-panel
         :mode="activeTab"
-        :model-list="modelList"
+        :model-list="tabModelList"
         :selected-model="selectedModel"
         :chat-params="params"
         :image-params="imageParams"
@@ -107,7 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, watch, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Message } from '@arco-design/web-vue'
 import { modelApi } from '@/api/model'
@@ -172,6 +179,7 @@ const {
   errorFallback: streamErrorFallback,
   startStream,
   abort,
+  setErrorFallback,
 } = usePlaygroundStream()
 
 // Refs
@@ -184,7 +192,7 @@ onMounted(async () => {
     const res = await modelApi.list()
     modelList.value = res.data || []
     if (modelList.value.length > 0) {
-      selectedModel.value = modelList.value[0].model_name
+      selectedModel.value = tabModelList.value[0]?.model_name || ''
     }
   } catch {
     // Models API may fail silently; empty state is shown
@@ -193,15 +201,38 @@ onMounted(async () => {
   }
 })
 
-// Auto-scroll on new content
-watch(streamedContent, () => {
-  nextTick(() => {
-    messagesContainer.value?.scrollTo({
-      top: messagesContainer.value.scrollHeight,
-      behavior: 'smooth',
-    })
-  })
+// Modality 过滤与后端网关同口径（router.FilterRoutesByModality：'' = 未分类、
+// 端点无关，两个 Tab 都保留；显式值只出现在匹配能力的 Tab）。此前 image Tab
+// 共用全量列表，选中纯 chat 模型点生成必报 no image provider available。
+const tabModelList = computed(() => {
+  const want = activeTab.value === 'image' ? 'image' : 'text'
+  return modelList.value.filter((m) => !m.modality || m.modality === want)
 })
+
+// 切 Tab 时当前选中模型若不属于该 Tab 的能力集，换选第一个可用模型
+watch(activeTab, () => {
+  if (!tabModelList.value.some((m) => m.model_name === selectedModel.value)) {
+    selectedModel.value = tabModelList.value[0]?.model_name || ''
+  }
+})
+
+// Auto-scroll: only follow the stream while the user is at (near) the bottom —
+// scrolling up to read history must not be yanked back down on every delta.
+// Plain (non-smooth) scrolling during streaming: smooth animations on every
+// chunk fight each other and lag behind.
+const autoFollow = ref(true)
+
+function handleScroll() {
+  const el = messagesContainer.value
+  if (!el) return
+  autoFollow.value = el.scrollHeight - el.scrollTop - el.clientHeight < 80
+}
+
+function scrollToBottom() {
+  nextTick(() => {
+    messagesContainer.value?.scrollTo({ top: messagesContainer.value.scrollHeight })
+  })
+}
 
 // Update live streaming content in the last assistant message
 watch(streamedContent, (content) => {
@@ -210,6 +241,9 @@ watch(streamedContent, (content) => {
     if (last.role === 'assistant') {
       last.content = content
     }
+  }
+  if (autoFollow.value) {
+    scrollToBottom()
   }
 })
 
@@ -246,12 +280,56 @@ async function handleSend(content: string) {
 
   // Append user message
   messages.value.push({ role: 'user', content })
+  // The user just acted: resume following and bring the new message into view
+  autoFollow.value = true
+  scrollToBottom()
 
+  await generateReply()
+}
+
+// Generate the assistant reply for the conversation as it stands (the last
+// message must be a user message). Shared by send / retry / regenerate.
+async function generateReply() {
   if (useStreaming.value) {
     await handleStreamSend()
   } else {
     await handleNonStreamSend()
   }
+}
+
+// Drop the trailing assistant message together with its usage record —
+// a failed partial answer (stream error left non-empty content in place) or
+// a completed answer about to be regenerated. Keyed by index, always the tail.
+function dropLastAssistant() {
+  if (messages.value[messages.value.length - 1]?.role !== 'assistant') return
+  messages.value.pop()
+  delete messageUsages[messages.value.length]
+}
+
+// Retry after failure: discard the half-finished answer (if any) and re-send
+// with the full context — the conversation still ends with the user message.
+async function handleRetry() {
+  if (streaming.value || sending.value) return
+  errorMessage.value = ''
+  setErrorFallback(null)
+  dropLastAssistant()
+  autoFollow.value = true
+  scrollToBottom()
+  await generateReply()
+}
+
+// Regenerate the last assistant answer: drop it and answer the same user
+// message again (e.g. after tweaking parameters).
+async function handleRegenerate() {
+  if (streaming.value || sending.value) return
+  if (messages.value[messages.value.length - 1]?.role !== 'assistant') return
+  errorMessage.value = ''
+  setErrorFallback(null)
+  dropLastAssistant()
+  if (messages.value[messages.value.length - 1]?.role !== 'user') return
+  autoFollow.value = true
+  scrollToBottom()
+  await generateReply()
 }
 
 async function handleStreamSend() {
@@ -307,8 +385,9 @@ async function handleNonStreamSend() {
     const apiError = body?.error as string | { message?: string } | undefined
     errorMessage.value =
       (typeof apiError === 'string' ? apiError : apiError?.message) || t('playground.chatError')
-    // 全链失败时错误体带 fallback（逐行尝试），透出给错误面板
-    streamErrorFallback.value = (body?.fallback as PlaygroundFallback | undefined) ?? null
+    // 全链失败时错误体带 fallback（逐行尝试），透出给错误面板。
+    // 注意走 setErrorFallback：直接写 readonly ref 会静默失败（面板不显示）。
+    setErrorFallback((body?.fallback as PlaygroundFallback | undefined) ?? null)
   } finally {
     sending.value = false
   }
@@ -501,5 +580,9 @@ function handleImageParamChange(key: string, value: unknown) {
   color: rgb(var(--red-6));
   border-radius: var(--cl-radius-md);
   font-size: 13px;
+
+  .error-text {
+    flex: 1;
+  }
 }
 </style>

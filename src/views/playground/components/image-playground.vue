@@ -63,7 +63,7 @@
                   }"
                 />
                 <div class="image-actions">
-                  <a-button size="mini" type="text" @click="downloadImage(img, idx)">
+                  <a-button size="mini" type="text" @click="downloadImage(img, batch.id, idx)">
                     <template #icon><icon-download /></template>
                   </a-button>
                 </div>
@@ -108,6 +108,8 @@ const batches = ref<ImageGenerationBatch[]>([])
 let batchCounter = 0
 
 function handleKeydown(e: KeyboardEvent) {
+  // IME 组合中的 Enter 是确认候选词，不是提交（同 chat-input）
+  if (e.isComposing || e.keyCode === 229) return
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
     handleGenerate()
@@ -142,8 +144,13 @@ async function handleGenerate() {
       cost: data.cost,
     })
     prompt.value = ''
-  } catch {
-    errorMessage.value = t('playground.imageError')
+  } catch (e) {
+    // 错误体带 `error`（消息字符串或 {type, message}）——优先展示后端原因
+    // （no image provider available / provider 报错），仅在无消息时兜底。
+    const body = (e as { response?: { data?: Record<string, unknown> } })?.response?.data
+    const apiError = body?.error as string | { message?: string } | undefined
+    errorMessage.value =
+      (typeof apiError === 'string' ? apiError : apiError?.message) || t('playground.imageError')
   } finally {
     generating.value = false
   }
@@ -156,7 +163,19 @@ function getImageSrc(img: PlaygroundImageData): string {
   return img.url || ''
 }
 
-async function downloadImage(img: PlaygroundImageData, idx: number) {
+// 推断图片实际格式：url 带扩展名则取之；b64 魔数嗅探（jpeg/webp/png）。
+// 之前一律存 .png，jpeg/webp 结果被错误命名，且各批次同名互相覆盖。
+function imageExtension(img: PlaygroundImageData): string {
+  if (img.b64_json) {
+    if (img.b64_json.startsWith('/9j/')) return 'jpg'
+    if (img.b64_json.startsWith('UklGR')) return 'webp'
+    return 'png'
+  }
+  const m = (img.url || '').match(/\.(jpe?g|png|webp|gif)(?:[?#]|$)/i)
+  return m ? m[1].toLowerCase() : 'png'
+}
+
+async function downloadImage(img: PlaygroundImageData, batchId: number, idx: number) {
   const src = getImageSrc(img)
   if (!src) return
   try {
@@ -165,7 +184,7 @@ async function downloadImage(img: PlaygroundImageData, idx: number) {
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
-    link.download = `image-${idx + 1}.png`
+    link.download = `playground-img-${batchId}-${idx + 1}.${imageExtension(img)}`
     link.click()
     URL.revokeObjectURL(url)
   } catch {

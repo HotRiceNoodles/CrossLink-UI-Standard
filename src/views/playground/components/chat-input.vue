@@ -57,6 +57,9 @@ const textareaRef = ref()
 const canSend = computed(() => inputText.value.trim().length > 0 && !props.disabled)
 
 function handleKeydown(e: KeyboardEvent) {
+  // IME 组合中的 Enter 是确认候选词（拼音/日文输入法），不是发送。
+  // keyCode 229 兜底旧浏览器上 isComposing 缺失的情况。
+  if (e.isComposing || e.keyCode === 229) return
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault()
     handleSend()

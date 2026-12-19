@@ -2082,6 +2082,10 @@ export default {
     chatError: 'فشل طلب المحادثة',
     streamError: 'خطأ في اتصال البث',
     aborted: 'تم إيقاف التوليد',
+    retry: 'إعادة المحاولة',
+    regenerate: 'إعادة التوليد',
+    copyMessage: 'نسخ',
+    copySuccess: 'تم النسخ',
     tokensUsed: '{input} إدخال / {output} إخراج',
     cacheHitRate: 'إصابة ذاكرة التخزين المؤقت {rate}%',
     cacheHitTip:

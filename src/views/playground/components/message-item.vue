@@ -74,6 +74,18 @@
         <!-- 容灾链：count>0 = 本次请求发生了路由切换，展开可见逐行尝试 -->
         <fallback-chain :fallback="usage.fallback" />
       </div>
+
+      <!-- Message actions (assistant, done) -->
+      <div v-if="message.role === 'assistant' && !streaming" class="message-actions">
+        <a-button size="mini" type="text" @click="copyMessage">
+          <template #icon><icon-copy /></template>
+          {{ t('playground.copyMessage') }}
+        </a-button>
+        <a-button v-if="canRegenerate" size="mini" type="text" @click="emit('regenerate')">
+          <template #icon><icon-refresh /></template>
+          {{ t('playground.regenerate') }}
+        </a-button>
+      </div>
     </div>
   </div>
 </template>
@@ -92,6 +104,12 @@ const props = defineProps<{
   message: PlaygroundMessage
   usage?: PlaygroundUsage
   streaming?: boolean
+  /** 仅最后一条完成的 assistant 消息为 true —— 只有它能被重新生成 */
+  canRegenerate?: boolean
+}>()
+
+const emit = defineEmits<{
+  regenerate: []
 }>()
 
 const { t } = useI18n()
@@ -189,6 +207,13 @@ const cacheHitRate = computed<number | null>(() => {
   return (read / u.input) * 100
 })
 
+// Copy the whole answer (rendered content only — reasoning stays in its block)
+function copyMessage() {
+  copyToClipboard(effectiveContent.value)
+    .then(() => Message.success(t('playground.copySuccess')))
+    .catch(() => Message.error(t('common.copyFail')))
+}
+
 // Event-delegated copy handler — replaces the former global window.__copyCode
 function onCodeClick(e: MouseEvent) {
   const target = e.target as HTMLElement | null
@@ -217,6 +242,20 @@ function onCodeClick(e: MouseEvent) {
 
   & + .message-item {
     border-top: 1px solid var(--color-border-1);
+  }
+}
+
+// Message actions: quiet until hover (or keyboard focus within)
+.message-actions {
+  display: flex;
+  gap: 4px;
+  margin-top: 2px;
+  opacity: 0;
+  transition: opacity 0.2s;
+
+  .message-item:hover &,
+  &:focus-within {
+    opacity: 1;
   }
 }
 

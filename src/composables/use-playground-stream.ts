@@ -163,6 +163,14 @@ export function usePlaygroundStream() {
     abortController?.abort()
   }
 
+  // errorFallback stays readonly to the template, but the non-stream path in
+  // the page needs to set it from the axios error body. Writing the readonly
+  // ref directly (as the page used to) silently fails, so the non-stream
+  // fallback panel never displayed.
+  function setErrorFallback(f: PlaygroundFallback | null) {
+    errorFallback.value = f
+  }
+
   return {
     streaming: readonly(streaming),
     streamedContent: readonly(streamedContent),
@@ -173,5 +181,6 @@ export function usePlaygroundStream() {
     error: readonly(error),
     startStream,
     abort,
+    setErrorFallback,
   }
 }
