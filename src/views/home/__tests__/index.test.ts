@@ -5,10 +5,11 @@ import HomeIndex from '../index.vue'
 
 const push = vi.fn()
 const resolve = vi.fn(() => ({ href: '/login' }))
+const query: Record<string, string> = {}
 
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push, resolve }),
-  useRoute: () => ({ query: {} }),
+  useRoute: () => ({ query }),
 }))
 
 // Partial mock: home-header.vue imports @/locale, which calls createI18n at
@@ -22,7 +23,11 @@ vi.mock('vue-i18n', async (importOriginal) => ({
 // an href: as a real anchor that forwards the click event. A render function is
 // used because the test build of Vue has no template compiler.
 const AButton = defineComponent({
-  props: { href: String, target: String, rel: String },
+  props: {
+    href: { type: String, default: undefined },
+    target: { type: String, default: undefined },
+    rel: { type: String, default: undefined },
+  },
   emits: ['click'],
   setup(props, { slots, emit }) {
     return () =>
@@ -45,6 +50,7 @@ describe('home page calls to action', () => {
   beforeEach(() => {
     push.mockClear()
     resolve.mockClear()
+    delete query.redirect
     delete document.body.dataset.prerendered
   })
 
@@ -54,6 +60,15 @@ describe('home page calls to action', () => {
     expect(login.exists()).toBe(true)
     await login.trigger('click')
     expect(push).toHaveBeenCalledWith({ name: 'login', query: undefined })
+  })
+
+  it('carries the redirect query into both the link and the in-app navigation', async () => {
+    query.redirect = '/org/1/keys'
+    const wrapper = mountHome()
+    await wrapper.find('a[href="/login"]').trigger('click')
+    const location = { name: 'login', query: { redirect: '/org/1/keys' } }
+    expect(resolve).toHaveBeenCalledWith(location)
+    expect(push).toHaveBeenCalledWith(location)
   })
 
   it('leaves a modified click to the browser so it opens in a new tab', async () => {

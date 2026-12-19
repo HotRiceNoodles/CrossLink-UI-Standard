@@ -26,6 +26,18 @@ const faqKeys = Object.keys(enUS.home.faq.items).flatMap((key) => [
   `home.faq.items.${key}.href`,
 ])
 
+// Keys whose value is a link: each FAQ entry's "learn more", and the two
+// links under the quick start commands.
+const linkKeys = [
+  ...Object.keys(enUS.home.faq.items).map((key) => `home.faq.items.${key}.href`),
+  'home.quickStart.quickStartUrl',
+  'home.quickStart.deploymentUrl',
+]
+
+// The repository root, or a path or an anchor inside it. Six locales link to
+// README anchors (`CrossLink#quick-start`), zh-CN to files under /blob/main/.
+const PROJECT_LINK = /^https:\/\/github\.com\/HotRiceNoodles\/CrossLink(\/|#|$)/
+
 const enKeys = [
   'home.meta.title',
   'home.meta.description',
@@ -94,6 +106,18 @@ describe('brand copy', () => {
       'sdk',
     ])
   })
+
+  // Every outbound link on the public pages must point at the project
+  // repository: these are the links crawlers follow to connect the brand to
+  // its source. Shape only — nothing here touches the network.
+  it.each(Object.entries(LOCALES))(
+    '%s points every project link at the repository',
+    (locale, messages) => {
+      for (const key of linkKeys) {
+        expect(lookup(messages, key), `${locale} ${key}`).toMatch(PROJECT_LINK)
+      }
+    },
+  )
 })
 
 // vue-i18n gives `|`, `@`, `{` and `}` special meaning (plural forms, linked
