@@ -1,0 +1,5 @@
+# CrossLink serves this file from every deployment's own domain.
+# All crawlers are welcome, including AI crawlers: /home and /login carry the
+# project's brand facts. Pages behind the login are marked noindex at runtime.
+User-agent: *
+Allow: /
