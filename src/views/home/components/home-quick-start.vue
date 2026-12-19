@@ -107,9 +107,11 @@ const commands = [
   }
 
   // The longest command does not fit a phone screen: wrap it instead of
-  // forcing a horizontal scroll inside the block.
+  // forcing a horizontal scroll inside the block. The repository URL has no
+  // spaces to break at, so it also has to be allowed to break mid-word.
   .quick-start-code {
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 }
 </style>

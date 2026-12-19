@@ -5,6 +5,7 @@ import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import router from './router'
 import { installHead } from '@/utils/head'
+import { clearPrerenderedMarkerAfterFirstNavigation } from '@/composables/use-entrance'
 import store from './store'
 import i18n from './locale'
 import globalComponents from './components'
@@ -146,19 +147,7 @@ installRouterPlugin(router)
 
 app.mount('#app')
 
-// A prerendered snapshot flags its <body> (scripts/prerender.mjs), and the two
-// public pages clear the flag in useEntrance() when they mount without
-// replaying the entrance animation. When the router lands elsewhere instead —
-// a signed-in user opening the /login snapshot is redirected before that page
-// mounts — nothing would clear it, and the animation would stay off for the
-// rest of the session. Checked by route name after the initial navigation so
-// it cannot race the first render of a public page.
-router.isReady().then(() => {
-  const name = router.currentRoute.value.name
-  if (name !== 'home' && name !== 'login') {
-    document.body.removeAttribute('data-prerendered')
-  }
-})
+clearPrerenderedMarkerAfterFirstNavigation(router)
 
 if (typeof window !== 'undefined' && import.meta.env.DEV) {
   window.__logs__ = {

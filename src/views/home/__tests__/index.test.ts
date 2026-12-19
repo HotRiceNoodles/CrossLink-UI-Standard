@@ -71,15 +71,32 @@ describe('home page calls to action', () => {
     expect(push).toHaveBeenCalledWith(location)
   })
 
-  it('leaves a modified click to the browser so it opens in a new tab', async () => {
+  // Same rules as vue-router's RouterLink: anything that is not a plain left
+  // click belongs to the browser (new tab, new window, context menu...).
+  it.each(['ctrlKey', 'shiftKey', 'metaKey', 'altKey'])(
+    'leaves a %s click to the browser',
+    async (modifier) => {
+      const wrapper = mountHome()
+      const login = wrapper.find('a[href="/login"]')
+      // Registered after the component's own listener, so it sees the final state.
+      let event: MouseEvent | undefined
+      login.element.addEventListener('click', (e) => {
+        event = e as MouseEvent
+      })
+      await login.trigger('click', { [modifier]: true })
+      expect(event?.defaultPrevented).toBe(false)
+      expect(push).not.toHaveBeenCalled()
+    },
+  )
+
+  it('leaves a non-primary button click to the browser', async () => {
     const wrapper = mountHome()
     const login = wrapper.find('a[href="/login"]')
-    // Registered after the component's own listener, so it sees the final state.
     let event: MouseEvent | undefined
     login.element.addEventListener('click', (e) => {
       event = e as MouseEvent
     })
-    await login.trigger('click', { ctrlKey: true })
+    await login.trigger('click', { button: 1 })
     expect(event?.defaultPrevented).toBe(false)
     expect(push).not.toHaveBeenCalled()
   })
