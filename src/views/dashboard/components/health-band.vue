@@ -1,12 +1,13 @@
 <template>
   <a-card class="general-card health-band">
     <div class="band-main">
-      <!-- 状态徽章区：整块可点击，跳转供应商/熔断详情 -->
+      <!-- 状态徽章区：整块可点击，跳转供应商/熔断详情；title 给出判档归因 -->
       <div
         class="status-badge"
         :class="`status-${summary.level}`"
         role="button"
         tabindex="0"
+        :title="statusReasonText"
         @click="emit('status-click')"
         @keydown.enter.prevent="emit('status-click')"
         @keydown.space.prevent="emit('status-click')"
@@ -19,6 +20,21 @@
           <span>{{ providersOnlineText }}</span>
           <span class="status-sub-sep">·</span>
           <span>{{ circuitsText }}</span>
+          <template v-if="summary.insufficient">
+            <span class="status-sub-sep">·</span>
+            <span>{{ t('dashboard.statusReason.insufficientShort') }}</span>
+          </template>
+          <!-- 异常/降级时的下钻指引:带窗口日期 + status=error 直达错误日志 -->
+          <template v-if="showErrorDrill">
+            <span class="status-sub-sep">·</span>
+            <a
+              class="error-drill"
+              :title="t('dashboard.statusReason.drillTip')"
+              @click.stop.prevent="goErrorLogs"
+            >
+              {{ t('dashboard.viewErrorLogs') }}
+            </a>
+          </template>
         </div>
       </div>
 
@@ -86,6 +102,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import KpiCard from './kpi-card.vue'
 import type { HealthSummary } from '../composables/health'
 import { formatLatency, formatTokensCompact } from '@/utils/format'
@@ -121,6 +138,8 @@ const props = withDefaults(
     keyStats?: { active: number; total: number } | null
     /** 首 Token 延迟窗口均值（Pro · DataLens 日均）；null = 无数据（社区版或未加载） */
     ttftMs?: number | null
+    /** 健康统计的时间窗（ISO 日期）：异常/降级时「查看错误日志」带窗口下钻；null = 不显示链接 */
+    errorWindow?: { start_date: string; end_date: string } | null
   }>(),
   {
     deltas: () => ({}),
@@ -130,12 +149,14 @@ const props = withDefaults(
     currency: 'CNY',
     keyStats: null,
     ttftMs: null,
+    errorWindow: null,
   },
 )
 
 const emit = defineEmits<{ 'status-click': [] }>()
 
 const { t } = useI18n()
+const router = useRouter()
 
 // 健康等级 → 成功率卡片语义色（ok=绿 / degraded=橙 / critical=红）
 const LEVEL_TONE = { ok: 'positive', degraded: 'warning', critical: 'critical' } as const
@@ -157,6 +178,46 @@ const circuitsText = computed(() =>
     ? `${t('dashboard.activeCircuits')} ${props.circuitCount}`
     : t('dashboard.noCircuits'),
 )
+/** 徽标原生 title:列出当前档位的判据,回答「为什么异常」。 */
+const statusReasonText = computed(() => {
+  const parts: string[] = []
+  if (props.summary.level === 'critical' || props.summary.level === 'degraded') {
+    if (props.summary.errorRate != null && props.summary.errorRate > 0) {
+      parts.push(
+        t('dashboard.statusReason.errorRate', {
+          rate: (props.summary.errorRate * 100).toFixed(1),
+        }),
+      )
+    }
+    if (props.circuitCount > 0) {
+      parts.push(t('dashboard.statusReason.circuits', { n: props.circuitCount }))
+    }
+    if (props.summary.fallbackRate > 0) {
+      parts.push(
+        t('dashboard.statusReason.fallbackRate', {
+          rate: (props.summary.fallbackRate * 100).toFixed(1),
+        }),
+      )
+    }
+  }
+  if (props.summary.insufficient) {
+    parts.push(t('dashboard.statusReason.insufficient', { n: props.summary.totalRequests }))
+  }
+  if (!parts.length) return t('dashboard.statusReason.ok')
+  return parts.join(' · ')
+})
+
+/** 异常/降级且有窗口时显示下钻链接(样本不足也可能判 ok,不显示) */
+const showErrorDrill = computed(() => props.errorWindow != null && props.summary.level !== 'ok')
+
+function goErrorLogs() {
+  const w = props.errorWindow
+  if (!w) return
+  router.push({
+    name: 'requestLogs',
+    query: { status: 'error', start_date: w.start_date, end_date: w.end_date },
+  })
+}
 
 /** 显示层 clamp 到 ≤100%，防脏数据（cacheHitRate 函数本身保持忠实比值）。 */
 const cacheHitText = computed(() => {
@@ -276,6 +337,17 @@ const secondaryStats = computed(() => [
   font-size: 12px;
   color: var(--color-text-3);
   line-height: 1;
+}
+
+// 异常/降级时的错误日志下钻链接
+.error-drill {
+  color: rgb(var(--cl-primary-6));
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 // —— 主 KPI 行 ——

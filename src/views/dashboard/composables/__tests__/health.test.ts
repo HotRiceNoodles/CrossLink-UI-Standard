@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DailyTrend } from '@/types'
-import { summarizeHealth } from '../health'
+import { FALLBACK_RATE_THRESHOLD, HEALTH_MIN_SAMPLE, summarizeHealth } from '../health'
 
 function day(overrides: Partial<DailyTrend> = {}): DailyTrend {
   return { date: '2026-12-12', count: 0, tokens: 0, cost: 0, ...overrides }
@@ -14,10 +14,12 @@ describe('summarizeHealth', () => {
       errorRate: null,
       errorCount: 0,
       fallbackCount: 0,
+      fallbackRate: 0,
       retryCount: 0,
       guardrailCount: 0,
       cacheHitRate: null,
       totalRequests: 0,
+      insufficient: false,
     })
   })
 
@@ -96,9 +98,10 @@ describe('summarizeHealth', () => {
     expect(summary.level).toBe('critical')
   })
 
-  it('is degraded when fallbacks occurred with zero error rate', () => {
-    const summary = summarizeHealth([day({ count: 100, fallback_count_daily: 1 })], 0)
+  it('is degraded when the fallback rate exceeds 1% (2 switches on 100 requests)', () => {
+    const summary = summarizeHealth([day({ count: 100, fallback_count_daily: 2 })], 0)
     expect(summary.errorRate).toBe(0)
+    expect(summary.fallbackRate).toBeGreaterThan(FALLBACK_RATE_THRESHOLD)
     expect(summary.level).toBe('degraded')
   })
 
@@ -126,5 +129,41 @@ describe('summarizeHealth', () => {
     // no requests at all → null
     const noData = summarizeHealth([day({ count: 0 })], 0)
     expect(noData.cacheHitRate).toBeNull()
+  })
+})
+
+describe('summarizeHealth 判档守卫（小样本 / 降级比率）', () => {
+  it('样本不足时高错误率不判档（10 个请求错 1 个不再「运行异常」）', () => {
+    const summary = summarizeHealth([day({ count: 10, error_count_daily: 1 })], 0)
+    expect(summary.totalRequests).toBeLessThan(HEALTH_MIN_SAMPLE)
+    expect(summary.insufficient).toBe(true)
+    expect(summary.level).toBe('ok')
+  })
+
+  it('样本不足时降级切换同样不判档', () => {
+    const summary = summarizeHealth([day({ count: 5, fallback_count_daily: 5 })], 0)
+    expect(summary.insufficient).toBe(true)
+    expect(summary.level).toBe('ok')
+  })
+
+  it('熔断是实时信号：样本不足时仍判 degraded', () => {
+    const summary = summarizeHealth([day({ count: 3 })], 2)
+    expect(summary.insufficient).toBe(true)
+    expect(summary.level).toBe('degraded')
+  })
+
+  it('样本达到阈值后恢复判档', () => {
+    const summary = summarizeHealth(
+      [day({ count: HEALTH_MIN_SAMPLE, error_count_daily: HEALTH_MIN_SAMPLE })],
+      0,
+    )
+    expect(summary.insufficient).toBe(false)
+    expect(summary.level).toBe('critical')
+  })
+
+  it('大样本下单次降级切换（比率 ≤1%）不再触发 degraded', () => {
+    const summary = summarizeHealth([day({ count: 1000, fallback_count_daily: 1 })], 0)
+    expect(summary.fallbackRate).toBeLessThanOrEqual(FALLBACK_RATE_THRESHOLD)
+    expect(summary.level).toBe('ok')
   })
 })

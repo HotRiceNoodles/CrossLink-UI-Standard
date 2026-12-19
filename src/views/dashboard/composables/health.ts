@@ -2,26 +2,39 @@ import type { DailyTrend } from '@/types'
 
 export type HealthLevel = 'ok' | 'degraded' | 'critical'
 
+/** 错误率/降级率判档的最小样本量:低于它比率无统计意义(10 个请求错 1 个 = 10%) */
+export const HEALTH_MIN_SAMPLE = 50
+/** 降级切换率阈值:窗口内 >1% 的请求发生路由切换才判 degraded(原为 >0 次,过敏) */
+export const FALLBACK_RATE_THRESHOLD = 0.01
+
 export interface HealthSummary {
   level: HealthLevel
   /** null = 无请求；否则 0-1 小数 */
   errorRate: number | null
   errorCount: number
   fallbackCount: number
+  /** fallbackCount / totalRequests；totalRequests=0 时为 0 */
+  fallbackRate: number
   retryCount: number
   guardrailCount: number
   /** cache_requests 合计 / 请求合计；null = 无请求 */
   cacheHitRate: number | null
   totalRequests: number
+  /** 窗口样本 < HEALTH_MIN_SAMPLE:错误率/降级率不参与判档(熔断不受限),UI 提示样本不足 */
+  insufficient: boolean
 }
 
 /**
  * 从窗口内每日趋势推导健康状态(纯函数,供 health-band 消费)。
  *
  * level 规则:
- * - critical: errorRate >= 0.05
- * - degraded: 熔断 > 0,或 0.01 <= errorRate < 0.05,或 fallbackCount > 0
+ * - critical: 样本充足 且 errorRate >= 0.05
+ * - degraded: 熔断 > 0(实时信号,不受样本量限制),
+ *             或样本充足 且 errorRate >= 0.01,
+ *             或样本充足 且 fallbackRate > 1%
  * - 其余 ok
+ * 样本不足(< HEALTH_MIN_SAMPLE 且 >0)时错误率/降级率不判档——小窗口的比率
+ * 放大曾导致「运行异常但供应商全绿」的误报。
  */
 export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number): HealthSummary {
   let totalRequests = 0
@@ -42,14 +55,16 @@ export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number)
 
   const errorRate = totalRequests > 0 ? errorCount / totalRequests : null
   const cacheHitRate = totalRequests > 0 ? cacheRequests / totalRequests : null
+  const fallbackRate = totalRequests > 0 ? fallbackCount / totalRequests : 0
+  const insufficient = totalRequests > 0 && totalRequests < HEALTH_MIN_SAMPLE
 
   let level: HealthLevel = 'ok'
-  if (errorRate !== null && errorRate >= 0.05) {
+  if (!insufficient && errorRate !== null && errorRate >= 0.05) {
     level = 'critical'
   } else if (
     activeCircuitCount > 0 ||
-    (errorRate !== null && errorRate >= 0.01) ||
-    fallbackCount > 0
+    (!insufficient && errorRate !== null && errorRate >= 0.01) ||
+    (!insufficient && fallbackRate > FALLBACK_RATE_THRESHOLD)
   ) {
     level = 'degraded'
   }
@@ -59,9 +74,11 @@ export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number)
     errorRate,
     errorCount,
     fallbackCount,
+    fallbackRate,
     retryCount,
     guardrailCount,
     cacheHitRate,
     totalRequests,
+    insufficient,
   }
 }

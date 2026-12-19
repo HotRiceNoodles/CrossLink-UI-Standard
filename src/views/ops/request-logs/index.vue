@@ -56,6 +56,7 @@
                 <a-option value="4xx" label="4xx" />
                 <a-option value="5xx" label="5xx" />
                 <a-option value="429" label="429" />
+                <a-option value="error" :label="t('ops.statusCodeError')" />
               </a-select>
             </div>
           </a-col>
@@ -538,6 +539,11 @@ onMounted(() => {
       filter.end_date = qEnd
       dateRange.value = [s.toDate(), e.toDate()]
     }
+  }
+  // 仪表盘健康带下钻:?status=error(或既有档位值)预填状态过滤,白名单防脏值
+  const qStatus = route.query.status
+  if (typeof qStatus === 'string' && ['2xx', '4xx', '5xx', '429', 'error'].includes(qStatus)) {
+    filter.status = qStatus
   }
   fetchData()
   loadFilterOptions()

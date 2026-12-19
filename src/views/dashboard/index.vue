@@ -95,6 +95,7 @@
           :currency="usageStats.currency"
           :key-stats="keyStats"
           :ttft-ms="ttftAvgMs"
+          :error-window="healthErrorWindow"
           @status-click="scrollToAttention"
         />
 
@@ -302,13 +303,19 @@ function checkOnboardingBanner() {
 
 const summary = computed(() => summarizeHealth(dailyTrend.value, circuits.value.length))
 
+/** 健康带异常下钻用的窗口日期(与统计口径同源) */
+const healthErrorWindow = computed(() => ({ ...dateBounds.value }))
+
 const spark = computed(() => ({
   requests: dailyTrend.value.map((d) => d.count ?? 0),
   tokens: dailyTrend.value.map((d) => d.tokens ?? 0),
   cost: dailyTrend.value.map((d) => d.cost ?? 0),
 }))
 
-const providerOnline = computed(() => (providers.value === null ? null : providers.value.length))
+// 「N 个供应商在线」= 启用中的供应商数(status===1),不含已停用
+const providerOnline = computed(() =>
+  providers.value === null ? null : providers.value.filter((p) => p.status === 1).length,
+)
 
 /** 首 Token 延迟窗口均值（DataLens 日均序列的算术平均；社区版无数据 → null 显示 —）。 */
 const ttftAvgMs = computed(() => {

@@ -11,10 +11,12 @@ function summary(overrides: Partial<HealthSummary> = {}): HealthSummary {
     errorRate: 0,
     errorCount: 0,
     fallbackCount: 0,
+    fallbackRate: 0,
     retryCount: 0,
     guardrailCount: 0,
     cacheHitRate: null,
     totalRequests: 0,
+    insufficient: false,
     ...overrides,
   }
 }
@@ -71,6 +73,23 @@ describe('health-band 状态徽章', () => {
     const wrapper = mountBand()
     wrapper.find('.status-badge').trigger('click')
     expect(wrapper.emitted('status-click')).toHaveLength(1)
+  })
+
+  it('异常/降级且有窗口时渲染错误日志下钻链接，ok 时不渲染', () => {
+    const win = { start_date: '2026-12-01', end_date: '2026-12-07' }
+    const critical = mountBand({
+      summary: summary({ level: 'critical', errorRate: 0.08 }),
+      errorWindow: win,
+    })
+    expect(critical.find('.error-drill').exists()).toBe(true)
+
+    const ok = mountBand({ summary: summary(), errorWindow: win })
+    expect(ok.find('.error-drill').exists()).toBe(false)
+  })
+
+  it('样本不足时副行显示提示', () => {
+    const wrapper = mountBand({ summary: summary({ insufficient: true, totalRequests: 12 }) })
+    expect(wrapper.find('.status-sub').text()).toContain('Low sample')
   })
 
   it('Enter/Space keydown 也 emit status-click', async () => {
