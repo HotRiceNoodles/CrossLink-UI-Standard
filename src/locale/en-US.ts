@@ -2106,6 +2106,10 @@ export default {
     regenerate: 'Regenerate',
     copyMessage: 'Copy',
     copySuccess: 'Copied',
+    contextTruncated:
+      'Conversation exceeds the {max}-message limit — the earliest messages are no longer sent',
+    refillPrompt: 'Click to refill the prompt input',
+    messageCost: 'Cost: ${cost}',
     tokensUsed: '{input} in / {output} out',
     cacheHitRate: 'Cache hit {rate}%',
     cacheHitTip: 'Upstream KV cache: {read} read / {input} input tokens (hit rate = read ÷ input)',

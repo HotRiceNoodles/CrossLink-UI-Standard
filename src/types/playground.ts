@@ -21,6 +21,8 @@ export interface PlaygroundUsage {
   output: number
   latency_ms?: number
   provider?: string
+  /** 本次请求计费成本（含缓存折扣，与 usage 行/组织预算同一口径） */
+  cost?: number
   /** 上游 prompt-cache 读取 token（input 的子集，后端计费口径） */
   cache_read_tokens?: number
   /** 上游 prompt-cache 写入 token（input 的子集） */

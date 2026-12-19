@@ -59,6 +59,11 @@
           <icon-storage style="font-size: 12px" />
           {{ usage.provider }}
         </span>
+        <!-- 本次请求计费成本（后端定价，含缓存折扣——与 usage 行/预算同口径） -->
+        <span v-if="usage.cost != null && usage.cost > 0" class="usage-tag">
+          <icon-safe style="font-size: 12px" />
+          {{ t('playground.messageCost', { cost: usage.cost.toFixed(4) }) }}
+        </span>
         <!-- 上游缓存命中率 = 读取 / 输入(与日志详情同口径,input 已含缓存读+写) -->
         <a-tooltip
           v-if="cacheHitRate != null"

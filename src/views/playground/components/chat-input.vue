@@ -13,7 +13,7 @@
       />
       <div class="input-actions">
         <a-button
-          v-if="streaming"
+          v-if="streaming || sending"
           type="outline"
           status="danger"
           size="small"
@@ -27,10 +27,6 @@
           {{ t('playground.send') }}
         </a-button>
       </div>
-    </div>
-    <div v-if="sending && !streaming" class="input-hint">
-      <icon-loading class="spin" />
-      {{ t('playground.generating') }}
     </div>
   </div>
 </template>

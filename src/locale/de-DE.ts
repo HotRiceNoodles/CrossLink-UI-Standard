@@ -2135,6 +2135,10 @@ export default {
     regenerate: 'Neu generieren',
     copyMessage: 'Kopieren',
     copySuccess: 'Kopiert',
+    contextTruncated:
+      'Die Konversation überschreitet das Limit von {max} Nachrichten — die ältesten werden nicht mehr gesendet',
+    refillPrompt: 'Klicken, um die Eingabe aufzufüllen',
+    messageCost: 'Kosten: ${cost}',
     tokensUsed: '{input} rein / {output} raus',
     cacheHitRate: 'Cache-Treffer {rate}%',
     cacheHitTip:

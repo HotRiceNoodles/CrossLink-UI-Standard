@@ -1,4 +1,5 @@
 import axios from 'axios'
+import type { AxiosRequestConfig } from 'axios'
 import { clearToken, getToken } from '@/utils/auth'
 import type { ApiResponse } from '@/types'
 import { logger } from '@/logger/core'
@@ -81,8 +82,12 @@ export async function get<T>(
   return res.data
 }
 
-export async function post<T>(url: string, data?: unknown): Promise<ApiResponse<T>> {
-  const res = await request.post(url, data)
+export async function post<T>(
+  url: string,
+  data?: unknown,
+  config?: AxiosRequestConfig,
+): Promise<ApiResponse<T>> {
+  const res = await request.post(url, data, config)
   return res.data
 }
 

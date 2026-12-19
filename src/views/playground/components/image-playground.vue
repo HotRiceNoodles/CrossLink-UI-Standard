@@ -36,7 +36,13 @@
     <div v-if="batches.length > 0" class="image-gallery">
       <div v-for="batch in batches" :key="batch.id" class="batch-section">
         <div class="batch-header">
-          <span class="batch-prompt">{{ batch.prompt }}</span>
+          <span
+            class="batch-prompt"
+            :title="t('playground.refillPrompt')"
+            @click="prompt = batch.prompt"
+          >
+            {{ batch.prompt }}
+          </span>
           <span class="batch-meta">
             <span v-if="batch.provider" class="meta-tag">{{ batch.provider }}</span>
             <span v-if="batch.cost" class="meta-tag">
@@ -271,6 +277,11 @@ async function downloadImage(img: PlaygroundImageData, batchId: number, idx: num
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  cursor: pointer;
+
+  &:hover {
+    color: rgb(var(--cl-primary-6));
+  }
 }
 
 .batch-meta {

@@ -1,7 +1,18 @@
 <template>
   <div class="playground-page">
+    <!-- Loading state: model list still loading -->
+    <div v-if="modelsLoading" class="loading-state">
+      <a-skeleton
+        animation
+        :loading="true"
+        :title="{ width: '30%' }"
+        :paragraph="{ rows: 4 }"
+        style="width: 480px; max-width: 80%"
+      />
+    </div>
+
     <!-- Empty state: no models configured -->
-    <div v-if="modelList.length === 0 && !modelsLoading" class="empty-state">
+    <div v-else-if="modelList.length === 0" class="empty-state">
       <a-empty>
         <template #image>
           <icon-robot style="font-size: 48px; color: var(--color-text-4)" />
@@ -41,6 +52,11 @@
         <!-- Chat tab -->
         <div v-if="activeTab === 'chat'" class="chat-area">
           <div ref="messagesContainer" class="messages-container" @scroll="handleScroll">
+            <!-- 100 条上限提示：最早的消息不再随请求发送（buildRequest 静默截断） -->
+            <div v-if="contextOverflow" class="context-overflow">
+              <icon-info-circle style="font-size: 14px" />
+              {{ t('playground.contextTruncated', { max: 100 }) }}
+            </div>
             <div v-if="messages.length === 0" class="chat-empty">
               <div class="chat-empty-icon">
                 <icon-message style="font-size: 32px; color: var(--color-text-4)" />
@@ -121,6 +137,7 @@ import { modelApi } from '@/api/model'
 import { playgroundApi } from '@/api/playground'
 import { useLoading } from '@/hooks/loading'
 import { usePlaygroundStream } from '@/composables/use-playground-stream'
+import { usePlaygroundPersistence } from '@/composables/use-playground-persistence'
 import type {
   PlaygroundFallback,
   PlaygroundMessage,
@@ -186,13 +203,33 @@ const {
 const messagesContainer = ref<HTMLElement>()
 const imagePlaygroundRef = ref()
 
+// Session persistence: restore last chat session (messages / usages / params /
+// model choice) from localStorage, re-save on change (debounced).
+const { restore: restoreSession, clear: clearSession } = usePlaygroundPersistence({
+  messages,
+  usages: messageUsages,
+  params,
+  useStreaming,
+  selectedModel,
+})
+
 // Load models
 onMounted(async () => {
+  restoreSession()
+  if (messages.value.length > 0) {
+    // 恢复的历史直接停在最下方（最新消息）
+    autoFollow.value = true
+    scrollToBottom()
+  }
   try {
     const res = await modelApi.list()
     modelList.value = res.data || []
     if (modelList.value.length > 0) {
-      selectedModel.value = tabModelList.value[0]?.model_name || ''
+      // 上次会话的模型若仍在当前 Tab 能力集内则沿用，否则回退第一个
+      const restored = selectedModel.value
+      selectedModel.value = tabModelList.value.some((m) => m.model_name === restored)
+        ? restored
+        : tabModelList.value[0]?.model_name || ''
     }
   } catch {
     // Models API may fail silently; empty state is shown
@@ -214,6 +251,12 @@ watch(activeTab, () => {
   if (!tabModelList.value.some((m) => m.model_name === selectedModel.value)) {
     selectedModel.value = tabModelList.value[0]?.model_name || ''
   }
+})
+
+// buildRequest 只取最后 100 条（后端硬上限）：超过时提示，不再静默截断
+const contextOverflow = computed(() => {
+  const total = messages.value.length + (params.systemPrompt ? 1 : 0)
+  return total > 100
 })
 
 // Auto-scroll: only follow the stream while the user is at (near) the bottom —
@@ -363,10 +406,22 @@ async function handleStreamSend() {
   }
 }
 
+// 非流式请求的取消句柄：Stop 按钮在 sending 期间也可用（后端仍会完成并计费，
+// 前端只是不再等待）
+let nonStreamAbort: AbortController | null = null
+
+// axios 取消（CanceledError, code ERR_CANCELED）与 fetch 取消（AbortError）统一判断
+function isAbortError(e: unknown): boolean {
+  if (e instanceof DOMException && e.name === 'AbortError') return true
+  const err = e as { code?: string; name?: string }
+  return err?.code === 'ERR_CANCELED' || err?.name === 'CanceledError'
+}
+
 async function handleNonStreamSend() {
   sending.value = true
+  nonStreamAbort = new AbortController()
   try {
-    const res = await playgroundApi.chat(buildRequest())
+    const res = await playgroundApi.chat(buildRequest(), nonStreamAbort.signal)
     const data = res.data
     // Extract content from OpenAI response
     const { content, reasoningContent } = extractContent(data.response)
@@ -379,6 +434,11 @@ async function handleNonStreamSend() {
       fallback: data.fallback,
     }
   } catch (e) {
+    if (isAbortError(e)) {
+      // 用户主动停止：不报错，保留已发出的用户消息（与流式中止的语义一致）
+      Message.info(t('playground.aborted'))
+      return
+    }
     // The error body carries `error` as a message string or as
     // {type, message} (guardrail blocks) — prefer the backend message.
     const body = (e as { response?: { data?: Record<string, unknown> } })?.response?.data
@@ -390,6 +450,7 @@ async function handleNonStreamSend() {
     setErrorFallback((body?.fallback as PlaygroundFallback | undefined) ?? null)
   } finally {
     sending.value = false
+    nonStreamAbort = null
   }
 }
 
@@ -409,7 +470,8 @@ function extractContent(response: unknown): { content: string; reasoningContent?
 }
 
 function handleStop() {
-  abort()
+  abort() // 流式
+  nonStreamAbort?.abort() // 非流式等待
 }
 
 function handleClear() {
@@ -417,6 +479,7 @@ function handleClear() {
     messages.value = []
     errorMessage.value = ''
     Object.keys(messageUsages).forEach((k) => delete messageUsages[Number(k)])
+    clearSession()
   }
   // Image playground handles its own clear via ref if needed
 }
@@ -439,6 +502,13 @@ function handleImageParamChange(key: string, value: unknown) {
   height: calc(100vh - 96px); // navbar (56px) + padding (40px)
   display: flex;
   flex-direction: column;
+}
+
+.loading-state {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .empty-state {
@@ -568,6 +638,18 @@ function handleImageParamChange(key: string, value: unknown) {
 
 .error-fallback {
   margin-top: 4px;
+}
+
+.context-overflow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 6px 12px;
+  background: rgb(var(--orange-1));
+  color: rgb(var(--orange-6));
+  border-radius: var(--cl-radius-md);
+  font-size: 12px;
 }
 
 .error-message {

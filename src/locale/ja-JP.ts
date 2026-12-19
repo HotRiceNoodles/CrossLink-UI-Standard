@@ -2112,6 +2112,9 @@ export default {
     regenerate: '再生成',
     copyMessage: 'コピー',
     copySuccess: 'コピーしました',
+    contextTruncated: '会話が {max} 件の上限を超えました。古いメッセージは送信されません',
+    refillPrompt: 'クリックして入力欄に転記',
+    messageCost: '費用: ${cost}',
     tokensUsed: '入力 {input} / 出力 {output}',
     cacheHitRate: 'キャッシュヒット {rate}%',
     cacheHitTip:

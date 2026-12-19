@@ -8,9 +8,9 @@ import type {
 } from '@/types'
 
 export const playgroundApi = {
-  /** Non-streaming chat completion */
-  chat: (data: PlaygroundRequest) =>
-    post<PlaygroundResponse>('/playground/chat', { ...data, stream: false }),
+  /** Non-streaming chat completion. Optional signal lets the caller cancel. */
+  chat: (data: PlaygroundRequest, signal?: AbortSignal) =>
+    post<PlaygroundResponse>('/playground/chat', { ...data, stream: false }, { signal }),
 
   /** Streaming chat completion — returns raw fetch Response for SSE parsing */
   stream: async (data: PlaygroundRequest, signal: AbortSignal): Promise<Response> => {

@@ -2086,6 +2086,9 @@ export default {
     regenerate: 'إعادة التوليد',
     copyMessage: 'نسخ',
     copySuccess: 'تم النسخ',
+    contextTruncated: 'تجاوزت المحادثة حد {max} رسالة — أقدم الرسائل لم تعد تُرسل',
+    refillPrompt: 'انقر لتعبئة حقل الإدخال',
+    messageCost: 'التكلفة: ${cost}',
     tokensUsed: '{input} إدخال / {output} إخراج',
     cacheHitRate: 'إصابة ذاكرة التخزين المؤقت {rate}%',
     cacheHitTip:
