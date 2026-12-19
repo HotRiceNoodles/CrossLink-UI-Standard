@@ -10,79 +10,49 @@
 
 </div>
 
-CrossLink is the web console for the [CrossLink gateway](https://github.com/HotRiceNoodles/CrossLink). Connect providers, set routing policies and follow a request from the Playground to the bill.
+The web console for the [CrossLink gateway](https://github.com/HotRiceNoodles/CrossLink). Test models, route traffic and track spend across providers.
 
-## Follow a request
+<img src="img/homePage.png" alt="Dashboard" width="100%">
 
-| What do you want to know?  | Where to look                                                                                                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Which version is live?     | **Model Catalog** shows display names, versions, tags and lifecycle stages from beta to retirement.                                                                     |
-| Can it handle my workload? | **Playground** supports chat, images, text to speech, transcription, video and Responses. Retry a stopped chat, regenerate an answer and check its cost.                |
-| Why did the output change? | **Request logs** show the serving model and cache hits. The unknown-parameter report counts fields forwarded, stripped during protocol conversion or rejected upstream. |
-| What drove the bill?       | **Usage** groups requests, errors, tokens and cost by session ID. With governance data, break down spend by project, application, cost center or user.                  |
+Try chat, images, speech synthesis, transcription, video and Responses in **Playground**. Retry a message and check its cost.
 
-> **Try it first** — Connect a provider, map a model and send a streaming chat in Playground. Open the latest request log and compare the requested model with the one that answered.
+## Where should a request go?
 
-## ✨ Highlights
+![Where should a request go?](img/routing.png)
 
-### Dashboard & Analytics
+Check versions in the model catalog. Route by latency, cost or load, split traffic with weights or round robin, or test a canary release. Configure retries and fallback for outages.
 
-Real-time overview of your entire LLM infrastructure at a glance — request volumes, token consumption, cost breakdowns, and model usage distribution, all with interactive charts.
-
-<img src="img/homePage.png" alt="Dashboard" width="800">
-
-### Multi-Provider Management
-
-Connect to DeepSeek, Qwen, OpenAI, Anthropic, and more through a pluggable adapter system. Each provider gets connectivity health checks, status monitoring, and unified configuration.
+<details>
+<summary>View providers</summary>
 
 <img src="img/Providers.png" alt="Provider Management" width="800">
 
-### Intelligent Model Routing
+</details>
 
-Six routing strategies to match your priorities:
+## Which model answered?
 
-| Strategy            | Best For                     |
-| ------------------- | ---------------------------- |
-| **Weighted Random** | Gradual traffic shifting     |
-| **Round Robin**     | Even load distribution       |
-| **Least Latency**   | Speed-optimized applications |
-| **Least Cost**      | Budget-conscious deployments |
-| **Canary**          | Safe model rollouts          |
-| **Least Busy**      | Maximum throughput           |
+![Which model answered?](img/trace.png)
 
-### API Key Governance
+Compare requested and served models, time to first token, cache hits and fallback paths. Check which unknown parameters were dropped or rejected.
 
-Create keys with scoped model access, TPM/RPM limits, and daily/weekly/monthly budget caps. Secrets are shown only once at creation — just like they should be.
+Group costs by session or, with governance data, by project, application, cost center or user.
 
-### Request Observability
-
-Every request is logged with full traceability: which model was requested vs. which actually served, token breakdown, TTFT (Time To First Token), latency percentiles, fallback chains, cache hits, and guardrail events.
+<details>
+<summary>View request logs</summary>
 
 <img src="img/logs.png" alt="Request Logs" width="800">
 
-### Built-in Fault Tolerance
+</details>
 
-Automatic retry and fallback when a provider goes down. The system silently reroutes to healthy models while you see exactly what happened in the logs.
+<details>
+<summary>More controls</summary>
 
-### Content Safety & Guardrails <sub>Pro</sub>
+Set API key budgets, rate limits and model access. Inspect MCP servers and monitor the operations screen.
 
-Guardrail rules for requests and responses, app security profiles for prompt-injection defense, alert logs for review — plus a behavior baseline guard with anomaly verdicts and coverage tracking (observe-only).
+- **Pro** — Guardrails and versioned prompts
+- **Enterprise** — Roles and organization permissions
 
-### Prompt Templates <sub>Pro</sub>
-
-Versioned prompt templates for context engineering: manage, iterate, and reference your prompts from API calls instead of hard-coding them in applications.
-
-### MCP Server Management
-
-Register and inspect MCP (Model Context Protocol) servers — connectivity status and details in a unified registry.
-
-### Team & RBAC <sub>Enterprise</sub>
-
-Members, roles, and organizations with fine-grained permission bits. Menu entries and API access are both gated by permission, so each role sees exactly what it should.
-
-### Operations Screen
-
-A large-screen operations view for NOC / wall-display monitoring of the gateway in real time.
+</details>
 
 ## 🛠 Tech Stack
 
