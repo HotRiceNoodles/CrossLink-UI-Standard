@@ -8,6 +8,10 @@
       name="description"
       content="CrossLink is an open-source control hub for enterprise AI that makes every AI call secure, governable, and traceable."
     />
+    <!-- SPA 空壳的默认值:index.html 是所有没有磁盘文件的路由的兜底,后台页面和乱写的路径
+         对不执行 JS 的爬虫也返回这份 head,所以默认 noindex。首页和登录页由 src/utils/head.ts
+         在运行时改成 index, follow;预渲染快照抓的是运行后的 DOM,所以快照里是 index, follow。 -->
+    <meta name="robots" content="noindex, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CrossLink" />
     <meta property="og:title" content="CrossLink | Enterprise AI Control Hub" />

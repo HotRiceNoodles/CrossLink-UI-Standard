@@ -39,6 +39,11 @@ describe('static brand facts in index.html', () => {
     }
   })
 
+  it('defaults the SPA shell to noindex; public pages opt back in at runtime', () => {
+    expect(indexHtmlTags).toContain('name="robots" content="noindex, follow"')
+    expect(indexHtmlTags).not.toContain('content="index, follow"')
+  })
+
   it('describes CrossLink as a free open-source application and links the Chinese name to it', () => {
     const ld = ldJson()
     expect(ld['@type']).toBe('SoftwareApplication')

@@ -117,19 +117,43 @@ function cleanSnapshot(html, origin) {
   return cleaned
 }
 
+/**
+ * index.html ships `noindex, follow` because it is also what every route
+ * without a snapshot falls back to. The public pages must lift that at runtime
+ * (src/utils/head.ts) before the snapshot is taken: a snapshot that still says
+ * noindex is what crawlers that do not run JS will read, and they will not
+ * index it. Both attribute values are matched exactly.
+ */
+function isIndexable(html) {
+  return /<meta\b(?=[^>]*\bname="robots")(?=[^>]*\bcontent="index, follow")[^>]*>/.test(html)
+}
+
+/** @returns {{ route: string, reason: string }[]} the routes whose snapshot was not written */
 async function render(browser, origin) {
   const page = await browser.newPage()
   await page.setViewport(VIEWPORT)
+  const skipped = []
   for (const [route, readySelector] of Object.entries(ROUTES)) {
     await page.goto(`${origin}${route}`, { waitUntil: 'networkidle0' })
     await page.waitForSelector(readySelector)
     const html = cleanSnapshot(await page.content(), origin)
+    if (!isIndexable(html)) {
+      skipped.push({
+        route,
+        reason:
+          'the snapshot has no <meta name="robots" content="index, follow">. ' +
+          'A public page served as noindex is not indexed by crawlers that do not run JS. ' +
+          'Check that src/utils/head.ts lifts the noindex from index.html at runtime.',
+      })
+      continue
+    }
     const file = join(ROOT, 'dist', route.slice(1), 'index.html')
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, html)
     console.log(`  ${route} -> ${join('dist', route.slice(1), 'index.html')}`)
   }
   await page.close()
+  return skipped
 }
 
 async function main() {
@@ -173,10 +197,16 @@ async function main() {
       args.push('--disable-dev-shm-usage')
     }
     const browser = await puppeteer.launch({ executablePath, args })
+    let skipped
     try {
-      await render(browser, origin)
+      skipped = await render(browser, origin)
     } finally {
       await browser.close()
+    }
+    // Reported here rather than thrown so one bad route does not take the
+    // other one's snapshot down with it; the build still exits 0.
+    for (const { route, reason } of skipped) {
+      console.warn(`\n[prerender] skipped ${route}: ${reason}\n`)
     }
   } finally {
     await new Promise((done) => server.httpServer.close(done))
