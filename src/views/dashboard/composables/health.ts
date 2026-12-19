@@ -17,7 +17,8 @@ export interface HealthSummary {
   fallbackRate: number
   retryCount: number
   guardrailCount: number
-  /** cache_requests 合计 / 请求合计；null = 无请求 */
+  /** prompt-cache 命中率 = 缓存读取 token 合计 ÷ 输入 token 合计(input 已含缓存读+写,
+   * 后端计费口径);null = 窗口无输入 token。与大屏/日志详情/套餐面板同口径 */
   cacheHitRate: number | null
   totalRequests: number
   /** 窗口样本 < HEALTH_MIN_SAMPLE:错误率/降级率不参与判档(熔断不受限),UI 提示样本不足 */
@@ -38,7 +39,8 @@ export interface HealthSummary {
  */
 export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number): HealthSummary {
   let totalRequests = 0
-  let cacheRequests = 0
+  let inputTokens = 0
+  let cacheReadTokens = 0
   let errorCount = 0
   let fallbackCount = 0
   let retryCount = 0
@@ -46,7 +48,8 @@ export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number)
 
   for (const d of daily) {
     totalRequests += d.count ?? 0
-    cacheRequests += d.cache_requests ?? 0
+    inputTokens += d.input_tokens ?? 0
+    cacheReadTokens += d.cache_read_tokens ?? 0
     errorCount += d.error_count_daily ?? 0
     fallbackCount += d.fallback_count_daily ?? 0
     retryCount += d.retry_count_daily ?? 0
@@ -54,7 +57,7 @@ export function summarizeHealth(daily: DailyTrend[], activeCircuitCount: number)
   }
 
   const errorRate = totalRequests > 0 ? errorCount / totalRequests : null
-  const cacheHitRate = totalRequests > 0 ? cacheRequests / totalRequests : null
+  const cacheHitRate = inputTokens > 0 ? cacheReadTokens / inputTokens : null
   const fallbackRate = totalRequests > 0 ? fallbackCount / totalRequests : 0
   const insufficient = totalRequests > 0 && totalRequests < HEALTH_MIN_SAMPLE
 

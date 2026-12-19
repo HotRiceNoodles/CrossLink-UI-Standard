@@ -245,7 +245,12 @@ const secondaryStats = computed(() => [
     display: ttftText.value,
     title: t('dashboard.kpi.hintTtft'),
   },
-  { key: 'cacheHit', label: t('dashboard.kpi.cacheHit'), display: cacheHitText.value, title: '' },
+  {
+    key: 'cacheHit',
+    label: t('dashboard.kpi.cacheHit'),
+    display: cacheHitText.value,
+    title: t('dashboard.kpi.hintCacheHit'),
+  },
   {
     key: 'fallbacks',
     label: t('dashboard.kpi.fallbacks'),

@@ -182,6 +182,8 @@ export default {
       guardrails: '가드레일 트리거',
       activeKeys: '활성 키',
       hintActiveKeys: '최근 7일 사용됨 / 전체',
+      hintCacheHit:
+        '프롬프트 캐시 히트율 = 캐시 읽기 토큰 ÷ 입력 토큰 (입력에 캐시 읽기+쓰기 포함)',
       ttft: '첫 토큰 지연',
       hintTtft: 'Pro · 일평균',
     },

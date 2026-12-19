@@ -182,6 +182,7 @@ export default {
       guardrails: '护栏触发',
       activeKeys: '活跃密钥',
       hintActiveKeys: '近 7 天有调用 / 总数',
+      hintCacheHit: 'prompt-cache 命中率 = 缓存读取 token ÷ 输入 token（输入已含缓存读+写）',
       ttft: '首 Token 延迟',
       hintTtft: 'Pro · 日均值',
     },

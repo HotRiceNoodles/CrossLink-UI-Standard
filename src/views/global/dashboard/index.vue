@@ -79,7 +79,7 @@
           <div class="global-dashboard__stat-icon global-dashboard__stat-icon--green">
             <icon-sync />
           </div>
-          <div class="global-dashboard__stat-info">
+          <div class="global-dashboard__stat-info" :title="t('dashboard.kpi.hintCacheHit')">
             <span class="global-dashboard__stat-value">{{ cacheHitRate }}</span>
             <span class="global-dashboard__stat-label">
               {{ t('globalDashboard.statCacheHitRate') }}
@@ -161,10 +161,12 @@ const displayKeyCount = computed(
     usageStats.value.total_api_keys ?? orgs.value.reduce((sum, o) => sum + (o.key_count ?? 0), 0),
 )
 
+// prompt-cache 命中率 = 缓存读取 ÷ 输入 token(input 已含缓存读+写,后端计费口径),
+// 与运行大屏/工作台健康带/日志详情同口径
 const cacheHitRate = computed(() => {
-  const total = usageStats.value.total_requests
-  if (!total) return '—'
-  return `${(((usageStats.value.cache_requests ?? 0) / total) * 100).toFixed(1)}%`
+  const input = usageStats.value.input_tokens ?? 0
+  if (!input) return '—'
+  return `${(((usageStats.value.cache_read_tokens ?? 0) / input) * 100).toFixed(1)}%`
 })
 
 const currencySymbol = computed(() => {

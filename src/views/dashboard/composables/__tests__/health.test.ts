@@ -35,13 +35,14 @@ describe('summarizeHealth', () => {
       [
         day({
           count: 100,
-          cache_requests: 40,
+          input_tokens: 1000,
+          cache_read_tokens: 400,
           error_count_daily: 2,
           fallback_count_daily: 1,
           retry_count_daily: 3,
           guardrail_count_daily: 4,
         }),
-        day({ count: 50, cache_requests: 10, error_count_daily: 1 }),
+        day({ count: 50, input_tokens: 500, cache_read_tokens: 300, error_count_daily: 1 }),
       ],
       0,
     )
@@ -51,7 +52,8 @@ describe('summarizeHealth', () => {
     expect(summary.retryCount).toBe(3)
     expect(summary.guardrailCount).toBe(4)
     expect(summary.errorRate).toBeCloseTo(0.02)
-    expect(summary.cacheHitRate).toBeCloseTo(50 / 150)
+    // token 口径:读取 700 / 输入 1500
+    expect(summary.cacheHitRate).toBeCloseTo(700 / 1500)
     // 2% error rate → degraded
     expect(summary.level).toBe('degraded')
   })
@@ -122,13 +124,15 @@ describe('summarizeHealth', () => {
     expect(summary.cacheHitRate).toBeNull()
   })
 
-  it('distinguishes cacheHitRate 0 (requests but no cache hits) from null (no requests)', () => {
-    // requests exist, all cache_requests undefined → 0, not null
-    const hit0 = summarizeHealth([day({ count: 100 })], 0)
+  it('distinguishes cacheHitRate 0 (input tokens but no cache reads) from null (no input tokens)', () => {
+    // input tokens exist, cache reads undefined → 0, not null
+    const hit0 = summarizeHealth([day({ count: 100, input_tokens: 800 })], 0)
     expect(hit0.cacheHitRate).toBe(0)
-    // no requests at all → null
+    // no input tokens at all (empty window or legacy payload without token fields) → null
     const noData = summarizeHealth([day({ count: 0 })], 0)
     expect(noData.cacheHitRate).toBeNull()
+    const legacyPayload = summarizeHealth([day({ count: 100 })], 0)
+    expect(legacyPayload.cacheHitRate).toBeNull()
   })
 })
 

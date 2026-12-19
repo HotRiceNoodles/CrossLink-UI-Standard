@@ -184,6 +184,8 @@ export default {
       guardrails: 'Guardrail triggers',
       activeKeys: 'Active Keys',
       hintActiveKeys: 'Called in last 7 days / total',
+      hintCacheHit:
+        'Prompt-cache hit rate = cache-read tokens ÷ input tokens (input already folds cache read + write)',
       ttft: 'First Token Latency',
       hintTtft: 'Pro · daily average',
     },

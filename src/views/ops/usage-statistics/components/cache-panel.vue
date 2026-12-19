@@ -13,8 +13,9 @@
         <div class="rate-value">{{ promptCacheRate }}</div>
         <div class="rate-label">{{ t('usageStat.promptCache') }}</div>
         <div class="rate-sub">
-          {{ t('usageStat.cacheRequests') }}: {{ stats.cache_requests ?? 0 }} /
-          {{ stats.total_requests }}
+          {{ t('usageStat.cacheReadTokens') }}:
+          {{ (stats.cache_read_tokens ?? 0).toLocaleString() }} /
+          {{ (stats.input_tokens ?? 0).toLocaleString() }}
         </div>
       </div>
       <a-divider direction="vertical" style="height: 64px" />
@@ -87,8 +88,11 @@ function rate(hit: number | undefined, total: number): string {
   return `${(((hit ?? 0) / total) * 100).toFixed(1)}%`
 }
 
-// prompt-cache 命中率 = 命中请求数 / 总请求数
-const promptCacheRate = computed(() => rate(props.stats.cache_requests, props.stats.total_requests))
+// prompt-cache 命中率 = 缓存读取 ÷ 输入 token(input 已含缓存读+写,后端计费口径),
+// 与运行大屏/仪表盘健康带/日志详情同口径;命中请求数口径见 token 明细折叠区
+const promptCacheRate = computed(() =>
+  rate(props.stats.cache_read_tokens, props.stats.input_tokens ?? 0),
+)
 // 响应缓存命中率 = 网关 HIT 请求数 / 总请求数
 const respCacheRate = computed(() =>
   rate(props.stats.cache_hit_requests, props.stats.total_requests),
