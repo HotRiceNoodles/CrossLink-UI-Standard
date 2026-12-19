@@ -1,32 +1,27 @@
 <div align="center">
 
-# CrossLink
+<img src="img/crosslink.png" alt="CrossLink" width="100%">
 
-**منصة إدارة بوابة واجهات برمجة التطبيقات للنماذج اللغوية الكبيرة (LLM) على مستوى المؤسسات**
+**أي نموذج أجاب عن طلبك؟ وكم استغرق وكم كلّف؟**
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[English](README.md) · [简体中文](README_zh.md) · [العربية](README_ar.md)
 
-[English](README.md) | [中文](README_zh.md) | [العربية](#لماذا-crosslink)
+[**البدء السريع ↓**](#start) · [GitHub Issues](https://github.com/HotRiceNoodles/CrossLink-UI-Standard/issues) · [Apache 2.0](LICENSE)
 
 </div>
 
----
+هذه واجهة الويب لـ[بوابة CrossLink](https://github.com/HotRiceNoodles/CrossLink). اربط المزوّدين واضبط التوجيه وتتبّع الطلب من التجربة الأولى حتى احتساب التكلفة.
 
-CrossLink عبارة عن بوابة واجهات برمجة تطبيقات (API Gateway) جاهزة للإنتاج، مصممة للفرق التي تحتاج إلى وصول موحّد إلى مزوّدي خدمات النماذج اللغوية الكبيرة المتعددين. توفر توجيهًا ذكيًا للطلبات، ومراقبة في الوقت الفعلي، وتحكمًا دقيقًا في الصلاحيات، وذلك من خلال لوحة إدارة سهلة الاستخدام.
+## تتبّع طلبًا واحدًا
 
-**يحتوي هذا المستودع على لوحة التحكم (الواجهة الأمامية).** أما خدمة الواجهة الخلفية فتتوفر في [CrossLink](https://github.com/HotRiceNoodles/CrossLink).
+| السؤال                | أين تجد الإجابة؟                                                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| ما الإصدار المستخدم؟  | يعرض **دليل النماذج** الأسماء والإصدارات والوسوم ومراحل دورة الحياة.                                                                                                           |
+| هل يناسبني النموذج؟   | جرّب المحادثة والصور وتحويل النص إلى كلام ونسخ الصوت والفيديو وResponses في **Playground**. أعد المحاولة بعد التوقف أو ولّد إجابة أخرى وراجع تكلفتها.                          |
+| لماذا تغيّرت النتيجة؟ | تعرض **سجلات الطلبات** النموذج الفعلي وحالة التخزين المؤقت. ويبيّن تقرير المعاملات غير المعروفة عدد مرات تمرير الحقول أو حذفها أثناء تحويل البروتوكول أو رفضها لدى المزوّد.    |
+| ما مصدر التكلفة؟      | تجمع **إحصاءات الاستخدام** الطلبات والأخطاء والرموز والتكلفة حسب معرّف الجلسة. عند توفر بيانات الحوكمة يمكنك توزيع النفقات حسب المشروع أو التطبيق أو مركز التكلفة أو المستخدم. |
 
-## لماذا CrossLink؟
-
-إدارة واجهات برمجة تطبيقات النماذج اللغوية الكبيرة المتعددة أمر مزعج: مزوّدون مختلفون، ونماذج تسعير مختلفة، وأنماط أعطال مختلفة. يحل CrossLink هذه المشكلة بالوقوف بين تطبيقاتك ومزوّدي النماذج، مانحًا إياك نقطة وصول واحدة متسقة مع:
-
-- **توجيه ذكي** يرسل الطلبات إلى أفضل نموذج بناءً على التكلفة أو زمن الاستجابة أو أوزان مخصصة
-- **تجاوز تلقائي للأعطال** (Failover) حتى لا يلاحظ مستخدموك أي انقطاع
-- **تتبع التكاليف في الوقت الفعلي** عبر جميع المزوّدين والنماذج
-- **تحكم في الوصول على مستوى الرموز** مع حدود للميزانية وتقييد لمعدل الطلبات
+> **تجربتك الأولى** — اربط مزوّدًا واضبط تعيين النموذج ثم ابدأ محادثة بالبث في Playground. افتح أحدث سجل وقارن النموذج المطلوب بالنموذج الذي أجاب.
 
 ## ✨ المزايا البارزة
 
@@ -85,33 +80,23 @@ CrossLink عبارة عن بوابة واجهات برمجة تطبيقات (API
 
 أعضاء وأدوار ومؤسسات مع صلاحيات دقيقة. تُضبط عناصر القوائم ووصول الـ API معًا حسب الصلاحية، فيرى كل دور ما يخصه فقط.
 
-### ملعب التجارب (Playground)
-
-اختبر النماذج واستراتيجيات التوجيه والأوامر مباشرة من لوحة التحكم مع استجابات فورية (Streaming) — دون الحاجة إلى curl.
-
 ### شاشة العمليات
 
 عرض عمليات بشاشة كبيرة لمراقبة مركز التحكم (NOC) أو الشاشات الجدارية لبوابتك في الوقت الفعلي.
 
-### الإصدارات
-
-| القدرة                                               | Community | Pro | Enterprise |
-| ---------------------------------------------------- | :-------: | :-: | :--------: |
-| التوجيه، المفاتيح، لوحة التحكم، السجلات، MCP، الملعب |    ✅     | ✅  |     ✅     |
-| السلامة، حارس السلوك، قوالب الأوامر                  |     —     | ✅  |     ✅     |
-| الأعضاء / الأدوار / المؤسسات (RBAC)                  |     —     |  —  |     ✅     |
-
 ## 🛠 التقنيات المستخدمة
 
-| الطبقة              | الاختيار                                                                        |
-| ------------------- | ------------------------------------------------------------------------------- |
-| **الإطار**          | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/) |
-| **البناء**          | [Vite 6](https://vitejs.dev/)                                                   |
-| **واجهة المستخدم**  | [Arco Design Vue](https://arco.design/vue)                                      |
-| **إدارة الحالة**    | [Pinia](https://pinia.vuejs.org/)                                               |
-| **الرسوم البيانية** | [ECharts 5](https://echarts.apache.org/)                                        |
-| **التدويل**         | [vue-i18n](https://vue-i18n.intlify.dev/) — English، 简体中文، 한국어، العربية  |
-| **الاختبارات**      | [Vitest](https://vitest.dev/) + happy-dom                                       |
+| الطبقة              | الاختيار                                                                                                        |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **الإطار**          | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/)                                 |
+| **البناء**          | [Vite 6](https://vitejs.dev/)                                                                                   |
+| **واجهة المستخدم**  | [Arco Design Vue](https://arco.design/vue)                                                                      |
+| **إدارة الحالة**    | [Pinia](https://pinia.vuejs.org/)                                                                               |
+| **الرسوم البيانية** | [ECharts 5](https://echarts.apache.org/)                                                                        |
+| **التدويل**         | [vue-i18n](https://vue-i18n.intlify.dev/) — 简体中文 · English · 日本語 · 한국어 · Deutsch · Français · العربية |
+| **الاختبارات**      | [Vitest](https://vitest.dev/) + happy-dom                                                                       |
+
+<a id="start"></a>
 
 ## 🚀 البدء السريع
 
@@ -125,8 +110,8 @@ CrossLink عبارة عن بوابة واجهات برمجة تطبيقات (API
 
 ```bash
 # استنساخ المستودع
-git clone https://github.com/HotRiceNoodles/CrossLinkweb.git
-cd CrossLinkweb
+git clone https://github.com/HotRiceNoodles/CrossLink-UI-Standard.git
+cd CrossLink-UI-Standard
 
 # تثبيت الاعتماديات
 pnpm install
@@ -166,7 +151,7 @@ src/
 ├── composables/      # Cross-page composables (CRUD, onboarding, playground streaming…)
 ├── hooks/            # UI hooks (useLoading, useVisible, etc.)
 ├── layout/           # Layout shells (sidebar, navbar, breadcrumbs)
-├── locale/           # i18n bundles (en-US, zh-CN, ko-KR, ar-EG)
+├── locale/           # i18n bundles (en-US, zh-CN, ko-KR, ar-EG, ja-JP, de-DE, fr-FR)
 ├── logger/           # Frontend logging module
 ├── router/           # Route definitions & guards (permission / tier gating)
 ├── store/            # Pinia state management
@@ -192,15 +177,6 @@ src/
     ├── pat/          # Personal access tokens
     └── login/        # Authentication
 ```
-
-## 🧭 خارطة الطريق
-
-- [ ] قواعد تنبيهات مخصصة
-- [ ] تنبيهات ميزانية التكاليف (بريد إلكتروني / Webhook)
-- [ ] دعم الوضع الداكن
-- [ ] نشر بنقرة واحدة عبر Docker Compose
-
-_لديك فكرة؟ [افتح مشكلة (Issue)](https://github.com/HotRiceNoodles/CrossLinkweb/issues) أو ابدأ نقاشًا!_
 
 ## 🤝 المساهمة
 

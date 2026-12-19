@@ -1,32 +1,27 @@
 <div align="center">
 
-# CrossLink
+<img src="img/crosslink.png" alt="CrossLink" width="100%">
 
-**Enterprise-grade LLM API Gateway Management Platform**
+**One gateway. Which model answered, how fast, and at what cost?**
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[English](README.md) · [简体中文](README_zh.md) · [العربية](README_ar.md)
 
-[English](#-overview) | [中文](README_zh.md) | [العربية](README_ar.md)
+[**Quick start ↓**](#start) · [GitHub Issues](https://github.com/HotRiceNoodles/CrossLink-UI-Standard/issues) · [Apache 2.0](LICENSE)
 
 </div>
 
----
+CrossLink is the web console for the [CrossLink gateway](https://github.com/HotRiceNoodles/CrossLink). Connect providers, set routing policies and follow a request from the Playground to the bill.
 
-CrossLink is a production-ready API gateway designed for teams that need unified access to multiple LLM providers. It provides intelligent routing, real-time observability, and fine-grained access control through an intuitive management dashboard.
+## Follow a request
 
-**This repository contains the web dashboard (frontend).** The backend service lives at [CrossLink](https://github.com/HotRiceNoodles/CrossLink).
+| What do you want to know?  | Where to look                                                                                                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Which version is live?     | **Model Catalog** shows display names, versions, tags and lifecycle stages from beta to retirement.                                                                     |
+| Can it handle my workload? | **Playground** supports chat, images, text to speech, transcription, video and Responses. Retry a stopped chat, regenerate an answer and check its cost.                |
+| Why did the output change? | **Request logs** show the serving model and cache hits. The unknown-parameter report counts fields forwarded, stripped during protocol conversion or rejected upstream. |
+| What drove the bill?       | **Usage** groups requests, errors, tokens and cost by session ID. With governance data, break down spend by project, application, cost center or user.                  |
 
-## Why CrossLink?
-
-Managing multiple LLM APIs is painful. Different providers, different pricing models, different failure modes. CrossLink solves this by sitting between your applications and LLM providers, giving you a single consistent API endpoint with:
-
-- **Smart routing** that sends requests to the best model based on cost, latency, or custom weights
-- **Automatic failover** so your users never see an outage
-- **Real-time cost tracking** across all providers and models
-- **Token-level access control** with budget limits and rate limiting
+> **Try it first** — Connect a provider, map a model and send a streaming chat in Playground. Open the latest request log and compare the requested model with the one that answered.
 
 ## ✨ Highlights
 
@@ -85,33 +80,23 @@ Register and inspect MCP (Model Context Protocol) servers — connectivity statu
 
 Members, roles, and organizations with fine-grained permission bits. Menu entries and API access are both gated by permission, so each role sees exactly what it should.
 
-### Playground
-
-Test models, routing strategies, and prompts directly from the dashboard with streaming responses — no curl required.
-
 ### Operations Screen
 
 A large-screen operations view for NOC / wall-display monitoring of the gateway in real time.
 
-### Editions
-
-| Capability                                       | Community | Pro | Enterprise |
-| ------------------------------------------------ | :-------: | :-: | :--------: |
-| Routing, keys, dashboard, logs, MCP, playground  |    ✅     | ✅  |     ✅     |
-| Content safety, behavior guard, prompt templates |     —     | ✅  |     ✅     |
-| Members / roles / organizations (RBAC)           |     —     |  —  |     ✅     |
-
 ## 🛠 Tech Stack
 
-| Layer         | Choice                                                                          |
-| ------------- | ------------------------------------------------------------------------------- |
-| **Framework** | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/) |
-| **Build**     | [Vite 6](https://vitejs.dev/)                                                   |
-| **UI**        | [Arco Design Vue](https://arco.design/vue)                                      |
-| **State**     | [Pinia](https://pinia.vuejs.org/)                                               |
-| **Charts**    | [ECharts 5](https://echarts.apache.org/)                                        |
-| **i18n**      | [vue-i18n](https://vue-i18n.intlify.dev/) — English, 简体中文, 한국어, العربية  |
-| **Testing**   | [Vitest](https://vitest.dev/) + happy-dom                                       |
+| Layer         | Choice                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Framework** | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/)                                 |
+| **Build**     | [Vite 6](https://vitejs.dev/)                                                                                   |
+| **UI**        | [Arco Design Vue](https://arco.design/vue)                                                                      |
+| **State**     | [Pinia](https://pinia.vuejs.org/)                                                                               |
+| **Charts**    | [ECharts 5](https://echarts.apache.org/)                                                                        |
+| **i18n**      | [vue-i18n](https://vue-i18n.intlify.dev/) — 简体中文 · English · 日本語 · 한국어 · Deutsch · Français · العربية |
+| **Testing**   | [Vitest](https://vitest.dev/) + happy-dom                                                                       |
+
+<a id="start"></a>
 
 ## 🚀 Getting Started
 
@@ -125,8 +110,8 @@ A large-screen operations view for NOC / wall-display monitoring of the gateway 
 
 ```bash
 # Clone the repository
-git clone https://github.com/HotRiceNoodles/CrossLinkweb.git
-cd CrossLinkweb
+git clone https://github.com/HotRiceNoodles/CrossLink-UI-Standard.git
+cd CrossLink-UI-Standard
 
 # Install dependencies
 pnpm install
@@ -166,7 +151,7 @@ src/
 ├── composables/      # Cross-page composables (CRUD, onboarding, playground streaming…)
 ├── hooks/            # UI hooks (useLoading, useVisible, etc.)
 ├── layout/           # Layout shells (sidebar, navbar, breadcrumbs)
-├── locale/           # i18n bundles (en-US, zh-CN, ko-KR, ar-EG)
+├── locale/           # i18n bundles (en-US, zh-CN, ko-KR, ar-EG, ja-JP, de-DE, fr-FR)
 ├── logger/           # Frontend logging module
 ├── router/           # Route definitions & guards (permission / tier gating)
 ├── store/            # Pinia state management
@@ -192,15 +177,6 @@ src/
     ├── pat/          # Personal access tokens
     └── login/        # Authentication
 ```
-
-## 🧭 Roadmap
-
-- [ ] Custom alerting rules
-- [ ] Cost budget alerts (email/webhook)
-- [ ] Dark mode support
-- [ ] Docker Compose one-click deployment
-
-_Have an idea? [Open an issue](https://github.com/HotRiceNoodles/CrossLinkweb/issues) or start a discussion!_
 
 ## 🤝 Contributing
 

@@ -1,32 +1,27 @@
 <div align="center">
 
-# CrossLink
+<img src="img/crosslink.png" alt="CrossLink" width="100%">
 
-**企业级大模型 API 网关管理平台**
+**一次请求，哪个模型接了单？等了多久？花了多少钱？**
 
-[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Vue 3](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[English](README.md) · [简体中文](README_zh.md) · [العربية](README_ar.md)
 
-[English](README.md) | [中文](#-概述) | [العربية](README_ar.md)
+[**快速开始 ↓**](#start) · [GitHub Issues](https://github.com/HotRiceNoodles/CrossLink-UI-Standard/issues) · [Apache 2.0](LICENSE)
 
 </div>
 
----
+CrossLink 是 [CrossLink 网关](https://github.com/HotRiceNoodles/CrossLink) 的 Web 控制台。你可以在这里接入多家模型服务、配置路由，从第一次试聊一路追踪到费用明细。
 
-CrossLink 是一个面向企业用户的 LLM API 网关，为需要统一对接多家大模型供应商的团队而设计。它通过直观的管理后台，提供智能路由、实时可观测性和细粒度访问控制。
+## 跟着一次请求走
 
-**本仓库为管理后台（前端）。** 后端服务请移步 [CrossLink](https://github.com/HotRiceNoodles/CrossLink)。
+| 你想知道什么？               | 去哪里看？                                                                                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 同名模型，用的是哪个版本？   | 在**模型目录**查看展示名、版本、标签和生命周期，区分测试版、正式版和已弃用的模型。                                                       |
+| 模型能胜任我的任务吗？       | **Playground** 支持对话、图像、语音合成、语音转写、视频和 Responses。对话中断后可以重试，也可以重新生成回答，查看单条消息的费用。        |
+| 换了供应商，为什么结果变了？ | 在**请求日志**核对实际响应模型和缓存命中情况。未知参数统计还会列出哪些字段被透传、在协议转换时被移除，或遭上游拒绝，以及各自的出现次数。 |
+| 费用涨在哪里？               | 在**用量统计**按会话 ID 汇总请求数、错误数、Token 和费用。配置治理数据后，还能按项目、应用、成本中心或用户拆分支出。                     |
 
-## 为什么选择 CrossLink？
-
-管理多个大模型 API 是一件痛苦的事——不同的供应商、不同的计费方式、不同的故障模式。CrossLink 解决了这个问题：它位于你的应用和 LLM 供应商之间，为你提供一个统一的 API 入口，并带来以下能力：
-
-- **智能路由** — 根据成本、延迟或自定义权重，将请求发送到最优模型
-- **自动故障转移** — 供应商不可用时自动切换，用户无感知
-- **实时成本追踪** — 跨供应商、跨模型的费用一目了然
-- **令牌级访问控制** — 支持预算上限与速率限制
+> **第一次上手** — 接入供应商并配置模型映射，在 Playground 发起一次流式对话。打开最新的请求日志，对照请求模型和实际响应模型，再看看首个 Token 用了多久。
 
 ## ✨ 核心特性
 
@@ -85,33 +80,23 @@ CrossLink 是一个面向企业用户的 LLM API 网关，为需要统一对接�
 
 成员、角色与组织，配合细粒度权限位。菜单入口与 API 访问均按权限门控，每个角色只看到它该看到的。
 
-### 调试沙箱（Playground）
-
-在管理后台直接测试模型、路由策略与提示词，支持流式响应——无需 curl。
-
 ### 运维大屏
 
 面向 NOC / 大屏投放的实时运维视图，全屏监控网关运行状态。
 
-### 版本与定价
-
-| 能力                                    | Community | Pro | Enterprise |
-| --------------------------------------- | :-------: | :-: | :--------: |
-| 路由、密钥、仪表盘、日志、MCP、调试沙箱 |    ✅     | ✅  |     ✅     |
-| 内容安全、行为防护、提示词模板          |     —     | ✅  |     ✅     |
-| 成员 / 角色 / 组织（RBAC）              |     —     |  —  |     ✅     |
-
 ## 🛠 技术栈
 
-| 层级         | 选型                                                                            |
-| ------------ | ------------------------------------------------------------------------------- |
-| **框架**     | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/) |
-| **构建**     | [Vite 6](https://vitejs.dev/)                                                   |
-| **UI**       | [Arco Design Vue](https://arco.design/vue)                                      |
-| **状态管理** | [Pinia](https://pinia.vuejs.org/)                                               |
-| **图表**     | [ECharts 5](https://echarts.apache.org/)                                        |
-| **国际化**   | [vue-i18n](https://vue-i18n.intlify.dev/) — 简体中文、English、한국어、العربية  |
-| **测试**     | [Vitest](https://vitest.dev/) + happy-dom                                       |
+| 层级         | 选型                                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| **框架**     | [Vue 3](https://vuejs.org/) + [TypeScript 5.7](https://www.typescriptlang.org/)                                 |
+| **构建**     | [Vite 6](https://vitejs.dev/)                                                                                   |
+| **UI**       | [Arco Design Vue](https://arco.design/vue)                                                                      |
+| **状态管理** | [Pinia](https://pinia.vuejs.org/)                                                                               |
+| **图表**     | [ECharts 5](https://echarts.apache.org/)                                                                        |
+| **国际化**   | [vue-i18n](https://vue-i18n.intlify.dev/) — 简体中文 · English · 日本語 · 한국어 · Deutsch · Français · العربية |
+| **测试**     | [Vitest](https://vitest.dev/) + happy-dom                                                                       |
+
+<a id="start"></a>
 
 ## 🚀 快速开始
 
@@ -125,8 +110,8 @@ CrossLink 是一个面向企业用户的 LLM API 网关，为需要统一对接�
 
 ```bash
 # 克隆仓库
-git clone https://github.com/HotRiceNoodles/CrossLinkweb.git
-cd CrossLinkweb
+git clone https://github.com/HotRiceNoodles/CrossLink-UI-Standard.git
+cd CrossLink-UI-Standard
 
 # 安装依赖
 pnpm install
@@ -166,7 +151,7 @@ src/
 ├── composables/      # 跨页面组合式函数 (CRUD、引导向导、沙箱流式…)
 ├── hooks/            # UI 组合式函数 (useLoading, useVisible 等)
 ├── layout/           # 布局组件 (侧边栏, 导航栏, 面包屑)
-├── locale/           # 国际化语言包 (zh-CN, en-US, ko-KR, ar-EG)
+├── locale/           # 国际化语言包 (zh-CN, en-US, ko-KR, ar-EG, ja-JP, de-DE, fr-FR)
 ├── logger/           # 前端日志模块
 ├── router/           # 路由定义与守卫 (权限 / 版本门控)
 ├── store/            # Pinia 状态管理
@@ -192,15 +177,6 @@ src/
     ├── pat/          # 个人访问令牌
     └── login/        # 登录认证
 ```
-
-## 🧭 路线图
-
-- [ ] 自定义告警规则
-- [ ] 成本预算告警（邮件 / Webhook）
-- [ ] 深色模式
-- [ ] Docker Compose 一键部署
-
-_有想法？[提交 Issue](https://github.com/HotRiceNoodles/CrossLinkweb/issues) 或发起讨论！_
 
 ## 🤝 参与贡献
 
