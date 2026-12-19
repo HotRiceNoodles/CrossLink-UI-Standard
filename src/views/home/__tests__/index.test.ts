@@ -56,6 +56,19 @@ describe('home page calls to action', () => {
     expect(push).toHaveBeenCalledWith({ name: 'login', query: undefined })
   })
 
+  it('leaves a modified click to the browser so it opens in a new tab', async () => {
+    const wrapper = mountHome()
+    const login = wrapper.find('a[href="/login"]')
+    // Registered after the component's own listener, so it sees the final state.
+    let event: MouseEvent | undefined
+    login.element.addEventListener('click', (e) => {
+      event = e as MouseEvent
+    })
+    await login.trigger('click', { ctrlKey: true })
+    expect(event?.defaultPrevented).toBe(false)
+    expect(push).not.toHaveBeenCalled()
+  })
+
   it('links to the project repository', () => {
     const wrapper = mountHome()
     expect(wrapper.find('a[href="https://github.com/HotRiceNoodles/CrossLink"]').exists()).toBe(

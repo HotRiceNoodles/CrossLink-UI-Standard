@@ -10,7 +10,9 @@ const MARKER = 'data-prerendered'
  */
 export function useEntrance() {
   const animate = !document.body.hasAttribute(MARKER)
-  // Every page root calls this, so the marker is cleared after its first use.
+  // Called by the page root and by children that animate (capability-cards.vue).
+  // Every caller reads the marker during setup, i.e. before any onMounted runs,
+  // so they all agree; the first mounted caller then clears the marker.
   onMounted(() => document.body.removeAttribute(MARKER))
   return { animate }
 }

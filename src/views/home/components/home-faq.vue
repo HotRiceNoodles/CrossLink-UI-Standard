@@ -7,7 +7,13 @@
       <article v-for="key in ITEMS" :key="key" class="faq-item">
         <h3 class="faq-question">{{ t(`home.faq.items.${key}.q`) }}</h3>
         <p class="faq-answer">{{ t(`home.faq.items.${key}.a`) }}</p>
-        <a class="faq-more" :href="t(`home.faq.items.${key}.href`)" target="_blank" rel="noopener">
+        <a
+          class="faq-more"
+          :href="t(`home.faq.items.${key}.href`)"
+          :aria-label="`${t('home.faq.learnMore')}: ${t(`home.faq.items.${key}.q`)}`"
+          target="_blank"
+          rel="noopener"
+        >
           {{ t('home.faq.learnMore') }}
         </a>
       </article>

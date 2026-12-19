@@ -79,7 +79,11 @@ const loginLocation = computed(() => ({
 // Real links for crawlers, in-app navigation for people.
 const loginHref = computed(() => router.resolve(loginLocation.value).href)
 
+// Same rules as vue-router's RouterLink: let the browser handle modified
+// clicks (new tab / new window) instead of hijacking them into a push.
 function goLogin(event: MouseEvent) {
+  if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return
+  if (event.button !== 0 || event.defaultPrevented) return
   event.preventDefault()
   void router.push(loginLocation.value)
 }

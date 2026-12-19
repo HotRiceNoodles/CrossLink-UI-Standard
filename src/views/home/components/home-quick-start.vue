@@ -4,7 +4,7 @@
       <h2 class="section-title">{{ t('home.quickStart.title') }}</h2>
       <p class="section-subtitle">{{ t('home.quickStart.subtitle') }}</p>
     </div>
-    <pre class="quick-start-code"><code>{{ commands }}</code></pre>
+    <pre class="quick-start-code"><code class="language-bash">{{ commands }}</code></pre>
     <p class="quick-start-note">{{ t('home.quickStart.prerequisite') }}</p>
     <div class="quick-start-links">
       <a :href="t('home.quickStart.quickStartUrl')" target="_blank" rel="noopener">
@@ -71,6 +71,9 @@ const commands = [
   line-height: 1.8;
   color: var(--color-text-1);
   white-space: pre;
+  // Shell commands always read left to right, whatever the page direction.
+  direction: ltr;
+  text-align: left;
 }
 
 .quick-start-note {
@@ -101,6 +104,12 @@ const commands = [
   .quick-start {
     padding-inline-start: 20px;
     padding-inline-end: 20px;
+  }
+
+  // The longest command does not fit a phone screen: wrap it instead of
+  // forcing a horizontal scroll inside the block.
+  .quick-start-code {
+    white-space: pre-wrap;
   }
 }
 </style>
