@@ -11,5 +11,12 @@ declare module 'vue-router' {
     requiresPlatformAdmin?: boolean
     requiredPermission?: string
     hideInMenu?: boolean
+    /** Public pages: i18n keys for <head>. Routes without it are noindex. */
+    head?: {
+      title: string
+      description: string
+      /** Canonical path with a trailing slash, matching what nginx serves. */
+      canonicalPath?: string
+    }
   }
 }
