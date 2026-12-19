@@ -25,10 +25,10 @@
           :class="{ 'cl-fade-up': animate }"
           :style="animate ? { animationDelay: '0.24s' } : undefined"
         >
-          <a-button type="primary" size="large" @click="goLogin">
+          <a-button type="primary" size="large" :href="loginHref" @click="goLogin">
             {{ t('home.cta.primary') }}
           </a-button>
-          <a-button size="large" @click="openRepo">
+          <a-button size="large" :href="WEB_REPO" target="_blank" rel="noopener">
             {{ t('home.cta.github') }}
           </a-button>
         </div>
@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import HomeHeader from './components/home-header.vue'
@@ -62,13 +63,19 @@ const { animate } = useEntrance()
 
 const WEB_REPO = 'https://github.com/HotRiceNoodles/CrossLink'
 
-function goLogin() {
-  const redirect = typeof route.query.redirect === 'string' ? route.query.redirect : undefined
-  void router.push({ name: 'login', query: redirect ? { redirect } : undefined })
-}
+const redirect = computed(() =>
+  typeof route.query.redirect === 'string' ? route.query.redirect : undefined,
+)
+const loginLocation = computed(() => ({
+  name: 'login' as const,
+  query: redirect.value ? { redirect: redirect.value } : undefined,
+}))
+// Real links for crawlers, in-app navigation for people.
+const loginHref = computed(() => router.resolve(loginLocation.value).href)
 
-function openRepo() {
-  window.open(WEB_REPO, '_blank', 'noopener')
+function goLogin(event: MouseEvent) {
+  event.preventDefault()
+  void router.push(loginLocation.value)
 }
 </script>
 
