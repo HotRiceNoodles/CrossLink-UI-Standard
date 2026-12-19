@@ -176,13 +176,163 @@
             </div>
           </div>
         </template>
+
+        <!-- ===== TTS-specific params ===== -->
+        <template v-if="mode === 'tts'">
+          <!-- Voice -->
+          <div class="param-section">
+            <div class="param-label">{{ t('playground.ttsVoice') }}</div>
+            <a-select
+              :model-value="ttsParams.voice"
+              :placeholder="t('playground.ttsVoicePlaceholder')"
+              allow-create
+              @change="(v: string) => emit('ttsParamChange', 'voice', v || '')"
+            >
+              <a-option v-for="v in TTS_VOICES" :key="v" :value="v" :label="v" />
+            </a-select>
+          </div>
+
+          <!-- Speed -->
+          <div class="param-section">
+            <div class="param-label-row">
+              <span class="param-label">{{ t('playground.ttsSpeed') }}</span>
+              <a-input-number
+                :model-value="ttsParams.speed"
+                :min="0.25"
+                :max="4"
+                :step="0.05"
+                :precision="2"
+                size="mini"
+                style="width: 80px"
+                @change="(v: number) => emit('ttsParamChange', 'speed', v)"
+              />
+            </div>
+            <a-slider
+              :model-value="ttsParams.speed"
+              :min="0.25"
+              :max="4"
+              :step="0.05"
+              @change="(v: number) => emit('ttsParamChange', 'speed', v)"
+            />
+          </div>
+
+          <!-- Format -->
+          <div class="param-section">
+            <div class="param-label">{{ t('playground.ttsFormat') }}</div>
+            <a-select
+              :model-value="ttsParams.format"
+              @change="(v: string) => emit('ttsParamChange', 'format', v)"
+            >
+              <a-option v-for="f in TTS_FORMATS" :key="f" :value="f" :label="f.toUpperCase()" />
+            </a-select>
+          </div>
+        </template>
+
+        <!-- ===== STT-specific params ===== -->
+        <template v-if="mode === 'stt'">
+          <!-- Language hint -->
+          <div class="param-section">
+            <div class="param-label">{{ t('playground.sttLanguage') }}</div>
+            <a-input
+              :model-value="sttParams.language"
+              :placeholder="t('playground.sttLanguagePh')"
+              allow-clear
+              @input="(v: string) => emit('sttParamChange', 'language', v)"
+            />
+          </div>
+        </template>
+
+        <!-- ===== Video-specific params ===== -->
+        <template v-if="mode === 'video'">
+          <!-- Aspect ratio -->
+          <div class="param-section">
+            <div class="param-label">{{ t('playground.videoAspectRatio') }}</div>
+            <a-select
+              :model-value="videoParams.aspectRatio"
+              allow-clear
+              @change="(v: string) => emit('videoParamChange', 'aspectRatio', v || '')"
+            >
+              <a-option value="16:9" label="16 : 9" />
+              <a-option value="9:16" label="9 : 16" />
+              <a-option value="1:1" label="1 : 1" />
+            </a-select>
+          </div>
+
+          <!-- Duration -->
+          <div class="param-section">
+            <div class="param-label-row">
+              <span class="param-label">{{ t('playground.videoDuration') }}</span>
+              <a-input-number
+                :model-value="videoParams.duration"
+                :min="1"
+                :max="60"
+                :step="1"
+                size="mini"
+                style="width: 80px"
+                @change="(v: number) => emit('videoParamChange', 'duration', v)"
+              />
+            </div>
+          </div>
+        </template>
+
+        <!-- ===== Responses-specific params ===== -->
+        <template v-if="mode === 'responses'">
+          <!-- Instructions -->
+          <div class="param-section">
+            <div class="param-label" @click="instructionsExpanded = !instructionsExpanded">
+              {{ t('playground.respInstructions') }}
+              <icon-down v-if="!instructionsExpanded" class="expand-icon" />
+              <icon-up v-else class="expand-icon" />
+            </div>
+            <a-textarea
+              v-if="instructionsExpanded"
+              :model-value="respParams.instructions"
+              :placeholder="t('playground.respInstructionsPh')"
+              :auto-size="{ minRows: 3, maxRows: 8 }"
+              @input="(v: string) => emit('respParamChange', 'instructions', v)"
+            />
+            <div v-else-if="respParams.instructions" class="param-summary">
+              {{
+                respParams.instructions.slice(0, 60) +
+                (respParams.instructions.length > 60 ? '...' : '')
+              }}
+            </div>
+          </div>
+
+          <!-- Max output tokens -->
+          <div class="param-section">
+            <div class="param-label-row">
+              <span class="param-label">{{ t('playground.respMaxTokens') }}</span>
+              <a-input-number
+                :model-value="respParams.maxTokens"
+                :min="1"
+                :max="128000"
+                :step="1"
+                size="mini"
+                style="width: 100px"
+                @change="(v: number) => emit('respParamChange', 'maxTokens', v)"
+              />
+            </div>
+          </div>
+
+          <!-- Streaming toggle -->
+          <div class="param-section">
+            <div class="param-label-row">
+              <span class="param-label">{{ t('playground.streaming') }}</span>
+              <a-switch
+                :model-value="respParams.stream"
+                @change="(v: boolean) => emit('respParamChange', 'stream', v)"
+              />
+            </div>
+          </div>
+        </template>
       </div>
 
       <!-- Clear button -->
       <div class="panel-footer">
         <a-button long @click="emit('clear')">
           <template #icon><icon-delete /></template>
-          {{ mode === 'chat' ? t('playground.clearChat') : t('playground.clearImages') }}
+          {{ clearLabel }}
         </a-button>
       </div>
     </template>
@@ -190,7 +340,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { ProviderModel } from '@/types'
 
@@ -207,12 +357,37 @@ interface ImageParams {
   n: number
 }
 
-defineProps<{
-  mode: 'chat' | 'image'
+interface TTSParams {
+  voice: string
+  speed: number
+  format: string
+}
+
+interface STTParams {
+  language: string
+}
+
+interface VideoParams {
+  aspectRatio: string
+  duration: number
+}
+
+interface ResponsesParams {
+  instructions: string
+  maxTokens: number
+  stream: boolean
+}
+
+const props = defineProps<{
+  mode: 'chat' | 'image' | 'tts' | 'stt' | 'video' | 'responses'
   modelList: ProviderModel[]
   selectedModel: string
   chatParams: ChatParams
   imageParams: ImageParams
+  ttsParams: TTSParams
+  sttParams: STTParams
+  videoParams: VideoParams
+  respParams: ResponsesParams
   useStreaming: boolean
   collapsed: boolean
   streaming: boolean
@@ -225,10 +400,48 @@ const emit = defineEmits<{
   clear: []
   paramChange: [key: string, value: unknown]
   imageParamChange: [key: string, value: unknown]
+  ttsParamChange: [key: string, value: unknown]
+  sttParamChange: [key: string, value: unknown]
+  videoParamChange: [key: string, value: unknown]
+  respParamChange: [key: string, value: unknown]
 }>()
 
 const { t } = useI18n()
 const systemPromptExpanded = ref(false)
+const instructionsExpanded = ref(false)
+
+// 常见 OpenAI 系音色；自定义输入（allow-create）覆盖其它供应商
+const TTS_VOICES = [
+  'alloy',
+  'ash',
+  'ballad',
+  'coral',
+  'echo',
+  'fable',
+  'nova',
+  'onyx',
+  'sage',
+  'shimmer',
+  'verse',
+]
+const TTS_FORMATS = ['mp3', 'wav', 'opus', 'aac', 'flac']
+
+const clearLabel = computed(() => {
+  switch (props.mode) {
+    case 'chat':
+      return t('playground.clearChat')
+    case 'image':
+      return t('playground.clearImages')
+    case 'tts':
+      return t('playground.clearTts')
+    case 'stt':
+      return t('playground.clearStt')
+    case 'video':
+      return t('playground.clearVideo')
+    default:
+      return t('playground.clearResponses')
+  }
+})
 
 function updateParam(key: string, value: unknown) {
   emit('paramChange', key, value)

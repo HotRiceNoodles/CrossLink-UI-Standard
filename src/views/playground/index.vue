@@ -46,6 +46,38 @@
               <icon-image class="tab-icon" />
               {{ t('playground.tabImage') }}
             </div>
+            <div
+              class="tab-item"
+              :class="{ active: activeTab === 'tts' }"
+              @click="activeTab = 'tts'"
+            >
+              <icon-sound class="tab-icon" />
+              {{ t('playground.tabTts') }}
+            </div>
+            <div
+              class="tab-item"
+              :class="{ active: activeTab === 'stt' }"
+              @click="activeTab = 'stt'"
+            >
+              <icon-voice class="tab-icon" />
+              {{ t('playground.tabStt') }}
+            </div>
+            <div
+              class="tab-item"
+              :class="{ active: activeTab === 'video' }"
+              @click="activeTab = 'video'"
+            >
+              <icon-video-camera class="tab-icon" />
+              {{ t('playground.tabVideo') }}
+            </div>
+            <div
+              class="tab-item"
+              :class="{ active: activeTab === 'responses' }"
+              @click="activeTab = 'responses'"
+            >
+              <icon-experiment class="tab-icon" />
+              {{ t('playground.tabResponses') }}
+            </div>
           </div>
         </div>
 
@@ -106,6 +138,42 @@
             :image-params="imageParams"
           />
         </div>
+
+        <!-- TTS tab -->
+        <div v-if="activeTab === 'tts'" class="tts-area">
+          <tts-playground
+            ref="ttsPlaygroundRef"
+            :selected-model="selectedModel"
+            :tts-params="ttsParams"
+          />
+        </div>
+
+        <!-- STT tab -->
+        <div v-if="activeTab === 'stt'" class="stt-area">
+          <stt-playground
+            ref="sttPlaygroundRef"
+            :selected-model="selectedModel"
+            :stt-params="sttParams"
+          />
+        </div>
+
+        <!-- Video tab -->
+        <div v-if="activeTab === 'video'" class="video-area">
+          <video-playground
+            ref="videoPlaygroundRef"
+            :selected-model="selectedModel"
+            :video-params="videoParams"
+          />
+        </div>
+
+        <!-- Responses tab -->
+        <div v-if="activeTab === 'responses'" class="responses-area">
+          <responses-playground
+            ref="responsesPlaygroundRef"
+            :selected-model="selectedModel"
+            :resp-params="respParams"
+          />
+        </div>
       </div>
 
       <!-- Parameter panel -->
@@ -115,6 +183,10 @@
         :selected-model="selectedModel"
         :chat-params="params"
         :image-params="imageParams"
+        :tts-params="ttsParams"
+        :stt-params="sttParams"
+        :video-params="videoParams"
+        :resp-params="respParams"
         :use-streaming="useStreaming"
         :collapsed="panelCollapsed"
         :streaming="streaming || sending"
@@ -123,6 +195,10 @@
         @update:collapsed="panelCollapsed = $event"
         @param-change="handleParamChange"
         @image-param-change="handleImageParamChange"
+        @tts-param-change="handleTtsParamChange"
+        @stt-param-change="handleSttParamChange"
+        @video-param-change="handleVideoParamChange"
+        @resp-param-change="handleRespParamChange"
         @clear="handleClear"
       />
     </div>
@@ -150,11 +226,15 @@ import FallbackChain from './components/fallback-chain.vue'
 import ChatInput from './components/chat-input.vue'
 import ParameterPanel from './components/parameter-panel.vue'
 import ImagePlayground from './components/image-playground.vue'
+import TtsPlayground from './components/tts-playground.vue'
+import SttPlayground from './components/stt-playground.vue'
+import VideoPlayground from './components/video-playground.vue'
+import ResponsesPlayground from './components/responses-playground.vue'
 
 const { t } = useI18n()
 
 // Tab
-const activeTab = ref<'chat' | 'image'>('chat')
+const activeTab = ref<'chat' | 'image' | 'tts' | 'stt' | 'video' | 'responses'>('chat')
 
 // Models
 const modelList = ref<ProviderModel[]>([])
@@ -184,6 +264,31 @@ const imageParams = reactive({
   n: 1,
 })
 
+// TTS parameters
+const ttsParams = reactive({
+  voice: 'alloy',
+  speed: 1,
+  format: 'mp3',
+})
+
+// STT parameters
+const sttParams = reactive({
+  language: '',
+})
+
+// Video parameters
+const videoParams = reactive({
+  aspectRatio: '16:9',
+  duration: 5,
+})
+
+// Responses parameters
+const respParams = reactive({
+  instructions: '',
+  maxTokens: 4096,
+  stream: true,
+})
+
 const useStreaming = ref(true)
 const panelCollapsed = ref(false)
 
@@ -202,6 +307,10 @@ const {
 // Refs
 const messagesContainer = ref<HTMLElement>()
 const imagePlaygroundRef = ref()
+const ttsPlaygroundRef = ref()
+const sttPlaygroundRef = ref()
+const videoPlaygroundRef = ref()
+const responsesPlaygroundRef = ref()
 
 // Session persistence: restore last chat session (messages / usages / params /
 // model choice) from localStorage, re-save on change (debounced).
@@ -239,10 +348,18 @@ onMounted(async () => {
 })
 
 // Modality 过滤与后端网关同口径（router.FilterRoutesByModality：'' = 未分类、
-// 端点无关，两个 Tab 都保留；显式值只出现在匹配能力的 Tab）。此前 image Tab
+// 端点无关，所有 Tab 都保留；显式值只出现在匹配能力的 Tab）。此前 image Tab
 // 共用全量列表，选中纯 chat 模型点生成必报 no image provider available。
+const TAB_MODALITY: Record<typeof activeTab.value, string> = {
+  chat: 'text',
+  image: 'image',
+  tts: 'audio_speech',
+  stt: 'audio_transcription',
+  video: 'video',
+  responses: 'text',
+}
 const tabModelList = computed(() => {
-  const want = activeTab.value === 'image' ? 'image' : 'text'
+  const want = TAB_MODALITY[activeTab.value]
   return modelList.value.filter((m) => !m.modality || m.modality === want)
 })
 
@@ -480,6 +597,14 @@ function handleClear() {
     errorMessage.value = ''
     Object.keys(messageUsages).forEach((k) => delete messageUsages[Number(k)])
     clearSession()
+  } else if (activeTab.value === 'tts') {
+    ttsPlaygroundRef.value?.clear()
+  } else if (activeTab.value === 'stt') {
+    sttPlaygroundRef.value?.clear()
+  } else if (activeTab.value === 'video') {
+    videoPlaygroundRef.value?.clear()
+  } else if (activeTab.value === 'responses') {
+    responsesPlaygroundRef.value?.clear()
   }
   // Image playground handles its own clear via ref if needed
 }
@@ -493,6 +618,30 @@ function handleParamChange(key: string, value: unknown) {
 function handleImageParamChange(key: string, value: unknown) {
   if (key in imageParams) {
     ;(imageParams as Record<string, unknown>)[key] = value
+  }
+}
+
+function handleTtsParamChange(key: string, value: unknown) {
+  if (key in ttsParams) {
+    ;(ttsParams as Record<string, unknown>)[key] = value
+  }
+}
+
+function handleSttParamChange(key: string, value: unknown) {
+  if (key in sttParams) {
+    ;(sttParams as Record<string, unknown>)[key] = value
+  }
+}
+
+function handleVideoParamChange(key: string, value: unknown) {
+  if (key in videoParams) {
+    ;(videoParams as Record<string, unknown>)[key] = value
+  }
+}
+
+function handleRespParamChange(key: string, value: unknown) {
+  if (key in respParams) {
+    ;(respParams as Record<string, unknown>)[key] = value
   }
 }
 </script>
@@ -628,8 +777,12 @@ function handleImageParamChange(key: string, value: unknown) {
   margin-top: 4px;
 }
 
-// Image area
-.image-area {
+// Image / TTS / STT / Video / Responses areas share the same layout
+.image-area,
+.tts-area,
+.stt-area,
+.video-area,
+.responses-area {
   flex: 1;
   overflow-y: auto;
   padding: 16px 20px;

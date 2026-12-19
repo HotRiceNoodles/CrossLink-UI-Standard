@@ -108,3 +108,120 @@ export interface ImageGenerationBatch {
   provider: string
   cost: number
 }
+
+// --- Text-to-Speech ---
+
+/** Request payload for the Playground TTS API */
+export interface PlaygroundTTSRequest {
+  model: string
+  input: string
+  voice: string
+  response_format?: string
+  speed?: number
+}
+
+/** Response from the Playground TTS API */
+export interface PlaygroundTTSResponse {
+  /** data:<content-type>;base64,... — ready to feed an <audio> element */
+  audio: string
+  content_type: string
+  model: string
+  provider: string
+  cost: number
+}
+
+/** A synthesized audio clip (in-session history) */
+export interface PlaygroundTTSEntry {
+  id: number
+  input: string
+  audio: string
+  model: string
+  provider: string
+  cost: number
+}
+
+// --- Speech-to-Text ---
+
+/** Extra options for the Playground transcription API */
+export interface PlaygroundSTTOptions {
+  /** BCP-47 hint, e.g. 'zh' / 'en'; empty = provider auto-detect */
+  language?: string
+  /** true = translate to English instead of transcribing the source language */
+  translate?: boolean
+}
+
+/** Response from the Playground transcribe/translate API */
+export interface PlaygroundSTTResponse {
+  text: string
+  language?: string
+  duration?: number
+  segments?: unknown[]
+  model: string
+  provider: string
+  cost: number
+}
+
+// --- Video generation (async task) ---
+
+/** Request payload for the Playground video API */
+export interface PlaygroundVideoRequest {
+  model: string
+  prompt: string
+  aspect_ratio?: string
+  duration?: number
+  /** base64 (no data: prefix), decoded size ≤ 10 MB */
+  reference_image?: string
+}
+
+/** 上游视频任务（域内状态机：pending → processing → completed | failed） */
+export interface PlaygroundVideoTask {
+  task_id: string
+  status: string
+  video_url?: string
+  thumbnail_url?: string
+  error?: string
+  usage?: {
+    duration_seconds?: number
+    resolution?: string
+    cost?: number
+  }
+  model?: string
+  provider_name?: string
+}
+
+// --- OpenAI Responses API ---
+
+/** Request payload for the Playground Responses API */
+export interface PlaygroundResponsesRequest {
+  model: string
+  input: string
+  instructions?: string
+  max_output_tokens?: number
+  temperature?: number
+  top_p?: number
+  stream?: boolean
+}
+
+/**
+ * 上游 Responses 响应的宽松形状（3A 原样透传 / 3B 翻译，字段大体同构）。
+ * 非流式响应体是上游 JSON 原文，无 {data:...} 信封。
+ */
+export interface PlaygroundResponsesLike {
+  id?: string
+  usage?: {
+    input_tokens?: number
+    output_tokens?: number
+  }
+  output?: Array<{
+    type?: string
+    content?: Array<{ type?: string; text?: string }>
+  }>
+}
+
+/** 一条 Responses 交互记录（会话内） */
+export interface PlaygroundResponsesEntry {
+  id: number
+  input: string
+  output: string
+  usage?: { input?: number; output?: number }
+}
