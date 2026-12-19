@@ -85,9 +85,20 @@ function applyRouteHead(router: Router): void {
  * Keeps `<head>` in sync with the current route and locale.
  * Static, origin-independent facts live in index.html; everything here depends
  * on the route or on the deployment's domain.
+ *
+ * @returns Unsubscribe: stops the locale watcher and removes the router hook.
  */
-export function installHead(router: Router): void {
-  router.afterEach(() => applyRouteHead(router))
-  watch(i18n.global.locale, () => applyRouteHead(router))
-  void router.isReady().then(() => applyRouteHead(router))
+export function installHead(router: Router): () => void {
+  const removeAfterEach = router.afterEach(() => applyRouteHead(router))
+  const stopLocaleWatch = watch(i18n.global.locale, () => applyRouteHead(router))
+  // The initial navigation's outcome is reported by the router itself; a
+  // rejected `isReady` must not surface as an unhandled rejection here.
+  void router
+    .isReady()
+    .then(() => applyRouteHead(router))
+    .catch(() => {})
+  return () => {
+    stopLocaleWatch()
+    removeAfterEach()
+  }
 }
