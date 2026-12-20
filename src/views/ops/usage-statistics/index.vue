@@ -236,12 +236,14 @@ import UsageTrendChart from './components/usage-trend-chart.vue'
 import DistributionTable from './components/distribution-table.vue'
 import RoutingPanel from './components/routing-panel.vue'
 import { useUsageData } from './composables/use-usage-data'
+import { useUserStore } from '@/store'
 import type { Provider, APIKey, Team, UsageQuery } from '@/types'
 
 defineOptions({ name: 'UsageStatistics' })
 
 const { t } = useI18n()
 const route = useRoute()
+const userStore = useUserStore()
 const {
   range,
   days,
