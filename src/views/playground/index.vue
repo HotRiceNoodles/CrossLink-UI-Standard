@@ -116,11 +116,10 @@
                 {{ t('playground.retry') }}
               </a-button>
             </div>
-            <!-- 全链失败：逐行尝试仍可诊断（谁失败/谁被跳过） -->
-            <!-- usePlaygroundStream 对模板暴露的是深只读视图；fallback-chain 只读不写，但其 prop 声明为可变类型，
-                 这里是只读→可变的收窄断言（不改运行时）。更干净的做法是把 fallback-chain 的 prop 改成 DeepReadonly。 -->
+            <!-- 全链失败：逐行尝试仍可诊断（谁失败/谁被跳过）。stream composable 暴露的是深只读视图，
+                 fallback-chain 的 prop 同为只读，直接透传。 -->
             <div v-if="errorMessage && streamErrorFallback" class="error-fallback">
-              <fallback-chain :fallback="streamErrorFallback as PlaygroundFallback" />
+              <fallback-chain :fallback="streamErrorFallback" />
             </div>
           </div>
           <chat-input
