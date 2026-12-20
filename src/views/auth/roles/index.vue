@@ -166,6 +166,8 @@ const {
   formData,
   filter,
   pagination,
+  onPageChange,
+  onPageSizeChange,
   fetchData,
   applyFilter,
   resetFilter,

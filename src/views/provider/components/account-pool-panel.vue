@@ -155,8 +155,8 @@
               <div v-for="w in quotaWindows(record)" :key="w.key" class="quota-line">
                 <span class="quota-label">{{ w.label }}:</span>
                 <span class="mono">{{ w.requests }}</span>
-                <span v-if="w.ratio != null" class="muted">
-                  ({{ (w.ratio * 100).toFixed(0) }}%)
+                <span v-if="w.usage_ratio != null" class="muted">
+                  ({{ (w.usage_ratio * 100).toFixed(0) }}%)
                 </span>
                 <span class="muted">reqs · {{ w.tokens }} tokens</span>
               </div>
@@ -373,7 +373,12 @@ function quotaWindows(record: ProviderAccount) {
 
 function quotaTooltip(record: ProviderAccount): string {
   return quotaWindows(record)
-    .map((w) => `${w.label}: ${w.requests} reqs / ${(w.ratio ?? 0) * 100}%`)
+    .map((w) => {
+      const ratio = w.usage_ratio
+      return ratio == null
+        ? `${w.label}: ${w.requests} reqs`
+        : `${w.label}: ${w.requests} reqs / ${(ratio * 100).toFixed(0)}%`
+    })
     .join('\n')
 }
 
