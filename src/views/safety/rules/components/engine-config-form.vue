@@ -13,7 +13,7 @@
             :model-value="getFieldValue(field.key)"
             :placeholder="field.placeholderKey ? t(field.placeholderKey) : undefined"
             allow-clear
-            @update:model-value="(v: string) => updateField(field.key, v)"
+            @update:model-value="updateField(field.key, $event)"
           />
         </a-form-item>
 
@@ -26,7 +26,7 @@
           <a-input-password
             :model-value="getFieldValue(field.key)"
             :placeholder="field.placeholderKey ? t(field.placeholderKey) : undefined"
-            @update:model-value="(v: string) => updateField(field.key, v)"
+            @update:model-value="updateField(field.key, $event)"
           />
         </a-form-item>
 
@@ -40,7 +40,7 @@
             :precision="field.precision"
             :placeholder="field.placeholderKey ? t(field.placeholderKey) : undefined"
             style="width: 100%"
-            @update:model-value="(v: number) => updateField(field.key, v)"
+            @update:model-value="updateField(field.key, $event)"
           />
           <template v-if="field.tooltipKey" #extra>
             <span style="color: var(--color-text-3); font-size: 12px">
@@ -53,7 +53,7 @@
         <a-form-item v-else-if="field.type === 'boolean'" :label="t(field.labelKey)">
           <a-switch
             :model-value="getFieldValue(field.key)"
-            @change="(v: boolean) => updateField(field.key, v)"
+            @change="updateField(field.key, $event)"
           />
           <template v-if="field.tooltipKey" #extra>
             <span style="color: var(--color-text-3); font-size: 12px">
@@ -68,7 +68,7 @@
             :model-value="getFieldValue(field.key)"
             :placeholder="field.placeholderKey ? t(field.placeholderKey) : undefined"
             style="width: 100%"
-            @update:model-value="(v: string) => updateField(field.key, v)"
+            @update:model-value="updateField(field.key, $event)"
           >
             <a-option
               v-for="opt in field.options"
@@ -87,7 +87,7 @@
             multiple
             allow-clear
             style="width: 100%"
-            @update:model-value="(v: string[]) => updateField(field.key, v)"
+            @update:model-value="updateField(field.key, $event)"
           >
             <a-option
               v-for="opt in field.options"
@@ -104,7 +104,7 @@
             :model-value="getFieldValue(field.key)"
             :placeholder="field.placeholderKey ? t(field.placeholderKey) : undefined"
             allow-clear
-            @update:model-value="(v: string[]) => updateField(field.key, v)"
+            @update:model-value="updateField(field.key, $event)"
           />
         </a-form-item>
       </template>
@@ -129,7 +129,8 @@ import { engineSchemaMap } from '../engine-schema'
 import type { GuardrailEngineType, ConfigFieldSchema } from '@/types'
 
 const props = defineProps<{
-  modelValue: Record<string, any>
+  /** 父级表单数据是 Partial<GuardrailRule>，config 可能尚未设置 */
+  modelValue?: Record<string, any>
   engineType: GuardrailEngineType
   disabled?: boolean
 }>()

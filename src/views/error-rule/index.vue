@@ -206,10 +206,13 @@
         </a-form-item>
 
         <a-form-item field="provider_type" :label="t('errorRule.formProviderType')">
+          <!-- a-select 的 modelValue 不接受 null（后端用 null 表示「全局」）；选项值均为字符串，
+               清空时组件发出 undefined，与原 v-model 的写回值一致 -->
           <a-select
-            v-model="formData.provider_type"
+            :model-value="formData.provider_type ?? undefined"
             :placeholder="t('errorRule.formProviderTypePlaceholder')"
             allow-clear
+            @update:model-value="formData.provider_type = $event as string | undefined"
           >
             <a-option
               v-for="a in adapterOptions"
@@ -293,7 +296,12 @@ const {
   handleDelete,
   onPageChange,
   onPageSizeChange,
-} = useCrud<ErrorRule, { match_field?: string; scope?: string; keyword: string }>({
+} = useCrud<
+  ErrorRule,
+  { match_field?: string; scope?: string; keyword: string },
+  number,
+  ErrorRule
+>({
   fetchApi: errorRuleApi.list,
   createApi: errorRuleApi.create,
   updateApi: errorRuleApi.update,
