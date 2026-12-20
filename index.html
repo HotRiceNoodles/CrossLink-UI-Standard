@@ -59,7 +59,13 @@
             'de-DE': ['de', 'ltr'],
             'fr-FR': ['fr', 'ltr'],
           }
-          var m = meta[localStorage.getItem('locale')]
+          var stored = localStorage.getItem('locale')
+          // Own-property check: `stored in meta` is also true for inherited
+          // names such as 'toString', which would set lang="undefined".
+          var m =
+            stored !== null && Object.prototype.hasOwnProperty.call(meta, stored)
+              ? meta[stored]
+              : null
           if (m) document.documentElement.lang = m[0]
           if (m) document.documentElement.dir = m[1]
         } catch (e) {
