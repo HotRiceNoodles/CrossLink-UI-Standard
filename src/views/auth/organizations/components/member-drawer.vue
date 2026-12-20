@@ -60,7 +60,7 @@
               :model-value="record.role"
               size="small"
               style="width: 120px"
-              @change="(val: string) => handleUpdateRole(record, val)"
+              @change="(val: unknown) => handleUpdateRole(record, val as string)"
             >
               <a-option value="owner" :label="t('auth.organizations.memberRoleOwner')" />
               <a-option value="admin" :label="t('auth.organizations.memberRoleAdmin')" />

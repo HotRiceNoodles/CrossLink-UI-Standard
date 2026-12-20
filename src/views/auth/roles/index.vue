@@ -117,7 +117,7 @@
       unmount-on-close
       :ok-loading="submitLoading"
       @cancel="handleDrawerClose"
-      @ok="handleDrawerSubmit"
+      @ok="() => handleDrawerSubmit()"
     >
       <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
         <a-form-item field="name" :label="t('auth.roles.tableName')">
@@ -150,7 +150,7 @@ import { Message, Modal } from '@arco-design/web-vue'
 import { useUserStore } from '@/store'
 import { roleApi } from '@/api/rbac'
 import { useCrud } from '@/composables/use-crud'
-import type { Role } from '@/types'
+import type { Role, RoleCreateRequest, RoleUpdateRequest } from '@/types'
 import PermissionEditor from './components/permission-editor.vue'
 
 const { t } = useI18n()
@@ -175,10 +175,11 @@ const {
   handleEdit,
   handleDrawerClose,
   handleDrawerSubmit,
-} = useCrud<Role, { keyword: string }>({
+} = useCrud<Role, { keyword: string }, number, unknown>({
   fetchApi: roleApi.list,
-  createApi: roleApi.create,
-  updateApi: roleApi.update,
+  // transformPayload above already narrows the form to each request's fields.
+  createApi: (data) => roleApi.create(data as RoleCreateRequest),
+  updateApi: (id, data) => roleApi.update(id, data as RoleUpdateRequest),
   idField: 'id',
   fetchErrorMsg: t('auth.roles.fetchFail'),
   defaultForm: () => ({

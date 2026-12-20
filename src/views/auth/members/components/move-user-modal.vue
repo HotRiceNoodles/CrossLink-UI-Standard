@@ -13,7 +13,8 @@
         {{ user?.display_name || user?.username }}
       </span>
     </div>
-    <a-form layout="vertical">
+    <!-- Layout-only form: no `field` items and no ref/validate/resetFields, so an empty model is fine. -->
+    <a-form :model="{}" layout="vertical">
       <a-form-item :label="t('auth.members.tableTeam')">
         <a-select
           v-model="selectedTeamId"
