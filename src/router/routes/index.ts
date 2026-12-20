@@ -59,10 +59,14 @@ function prefixRedirect(
 function prefixRouteNames(route: RouteRecordRaw, prefix: string): RouteRecordRaw {
   const name = route.name ? `${prefix}${String(route.name)}` : route.name
   if (hasChildren(route)) {
+    // Only routes that redirect get the key; writing `redirect: undefined`
+    // would contradict the discriminated union's `redirect?: never`.
+    const redirect =
+      route.redirect === undefined ? {} : { redirect: prefixRedirect(route.redirect, prefix) }
     return {
       ...route,
       name,
-      redirect: route.redirect === undefined ? undefined : prefixRedirect(route.redirect, prefix),
+      ...redirect,
       children: route.children.map((child) => prefixRouteNames(child, prefix)),
     }
   }
