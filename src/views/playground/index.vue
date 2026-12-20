@@ -116,7 +116,8 @@
                 {{ t('playground.retry') }}
               </a-button>
             </div>
-            <!-- 全链失败：逐行尝试仍可诊断（谁失败/谁被跳过） -->
+            <!-- 全链失败：逐行尝试仍可诊断（谁失败/谁被跳过）。stream composable 暴露的是深只读视图，
+                 fallback-chain 的 prop 同为只读，直接透传。 -->
             <div v-if="errorMessage && streamErrorFallback" class="error-fallback">
               <fallback-chain :fallback="streamErrorFallback" />
             </div>

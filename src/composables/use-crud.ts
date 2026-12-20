@@ -4,11 +4,21 @@ import { Message } from '@arco-design/web-vue'
 import { useLoading } from '@/hooks/loading'
 import { useVisible } from '@/hooks/visible'
 
-interface CrudOptions<T, F extends Record<string, unknown> = Record<string, unknown>> {
+/**
+ * `Id` is the key type the page's update/delete APIs take and `R` the data a
+ * create call resolves with. Both are inferred from the API functions passed
+ * in, so a page whose API takes numeric ids never has to accept string ids.
+ */
+interface CrudOptions<
+  T,
+  F extends Record<string, unknown> = Record<string, unknown>,
+  Id extends string | number = string | number,
+  R = Record<string, unknown>,
+> {
   fetchApi: () => Promise<{ data: T[] }>
-  createApi?: (data: Partial<T>) => Promise<{ data: Record<string, unknown> }>
-  updateApi?: (id: number | string, data: Partial<T>) => Promise<unknown>
-  deleteApi?: (id: number | string) => Promise<unknown>
+  createApi?: (data: Partial<T>) => Promise<{ data: R }>
+  updateApi?: (id: Id, data: Partial<T>) => Promise<unknown>
+  deleteApi?: (id: Id) => Promise<unknown>
   filterFn?: (item: T, filter: F) => boolean
   defaultForm?: () => Partial<T>
   createSuccessMsg?: string
@@ -18,10 +28,7 @@ interface CrudOptions<T, F extends Record<string, unknown> = Record<string, unkn
   deleteErrorMsg?: string
   idField?: keyof T & string
   /** Called after successful create. When provided, the composable skips auto hideDrawer. */
-  onCreated?: (
-    response: Record<string, unknown>,
-    fullResponse?: Record<string, unknown>,
-  ) => void | Promise<void>
+  onCreated?: (response: R, fullResponse?: { data: R }) => void | Promise<void>
   /** When true, filteredList reads filter directly instead of appliedFilter. */
   immediateFilter?: boolean
   /** Transform formData before sending to create/update API. */
@@ -34,17 +41,21 @@ interface CrudOptions<T, F extends Record<string, unknown> = Record<string, unkn
   errorCodeMap?: Record<string, string>
 }
 
+// `T extends object` on purpose: the item types are plain interfaces, which have
+// no implicit string index signature and so do not satisfy Record<string, unknown>.
 export function useCrud<
-  T extends Record<string, unknown>,
+  T extends object,
   F extends Record<string, unknown> = Record<string, unknown>,
->(options: CrudOptions<T, F>) {
+  Id extends string | number = string | number,
+  R = Record<string, unknown>,
+>(options: CrudOptions<T, F, Id, R>) {
   const { t } = useI18n()
   const { loading, setLoading } = useLoading()
   const { visible: drawerVisible, show: showDrawer, hide: hideDrawer } = useVisible()
 
   const list = ref<T[]>([]) as { value: T[] }
   const isEdit = ref(false)
-  const editingId = ref<number | string>()
+  const editingId = ref<Id>()
   const { loading: submitLoading, setLoading: setSubmitLoading } = useLoading()
   const formRef = ref()
 
@@ -122,7 +133,7 @@ export function useCrud<
 
   function handleEdit(record: T) {
     isEdit.value = true
-    editingId.value = record[idField] as number | string
+    editingId.value = (record as Record<string, unknown>)[idField] as Id
     resetForm()
     Object.assign(formData, { ...record })
     showDrawer()
@@ -143,7 +154,15 @@ export function useCrud<
     return e?.response?.data?.error || fallback
   }
 
-  async function handleDrawerSubmit(extra?: Partial<T>) {
+  /**
+   * Resolves with the created record after a successful create, else with undefined.
+   *
+   * Takes no argument on purpose. Drawers bind it to `@ok`, which passes the click
+   * event; when this function still accepted an "extra fields" object, that event
+   * was merged into the request body (`isTrusted: true` reached the API). No page
+   * ever passed extra fields, so the parameter is gone rather than ignored.
+   */
+  async function handleDrawerSubmit(): Promise<R | undefined> {
     try {
       await formRef.value?.validate()
     } catch {
@@ -152,7 +171,9 @@ export function useCrud<
 
     setSubmitLoading(true)
     try {
-      const raw = { ...formData, ...extra }
+      // A plain copy of the form; the cast only names what the spread produces
+      // (TypeScript cannot see through `Reactive<Partial<T>>` for a generic T).
+      const raw = { ...formData } as Partial<T>
       const payload = options.transformPayload ? options.transformPayload(raw, isEdit.value) : raw
       if (isEdit.value && editingId.value !== undefined && options.updateApi) {
         await options.updateApi(editingId.value, payload)
@@ -179,7 +200,7 @@ export function useCrud<
   }
 
   async function handleDelete(record: T) {
-    const id = record[idField] as number | string
+    const id = (record as Record<string, unknown>)[idField] as Id
     try {
       await options.deleteApi?.(id)
       Message.success(options.deleteSuccessMsg || t('common.deleteSuccess'))

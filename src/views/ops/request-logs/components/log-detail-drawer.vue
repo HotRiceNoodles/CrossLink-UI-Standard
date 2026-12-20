@@ -6,7 +6,8 @@
     @cancel="emit('update:visible', false)"
   >
     <template #title>
-      <div v-if="log" class="drawer-title-row">
+      <!-- 标题只在有列表行时渲染（沿用 log 判断）；viewLog = 详情 ?? 列表行，一并判断只为让类型收窄 -->
+      <div v-if="log && viewLog" class="drawer-title-row">
         <div class="drawer-title-left">
           <span class="drawer-request-id">{{ viewLog.request_id }}</span>
           <a-button size="mini" type="text" @click="handleCopy(viewLog.request_id)">

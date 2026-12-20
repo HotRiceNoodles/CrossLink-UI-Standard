@@ -5,7 +5,8 @@
       <p class="force-change-desc">{{ t('login.forceChangeDesc') }}</p>
     </div>
 
-    <a-alert v-if="errorMsg" type="danger" :closable="false" class="force-change-error">
+    <!-- type="error" is Arco's only error variant ("danger" has no style and rendered as bare text) -->
+    <a-alert v-if="errorMsg" type="error" :closable="false" class="force-change-error">
       {{ errorMsg }}
     </a-alert>
 

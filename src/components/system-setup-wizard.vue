@@ -24,7 +24,8 @@
 
       <!-- Step 1: timezone -->
       <div v-show="step === 0" class="wizard-panel">
-        <a-form layout="vertical">
+        <!-- 纯布局用表单：无 field、不走 validate/resetFields，model 只为满足 Arco 的必填类型 -->
+        <a-form :model="{}" layout="vertical">
           <a-form-item :label="t('setup.timezoneLabel')">
             <a-auto-complete
               v-model="form.timezone"
@@ -38,7 +39,8 @@
 
       <!-- Step 2: base url -->
       <div v-show="step === 1" class="wizard-panel">
-        <a-form layout="vertical">
+        <!-- 纯布局用表单：同上 -->
+        <a-form :model="{}" layout="vertical">
           <a-form-item :label="t('setup.baseUrlLabel')" validate-trigger="blur">
             <a-input
               v-model="form.base_url"
@@ -236,7 +238,9 @@ function resolveError(err: unknown): string {
     // 取消勾选后用户仍可完成向导
     encryption_key_ui_disabled: t('setup.errors.encryption_key_ui_disabled'),
   }
-  return map[code] || e.response?.data?.error || t('setup.errors.submitFail')
+  // 后端没带 error_code（undefined）时 map[undefined] 本就是 undefined，这里只是显式写出
+  const mapped = code === undefined ? undefined : map[code]
+  return mapped || e.response?.data?.error || t('setup.errors.submitFail')
 }
 
 async function submit() {

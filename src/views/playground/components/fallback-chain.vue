@@ -41,9 +41,12 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import type { DeepReadonly } from 'vue'
 import type { PlaygroundFallback } from '@/types'
 
-defineProps<{ fallback?: PlaygroundFallback | null }>()
+// The stream composable exposes a deeply read-only view and this component only
+// displays it, so the prop is read-only too and no caller has to cast.
+defineProps<{ fallback?: DeepReadonly<PlaygroundFallback> | null }>()
 
 const { t } = useI18n()
 </script>

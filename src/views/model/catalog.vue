@@ -85,7 +85,7 @@
           <a-table-column :title="t('catalog.colProviders')" :width="200" ellipsis tooltip>
             <template #cell="{ record }">
               <span v-if="record.providers?.length" class="mono">
-                {{ record.providers.map((p) => p.name).join(', ') }}
+                {{ record.providers.map((p: CatalogProviderRef) => p.name).join(', ') }}
               </span>
               <span v-else class="muted">-</span>
             </template>
@@ -213,7 +213,7 @@ import { modelCatalogApi } from '@/api/model'
 import { useUserStore } from '@/store'
 import { useLoading } from '@/hooks/loading'
 import EmptyState from '@/components/empty-state.vue'
-import type { ModelCatalogItem, ModelCatalogInput } from '@/types'
+import type { CatalogProviderRef, ModelCatalogItem, ModelCatalogInput } from '@/types'
 
 const { t } = useI18n()
 const userStore = useUserStore()

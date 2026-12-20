@@ -661,6 +661,7 @@ import type {
   GuardrailConfig,
   GuardrailTestResult,
   GuardrailEngineType,
+  GuardrailCreateRequest,
 } from '@/types'
 import { formatTime } from '@/utils/format'
 import EngineConfigEditor from './components/engine-config-editor.vue'
@@ -736,9 +737,10 @@ async function handleConfigChange(key: keyof GuardrailConfig) {
 }
 
 // Select 类配置项：后端只接受枚举值，清空（undefined）不发送请求
+// value 按 a-select 实际发出的类型接收（选项值均为字符串）
 function handleConfigSelect(
   key: 'stream_mode' | 'oversize_action' | 'engine_error_action',
-  value: string | number | boolean | undefined,
+  value: unknown,
 ) {
   if (value === undefined || value === null || value === '') {
     handleConfigClear(key)
@@ -792,9 +794,15 @@ const {
   handleDelete,
   onPageChange,
   onPageSizeChange,
-} = useCrud<GuardrailRule, { keyword?: string; type?: string; enabled?: string }>({
+} = useCrud<
+  GuardrailRule,
+  { keyword?: string; type?: string; enabled?: string },
+  number,
+  GuardrailRule
+>({
   fetchApi: guardrailApi.list,
-  createApi: guardrailApi.create,
+  // useCrud 以 Partial<GuardrailRule> 调用 createApi；提交时必填项已由表单校验/默认值保证
+  createApi: (data) => guardrailApi.create(data as GuardrailCreateRequest),
   updateApi: guardrailApi.update,
   deleteApi: guardrailApi.delete,
   idField: 'id',

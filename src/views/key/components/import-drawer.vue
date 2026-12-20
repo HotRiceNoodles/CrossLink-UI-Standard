@@ -13,7 +13,8 @@
   >
     <!-- Input step -->
     <template v-if="step === 'input'">
-      <a-form layout="vertical">
+      <!-- 纯布局用表单：a-form-item 均无 field，也不调用 validate/resetFields；model 只为满足 Arco 必填 prop -->
+      <a-form :model="{}" layout="vertical">
         <a-form-item>
           <a-alert type="info" :closable="false">{{ t('key.import.help') }}</a-alert>
         </a-form-item>

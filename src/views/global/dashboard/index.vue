@@ -145,6 +145,8 @@ const usageStats = ref<UsageStats>({
   total_tokens: 0,
   total_cost: 0,
   avg_latency_ms: 0,
+  // currencySymbol 把 '' 当作"尚未加载"，沿用默认符号 ¥（同 use-usage-data 的 EMPTY_STATS）
+  currency: '',
 })
 const dailyTrend = ref<DailyTrend[]>([])
 

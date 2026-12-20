@@ -337,16 +337,25 @@
               :field="v.name"
               :label="v.name + (v.required ? ' *' : '')"
             >
+              <!-- Each input binds one slot of the loosely typed previewVarValues record. -->
               <a-input-number
                 v-if="v.type === 'number'"
-                v-model="previewVarValues[v.name]"
+                :model-value="previewVarValues[v.name] as PreviewNumberValue"
                 :placeholder="String(v.default ?? '')"
+                @update:model-value="(val: number | undefined) => (previewVarValues[v.name] = val)"
               />
-              <a-switch v-else-if="v.type === 'bool'" v-model="previewVarValues[v.name]" />
+              <a-switch
+                v-else-if="v.type === 'bool'"
+                :model-value="previewVarValues[v.name] as PreviewSwitchValue"
+                @update:model-value="
+                  (val: string | number | boolean) => (previewVarValues[v.name] = val)
+                "
+              />
               <a-input
                 v-else
-                v-model="previewVarValues[v.name]"
+                :model-value="previewVarValues[v.name] as PreviewTextValue"
                 :placeholder="String(v.default ?? '')"
+                @update:model-value="(val: string) => (previewVarValues[v.name] = val)"
               />
               <div v-if="isReservedName(v.name)" class="var-warn">
                 {{ t('promptTemplate.warnReservedName') }}
@@ -453,7 +462,12 @@ const {
   handleDelete,
   onPageChange,
   onPageSizeChange,
-} = useCrud<PromptTemplate, { keyword?: string; target_format?: string; status?: string }>({
+} = useCrud<
+  PromptTemplate,
+  { keyword?: string; target_format?: string; status?: string },
+  number,
+  PromptTemplate
+>({
   fetchApi: templateApi.list,
   createApi: (data) => templateApi.create(data as PromptTemplateCreateRequest),
   updateApi: (id, data) => templateApi.update(id, data as Partial<PromptTemplateCreateRequest>),
@@ -596,6 +610,11 @@ const { loading: previewLoading, setLoading: setPreviewLoading } = useLoading(fa
 const previewVisible = ref(false)
 const previewTemplate = ref<PromptTemplate | null>(null)
 const previewVars = ref<TemplateVariableDef[]>([])
+// Slots of this record hold whatever each variable's default / input produced;
+// the three preview inputs cast their own slot to what their Arco component takes.
+type PreviewNumberValue = number | undefined
+type PreviewSwitchValue = string | number | boolean | undefined
+type PreviewTextValue = string | undefined
 const previewVarValues = reactive<Record<string, unknown>>({})
 const previewResult = ref<RenderedContext | null>(null)
 

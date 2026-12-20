@@ -31,7 +31,8 @@ export default mergeConfig(
         configureServer(server) {
           const SPA_ROUTES = ['/license', '/settings']
           server.middlewares.use((req, res, next) => {
-            if (req.url && SPA_ROUTES.some((r) => req.url === r || req.url.startsWith(r + '/'))) {
+            const url = req.url
+            if (url && SPA_ROUTES.some((r) => url === r || url.startsWith(r + '/'))) {
               req.url = '/index.html'
             }
             next()

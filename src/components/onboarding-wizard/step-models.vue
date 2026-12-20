@@ -89,6 +89,7 @@ import {
   categorizeModel,
   MANUAL_MODEL_PRESETS,
 } from '@/composables/use-onboarding-wizard'
+import type { ProbeModel } from '@/types'
 
 const { t } = useI18n()
 const w = inject(OnboardingWizardKey)!
@@ -107,8 +108,15 @@ const {
 } = w
 
 // 按 category 分组；只渲染有模型的分组，外加 other 兜底
-const groupedModels = computed(() => {
-  const buckets: Record<string, { id: string; owned_by?: string }[]> = {}
+// key 是 MODEL_CATEGORIES 的字面量再加上 'other'，所以用 string 而不是推断出的窄联合
+interface ModelGroup {
+  key: string
+  label: string
+  items: ProbeModel[]
+}
+
+const groupedModels = computed<ModelGroup[]>(() => {
+  const buckets: Record<string, ProbeModel[]> = {}
   for (const c of MODEL_CATEGORIES) buckets[c.key] = []
   buckets.other = []
   for (const m of probeModels.value) {
@@ -116,7 +124,7 @@ const groupedModels = computed(() => {
     ;(buckets[k] || (buckets[k] = [])).push(m)
   }
   return MODEL_CATEGORIES.filter((c) => (buckets[c.key] ?? []).length > 0)
-    .map((c) => ({ key: c.key, label: t(c.label), items: buckets[c.key] }))
+    .map((c): ModelGroup => ({ key: c.key, label: t(c.label), items: buckets[c.key] }))
     .concat(
       (buckets.other ?? []).length
         ? [{ key: 'other', label: t('onboarding.catOther'), items: buckets.other }]

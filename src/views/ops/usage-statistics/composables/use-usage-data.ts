@@ -17,7 +17,8 @@ const EMPTY_STATS: UsageStats = {
   total_tokens: 0,
   total_cost: 0,
   avg_latency_ms: 0,
-  cost_by_currency: {},
+  // getCurrencySymbol treats '' like a missing currency, so the panels keep their default symbol.
+  currency: '',
 }
 
 /**

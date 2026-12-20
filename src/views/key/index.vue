@@ -342,7 +342,7 @@
           <a-grid-item :span="12">
             <a-form-item field="max_budget" :label="t('key.budgetLimitLabel')">
               <a-input-number
-                v-model="formData.max_budget"
+                v-model="maxBudgetInput"
                 :min="0"
                 :precision="2"
                 :placeholder="t('key.budgetPlaceholder')"
@@ -407,12 +407,12 @@
             </a-select>
             <a-date-picker
               v-if="expirePreset === 'custom'"
-              v-model="formData.expires_at"
+              v-model="expiresAtPicker"
               class="expire-row__picker"
               show-time
               value-format="YYYY-MM-DD HH:mm:ss"
               format="YYYY-MM-DD HH:mm"
-              :disabled-date="(current: Date) => dayjs(current).isBefore(dayjs().startOf('day'))"
+              :disabled-date="(current?: Date) => dayjs(current).isBefore(dayjs().startOf('day'))"
               @change="onExpireDateChange"
             />
           </div>
@@ -483,7 +483,7 @@ import TransferModal from './components/transfer-modal.vue'
 import { formatTime } from '@/utils/format'
 import { getCurrencySymbol } from '@/utils/currency'
 import { copyToClipboard } from '@/utils/clipboard'
-import type { APIKey, KeyUsageSummary } from '@/types'
+import type { APIKey, KeyCreateRequest, KeyCreateResponse, KeyUsageSummary } from '@/types'
 
 const { t } = useI18n()
 const userStore = useUserStore()
@@ -538,9 +538,11 @@ const {
   hideDrawer,
   onPageChange,
   onPageSizeChange,
-} = useCrud<APIKey, { status?: number; keyword: string }>({
+} = useCrud<APIKey, { status?: number; keyword: string }, number, KeyCreateResponse>({
   fetchApi: keyApi.list,
-  createApi: keyApi.create,
+  // useCrud 的 createApi 入参按 Partial<APIKey> 声明；表单经 rules 校验后即 KeyCreateRequest
+  // （同 prompt-templates 的写法）。
+  createApi: (data) => keyApi.create(data as KeyCreateRequest),
   updateApi: keyApi.update,
   deleteApi: keyApi.delete,
   idField: 'id',
@@ -572,7 +574,7 @@ const {
   },
   onCreated: async (responseData) => {
     hideDrawer()
-    createdKey.value = (responseData as { key: string }).key
+    createdKey.value = responseData.key
     keyModalVisible.value = true
   },
   transformPayload: (raw, edit) => {
@@ -616,6 +618,25 @@ const formRules = {
   name: [{ required: true, message: t('key.nameRequired') }],
 }
 
+// a-input-number 的 modelValue 只接受 number | undefined，而 max_budget 沿用 API 的 number | null
+// （null = 不限预算，提交时需原样发出）。绑定层只做 null → undefined 的展示转换，写回仍落在
+// formData 原字段（:model="formData" 不变）。
+const maxBudgetInput = computed({
+  get: () => formData.max_budget ?? undefined,
+  set: (v: number | undefined) => {
+    formData.max_budget = v
+  },
+})
+
+// value-format 下 a-date-picker 发出格式化字符串、清空时为 undefined；字段类型是 string | null
+// （null = 永久）。同样只在绑定层转换。
+const expiresAtPicker = computed({
+  get: () => formData.expires_at ?? undefined,
+  set: (v: string | number | Date | undefined) => {
+    formData.expires_at = typeof v === 'string' ? v : undefined
+  },
+})
+
 // 过期时间：编辑态去除「永久」选项，因为后端 Update 用 *time.Time + nil 判定，
 // JSON null 与不传字段都无法清空已存在的过期时间，故编辑只能延长或自定义到未来。
 const expireOptions = computed(() => {
@@ -628,7 +649,15 @@ const expireOptions = computed(() => {
   return isEdit.value ? finite : [{ value: 'never', label: t('key.expireNever') }, ...finite]
 })
 
-function onExpirePresetChange(v: string | number | boolean | Record<string, unknown> | undefined) {
+function onExpirePresetChange(
+  v:
+    | string
+    | number
+    | boolean
+    | Record<string, unknown>
+    | (string | number | boolean | Record<string, unknown>)[]
+    | undefined,
+) {
   if (v === 'never' || v === '' || v === undefined) {
     formData.expires_at = null
     return

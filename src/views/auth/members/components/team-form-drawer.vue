@@ -39,13 +39,14 @@
         <a-grid-item :span="12">
           <a-form-item field="budget_limit" :label="t('key.budgetLimitLabel')">
             <a-input-number
-              :model-value="formData.budget_limit"
+              :model-value="formData.budget_limit ?? undefined"
               :min="0"
               :precision="2"
               :placeholder="t('key.budgetPlaceholder')"
               style="width: 100%"
               @update:model-value="
-                (val: number | undefined) => emit('updateField', 'budget_limit', val ?? null)
+                (val: unknown) =>
+                  emit('updateField', 'budget_limit', (val as number | undefined) ?? null)
               "
             />
           </a-form-item>
@@ -55,7 +56,9 @@
             <a-select
               :model-value="formData.budget_period"
               :placeholder="t('key.budgetPeriodPlaceholder')"
-              @update:model-value="(val: string) => emit('updateField', 'budget_period', val)"
+              @update:model-value="
+                (val: unknown) => emit('updateField', 'budget_period', val as string)
+              "
             >
               <a-option value="daily" :label="t('key.periodDaily')" />
               <a-option value="weekly" :label="t('key.periodWeekly')" />
@@ -74,7 +77,7 @@
               :placeholder="t('key.limitPlaceholder')"
               style="width: 100%"
               @update:model-value="
-                (val: number | undefined) => emit('updateField', 'tpm_limit', val ?? 0)
+                (val: unknown) => emit('updateField', 'tpm_limit', (val as number | undefined) ?? 0)
               "
             />
           </a-form-item>
@@ -87,7 +90,7 @@
               :placeholder="t('key.limitPlaceholder')"
               style="width: 100%"
               @update:model-value="
-                (val: number | undefined) => emit('updateField', 'rpm_limit', val ?? 0)
+                (val: unknown) => emit('updateField', 'rpm_limit', (val as number | undefined) ?? 0)
               "
             />
           </a-form-item>
@@ -97,7 +100,7 @@
       <a-form-item v-if="isEdit" field="status" :label="t('common.status')">
         <a-select
           :model-value="formData.status"
-          @update:model-value="(val: number) => emit('updateField', 'status', val)"
+          @update:model-value="(val: unknown) => emit('updateField', 'status', val as number)"
         >
           <a-option :value="1" :label="t('common.enabled')" />
           <a-option :value="0" :label="t('common.disabled')" />
@@ -110,14 +113,17 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { Team } from '@/types'
 
 const { t } = useI18n()
 
 const formRef = ref()
 
+// The team drawer edits a subset of Team; the parent (members/index.vue) owns
+// the reactive object, this component only reads it and emits field updates.
 defineProps<{
   visible: boolean
-  formData: Record<string, unknown>
+  formData: Partial<Team>
   isEdit: boolean
   submitLoading: boolean
 }>()
@@ -125,7 +131,8 @@ defineProps<{
 const emit = defineEmits<{
   close: []
   submit: []
-  updateField: [field: string, value: unknown]
+  /** A field update whose value type follows the field key. */
+  updateField: { [K in keyof Team]-?: [field: K, value: Team[K] | undefined] }[keyof Team]
 }>()
 
 const formRules = {

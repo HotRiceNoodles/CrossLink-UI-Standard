@@ -49,7 +49,8 @@ import type { GuardrailEngineType, ConfigEditorMode, ConfigFieldSchema } from '@
 import EngineConfigForm from './engine-config-form.vue'
 
 const props = defineProps<{
-  modelValue: Record<string, any>
+  /** 父级表单数据是 Partial<GuardrailRule>，config 可能尚未设置 */
+  modelValue?: Record<string, any>
   engineType: GuardrailEngineType
   disabled?: boolean
 }>()

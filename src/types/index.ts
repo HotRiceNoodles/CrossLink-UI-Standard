@@ -493,7 +493,6 @@ export interface UsageStats {
   input_tokens?: number
   output_tokens?: number
   reasoning_tokens?: number
-  cache_read_tokens?: number
   cost_per_1k_tokens?: number
   cost_per_request?: number
   avg_first_token_ms?: number
@@ -502,7 +501,10 @@ export interface UsageStats {
   fallback_rate?: number
   retry_rate?: number
   guardrail_block_rate?: number
-  currency?: string
+  // NOT aggregated by the backend's /usage/stats today (only single usage logs
+  // carry them), so the cache panel reading these always shows 0.
+  cache_creation_1h_tokens?: number
+  engine_cache_created_tokens?: number
 }
 
 // DataLens OLAP query engine (Pro+). Mirrors backend QueryParams/QueryResult
@@ -772,6 +774,8 @@ export interface UsageLog {
   /** 部分覆盖标志：内容超过大小上限被截断后检查，并非干净通过。 */
   guardrail_truncated?: boolean
   cache_hit: boolean
+  /** Anthropic prompt-cache 命中读入的 token（后端 usage_logs.cache_read_tokens） */
+  cache_read_tokens?: number
   /** Anthropic prompt-cache 写入 token（1.25× 输入价计费、已折入成本，单列作可观测） */
   cache_creation_tokens?: number
   /** 其中 1 小时 TTL 的写入部分（ephemeral_1h，2× 输入价计价） */

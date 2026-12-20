@@ -178,7 +178,7 @@
         :row-class="canViewDetail ? 'clickable-row' : ''"
         @page-change="onPageChange"
         @page-size-change="onPageSizeChange"
-        @row-click="openDrawer"
+        @row-click="onRowClick"
       >
         <template #columns>
           <a-table-column :title="t('ops.tableTime')" data-index="created_at" :width="170">
@@ -338,6 +338,7 @@ import { useUserStore } from '@/store'
 import { useI18n } from 'vue-i18n'
 import dayjs from 'dayjs'
 import { Message } from '@arco-design/web-vue'
+import type { TableData } from '@arco-design/web-vue'
 import { usageApi } from '@/api/usage'
 import EmptyState from '@/components/empty-state.vue'
 import { modelApi } from '@/api/model'
@@ -467,7 +468,9 @@ async function loadFilterOptions() {
 }
 
 // Date range change handler
-function onDateRangeChange(values: Date[] | undefined) {
+// a-range-picker 的 change 以 (CalendarValue | undefined)[] 发出（CalendarValue = Date | string |
+// number，Arco 未从包根导出，这里按其展开）
+function onDateRangeChange(values: (Date | string | number | undefined)[] | undefined) {
   if (values && values.length === 2) {
     filter.start_date = dayjs(values[0]).format('YYYY-MM-DD')
     filter.end_date = dayjs(values[1]).format('YYYY-MM-DD')
@@ -519,6 +522,11 @@ function openDrawer(record: UsageLog) {
   if (!canViewDetail.value) return
   currentLog.value = record
   drawerVisible.value = true
+}
+
+// Arco 的 row-click 以通用 TableData 回传；表格数据源即 UsageLog[]，在绑定处收窄到行类型
+function onRowClick(record: TableData) {
+  openDrawer(record as UsageLog)
 }
 
 // Formatters
