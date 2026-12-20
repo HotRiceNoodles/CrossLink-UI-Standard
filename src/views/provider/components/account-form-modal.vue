@@ -276,7 +276,16 @@ function tierLabel(p: PlanPreset, tier: PlanPresetTier): string {
 }
 
 // 选档位 → 用该档的配额模板播种(可再手改)
-function seedQuotaFromTier(tierId: string | number | undefined) {
+// 参数类型对齐 a-select 的 change 事件(Arco 声明的宽联合类型,清空时为 undefined);非字符串一律忽略
+function seedQuotaFromTier(
+  tierId:
+    | string
+    | number
+    | boolean
+    | Record<string, unknown>
+    | (string | number | boolean | Record<string, unknown>)[]
+    | undefined,
+) {
   if (typeof tierId !== 'string' || !tierId) return
   for (const p of props.presets) {
     const tier = (p.tiers ?? []).find((x) => x.id === tierId)
