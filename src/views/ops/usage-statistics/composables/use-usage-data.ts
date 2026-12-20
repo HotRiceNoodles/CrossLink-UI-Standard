@@ -1,7 +1,8 @@
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { Message } from '@arco-design/web-vue'
 import { usageApi } from '@/api/usage'
 import { useRange } from '@/views/dashboard/composables/use-range'
+import type { RangePreset } from '@/views/dashboard/composables/use-range'
 import type {
   UsageStats,
   DailyTrend,
@@ -26,7 +27,19 @@ const EMPTY_STATS: UsageStats = {
  * 并并行拉取 5 个聚合端点。失败用 Message 提示，部分成功也保留已有数据。
  */
 export function useUsageData(tFail: () => string) {
-  const { range, days, dateBounds } = useRange('7d')
+  const { mode, setPreset, days, dateBounds } = useRange('7d')
+
+  /**
+   * The selected preset, as far as the page is concerned: the radio group
+   * binds to it with v-model and a watcher re-queries on change. `useRange`
+   * itself only exposes a `mode` object, which neither of those can use.
+   */
+  const range = computed<RangePreset | ''>({
+    get: () => (mode.value.type === 'preset' ? mode.value.preset : ''),
+    set: (preset) => {
+      if (preset) setPreset(preset)
+    },
+  })
 
   const filter = reactive({
     model: undefined as string | undefined,
