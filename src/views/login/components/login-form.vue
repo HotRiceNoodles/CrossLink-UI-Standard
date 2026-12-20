@@ -5,7 +5,8 @@
       <p class="login-form-subtitle">{{ t('login.subtitle') }}</p>
     </div>
 
-    <a-alert v-if="errorMsg" type="danger" :closable="false" class="login-error">
+    <!-- type="error" is Arco's only error variant ("danger" has no style and rendered as bare text) -->
+    <a-alert v-if="errorMsg" type="error" :closable="false" class="login-error">
       {{ errorMsg }}
     </a-alert>
 
