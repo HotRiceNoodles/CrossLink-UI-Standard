@@ -335,10 +335,8 @@ const userStore = useUserStore()
 
 const testingId = ref<number | null>(null)
 
-// Arco's `status` prop type only lists its five known states, but the component
-// renders any string as `arco-badge-status-<value>`; 'default' has no matching
-// Arco style, so the dot keeps the base `arco-badge-status-dot` look.
-const unknownHealthStatus = 'default' as unknown as 'normal'
+// An unknown health state shows Arco's neutral (grey) dot; 'normal' is its name for it.
+const unknownHealthStatus = 'normal'
 
 // Flat form model; transformPayload assembles nested stdio_config / auth_config /
 // custom_headers. Sensitive fields (auth_config, custom_headers) are sanitized to
