@@ -335,7 +335,7 @@ async function save() {
     Message.warning(t('provider.apiKeyCreatePlaceholder'))
     return
   }
-  saving.value = true
+  savingLocal.value = true
   try {
     const payload: AccountInput = {
       name: form.name.trim(),
