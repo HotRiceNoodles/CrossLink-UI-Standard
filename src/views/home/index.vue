@@ -28,7 +28,7 @@
           <a-button type="primary" size="large" :href="loginHref" @click="goLogin">
             {{ t('home.cta.primary') }}
           </a-button>
-          <a-button size="large" :href="WEB_REPO" target="_blank" rel="noopener">
+          <a-button size="large" :href="PROJECT_REPO_URL" target="_blank" rel="noopener">
             {{ t('home.cta.github') }}
           </a-button>
         </div>
@@ -61,13 +61,12 @@ import HomeQuickStart from './components/home-quick-start.vue'
 import HomeFaq from './components/home-faq.vue'
 import HomeFooter from './components/home-footer.vue'
 import { useEntrance } from '@/composables/use-entrance'
+import { PROJECT_REPO_URL } from '@/utils/brand'
 
 const router = useRouter()
 const route = useRoute()
 const { t } = useI18n()
 const { animate } = useEntrance()
-
-const WEB_REPO = 'https://github.com/HotRiceNoodles/CrossLink'
 
 const redirect = computed(() =>
   typeof route.query.redirect === 'string' ? route.query.redirect : undefined,
@@ -76,8 +75,12 @@ const loginLocation = computed(() => ({
   name: 'login' as const,
   query: redirect.value ? { redirect: redirect.value } : undefined,
 }))
-// Real links for crawlers, in-app navigation for people.
-const loginHref = computed(() => router.resolve(loginLocation.value).href)
+// Real links for crawlers, in-app navigation for people. The href carries the
+// trailing slash of the login page's canonical URL, which is also what nginx
+// serves the prerendered snapshot at, so a non-JS crawler never needs a redirect.
+const loginHref = computed(() =>
+  router.resolve(loginLocation.value).href.replace(/^\/login(?=$|\?)/, '/login/'),
+)
 
 // Same rules as vue-router's RouterLink: let the browser handle modified
 // clicks (new tab / new window) instead of hijacking them into a push.

@@ -6,7 +6,7 @@
       <span class="meta">Apache-2.0</span>
     </div>
     <div class="right">
-      <a :href="REPO_URL" target="_blank" rel="noopener">GitHub</a>
+      <a :href="PROJECT_REPO_URL" target="_blank" rel="noopener">GitHub</a>
       <a :href="LICENSE_URL" target="_blank" rel="noopener">{{ t('home.footer.license') }}</a>
       <span class="meta">© 2026 CrossLink</span>
     </div>
@@ -15,13 +15,13 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { PROJECT_REPO_URL } from '@/utils/brand'
 
 const { t } = useI18n()
 
 const version = __APP_VERSION__
 
-const REPO_URL = 'https://github.com/HotRiceNoodles/CrossLink'
-const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`
+const LICENSE_URL = `${PROJECT_REPO_URL}/blob/main/LICENSE`
 </script>
 
 <style scoped lang="less">
