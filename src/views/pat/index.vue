@@ -232,11 +232,11 @@ const {
   handleDrawerSubmit,
   handleDelete,
   hideDrawer,
-} = useCrud<PatToken & Record<string, unknown>>({
+} = useCrud({
   fetchApi: patApi.list,
-  createApi: patApi.create as (data: Partial<PatToken>) => Promise<{
-    data: Record<string, unknown>
-  }>,
+  // useCrud 的 createApi 入参按 Partial<PatToken> 声明；表单经 rules 校验后 name/scopes 必有值，
+  // 即 patApi.create 的入参（同 prompt-templates 的写法）。
+  createApi: (data) => patApi.create(data as { name: string; scopes: string[] }),
   deleteApi: patApi.revoke,
   idField: 'id',
   fetchErrorMsg: t('pat.fetchFail'),
@@ -245,7 +245,7 @@ const {
   defaultForm: () => ({ name: '', scopes: [] }),
   onCreated: async (responseData) => {
     hideDrawer()
-    createdToken.value = (responseData as { token: string }).token
+    createdToken.value = responseData.token
     copyFailed.value = false
     tokenModalVisible.value = true
   },

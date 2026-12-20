@@ -164,7 +164,17 @@ function addRow() {
   rows.value.push({ model_name: '', provider_model: '' })
 }
 
-function addFromRemote(id: string | number | undefined) {
+// a-select 的 change 参数是 Arco 声明的宽联合类型（选项值或其数组，清空时为 undefined）；
+// 这里只有字符串选项，非字符串一律忽略。
+function addFromRemote(
+  id:
+    | string
+    | number
+    | boolean
+    | Record<string, unknown>
+    | (string | number | boolean | Record<string, unknown>)[]
+    | undefined,
+) {
   if (typeof id !== 'string' || !id) return
   if (!rows.value.some((r) => r.model_name === id)) {
     rows.value.push({ model_name: id, provider_model: id })

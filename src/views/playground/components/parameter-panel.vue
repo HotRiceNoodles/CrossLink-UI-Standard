@@ -17,7 +17,7 @@
             :placeholder="t('playground.selectModel')"
             :disabled="streaming"
             allow-search
-            @change="(v: string) => emit('update:selectedModel', v)"
+            @change="(v) => emit('update:selectedModel', selectText(v))"
           >
             <a-option
               v-for="m in modelList"
@@ -64,7 +64,7 @@
                 :precision="1"
                 size="mini"
                 style="width: 72px"
-                @change="(v: number) => updateParam('temperature', v)"
+                @change="(v) => updateParam('temperature', v)"
               />
             </div>
             <a-slider
@@ -72,7 +72,7 @@
               :min="0"
               :max="2"
               :step="0.1"
-              @change="(v: number) => updateParam('temperature', v)"
+              @change="(v) => updateParam('temperature', v)"
             />
           </div>
 
@@ -88,7 +88,7 @@
                 :precision="2"
                 size="mini"
                 style="width: 72px"
-                @change="(v: number) => updateParam('topP', v)"
+                @change="(v) => updateParam('topP', v)"
               />
             </div>
             <a-slider
@@ -96,7 +96,7 @@
               :min="0"
               :max="1"
               :step="0.05"
-              @change="(v: number) => updateParam('topP', v)"
+              @change="(v) => updateParam('topP', v)"
             />
           </div>
 
@@ -111,7 +111,7 @@
                 :step="1"
                 size="mini"
                 style="width: 100px"
-                @change="(v: number) => updateParam('maxTokens', v)"
+                @change="(v) => updateParam('maxTokens', v)"
               />
             </div>
           </div>
@@ -122,7 +122,7 @@
               <span class="param-label">{{ t('playground.streaming') }}</span>
               <a-switch
                 :model-value="useStreaming"
-                @change="(v: boolean) => emit('update:useStreaming', v)"
+                @change="(v) => emit('update:useStreaming', v === true)"
               />
             </div>
           </div>
@@ -137,7 +137,7 @@
               :model-value="imageParams.size"
               :placeholder="'1024x1024'"
               allow-clear
-              @change="(v: string) => emit('imageParamChange', 'size', v || '')"
+              @change="(v) => emit('imageParamChange', 'size', selectText(v))"
             >
               <a-option value="1024x1024" label="1024 × 1024" />
               <a-option value="1792x1024" label="1792 × 1024" />
@@ -153,7 +153,7 @@
               :model-value="imageParams.quality"
               :placeholder="t('playground.imageQualityPlaceholder')"
               allow-clear
-              @change="(v: string) => emit('imageParamChange', 'quality', v || '')"
+              @change="(v) => emit('imageParamChange', 'quality', selectText(v))"
             >
               <a-option value="standard" :label="t('playground.qualityStandard')" />
               <a-option value="hd" :label="t('playground.qualityHd')" />
@@ -171,7 +171,7 @@
                 :step="1"
                 size="mini"
                 style="width: 72px"
-                @change="(v: number) => emit('imageParamChange', 'n', v)"
+                @change="(v) => emit('imageParamChange', 'n', v)"
               />
             </div>
           </div>
@@ -186,7 +186,7 @@
               :model-value="ttsParams.voice"
               :placeholder="t('playground.ttsVoicePlaceholder')"
               allow-create
-              @change="(v: string) => emit('ttsParamChange', 'voice', v || '')"
+              @change="(v) => emit('ttsParamChange', 'voice', selectText(v))"
             >
               <a-option v-for="v in TTS_VOICES" :key="v" :value="v" :label="v" />
             </a-select>
@@ -204,7 +204,7 @@
                 :precision="2"
                 size="mini"
                 style="width: 80px"
-                @change="(v: number) => emit('ttsParamChange', 'speed', v)"
+                @change="(v) => emit('ttsParamChange', 'speed', v)"
               />
             </div>
             <a-slider
@@ -212,7 +212,7 @@
               :min="0.25"
               :max="4"
               :step="0.05"
-              @change="(v: number) => emit('ttsParamChange', 'speed', v)"
+              @change="(v) => emit('ttsParamChange', 'speed', v)"
             />
           </div>
 
@@ -221,7 +221,7 @@
             <div class="param-label">{{ t('playground.ttsFormat') }}</div>
             <a-select
               :model-value="ttsParams.format"
-              @change="(v: string) => emit('ttsParamChange', 'format', v)"
+              @change="(v) => emit('ttsParamChange', 'format', selectText(v))"
             >
               <a-option v-for="f in TTS_FORMATS" :key="f" :value="f" :label="f.toUpperCase()" />
             </a-select>
@@ -250,7 +250,7 @@
             <a-select
               :model-value="videoParams.aspectRatio"
               allow-clear
-              @change="(v: string) => emit('videoParamChange', 'aspectRatio', v || '')"
+              @change="(v) => emit('videoParamChange', 'aspectRatio', selectText(v))"
             >
               <a-option value="16:9" label="16 : 9" />
               <a-option value="9:16" label="9 : 16" />
@@ -269,7 +269,7 @@
                 :step="1"
                 size="mini"
                 style="width: 80px"
-                @change="(v: number) => emit('videoParamChange', 'duration', v)"
+                @change="(v) => emit('videoParamChange', 'duration', v)"
               />
             </div>
           </div>
@@ -310,7 +310,7 @@
                 :step="1"
                 size="mini"
                 style="width: 100px"
-                @change="(v: number) => emit('respParamChange', 'maxTokens', v)"
+                @change="(v) => emit('respParamChange', 'maxTokens', v)"
               />
             </div>
           </div>
@@ -321,7 +321,7 @@
               <span class="param-label">{{ t('playground.streaming') }}</span>
               <a-switch
                 :model-value="respParams.stream"
-                @change="(v: boolean) => emit('respParamChange', 'stream', v)"
+                @change="(v) => emit('respParamChange', 'stream', v === true)"
               />
             </div>
           </div>
@@ -425,6 +425,19 @@ const TTS_VOICES = [
   'verse',
 ]
 const TTS_FORMATS = ['mp3', 'wav', 'opus', 'aac', 'flac']
+
+// Arco 把 a-select 的 change 参数声明成很宽的联合类型。本面板所有下拉的选项值都是字符串，
+// allow-clear 清空时组件发出 undefined，所以这里收窄成 string（空值按空串处理）。
+type SelectValue =
+  | string
+  | number
+  | boolean
+  | Record<string, unknown>
+  | (string | number | boolean | Record<string, unknown>)[]
+
+function selectText(v: SelectValue | undefined): string {
+  return typeof v === 'string' ? v : ''
+}
 
 const clearLabel = computed(() => {
   switch (props.mode) {

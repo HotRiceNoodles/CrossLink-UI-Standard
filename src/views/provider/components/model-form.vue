@@ -84,7 +84,7 @@
            正整数；留空 = 未知（编辑时留空 = 保持不变） -->
       <a-form-item field="max_context" :label="t('model.maxContext')">
         <a-input-number
-          v-model="formData.max_context"
+          v-model="maxContextInput"
           :min="1"
           :placeholder="t('model.maxContextPlaceholder')"
           allow-clear
@@ -97,7 +97,7 @@
         <a-grid-item :span="12">
           <a-form-item field="input_price" :label="t('model.inputPriceLabel')">
             <a-input-number
-              v-model="formData.input_price"
+              v-model="inputPriceInput"
               :min="0"
               :precision="6"
               :step="0.000001"
@@ -109,7 +109,7 @@
         <a-grid-item :span="12">
           <a-form-item field="output_price" :label="t('model.outputPriceLabel')">
             <a-input-number
-              v-model="formData.output_price"
+              v-model="outputPriceInput"
               :min="0"
               :precision="6"
               :step="0.000001"
@@ -711,6 +711,21 @@ function createEmptyForm(): Partial<ModelCreateRequest> & { status?: number } {
 }
 
 const formData = reactive(createEmptyForm())
+
+// a-input-number 的 modelValue 只接受 number | undefined，而 max_context / input_price / output_price
+// 沿用 API 的 number | null。绑定层只做 null → undefined 的展示转换，写回仍落在 formData 原字段上
+// （:model="formData" 不变，提交时统一 `?? null`）。
+function numberBinding(field: 'max_context' | 'input_price' | 'output_price') {
+  return computed({
+    get: () => formData[field] ?? undefined,
+    set: (v: number | undefined) => {
+      formData[field] = v
+    },
+  })
+}
+const maxContextInput = numberBinding('max_context')
+const inputPriceInput = numberBinding('input_price')
+const outputPriceInput = numberBinding('output_price')
 
 // /v1/responses 透传开关的写侧门禁（后端 AdapterServesResponses 的镜像）。
 // 未选供应商时先放行（提交前必选，届时再收敛）。

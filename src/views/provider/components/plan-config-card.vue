@@ -14,7 +14,8 @@
       </a-button>
     </template>
 
-    <a-form layout="vertical">
+    <!-- 纯布局用表单：a-form-item 均无 field，也不调用 validate/resetFields；model 只为满足 Arco 必填 prop -->
+    <a-form :model="{}" layout="vertical">
       <a-form-item>
         <a-switch v-model="planDraft.plan_mode" />
         <span class="plan-mode-label">{{ t('provider.planMode') }}</span>

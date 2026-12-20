@@ -212,7 +212,8 @@
           :placeholder="t('provider.batchLinesPh')"
           class="mono"
         />
-        <a-form layout="inline">
+        <!-- 纯布局用表单：a-form-item 均无 field，也不调用 validate/resetFields；model 只为满足 Arco 必填 prop -->
+        <a-form :model="{}" layout="inline">
           <a-form-item :label="t('provider.batchPrefix')">
             <a-input v-model="batchPrefix" placeholder="account" style="width: 160px" />
           </a-form-item>
