@@ -24,7 +24,7 @@
           </span>
           <a-statistic
             v-else
-            :value="value"
+            :value="value ?? undefined"
             :show-group-separator="true"
             :animation="true"
             :precision="precision"

@@ -32,7 +32,8 @@ export type AppLocale = keyof typeof LOCALES
 
 function getStoredLocale(): AppLocale {
   const stored = localStorage.getItem(LOCALE_KEY)
-  return stored in LOCALES ? (stored as AppLocale) : 'en-US'
+  // getItem 返回 null 表示未设置；null in LOCALES 在运行时本就是 false，这里只是把它写明
+  return stored !== null && stored in LOCALES ? (stored as AppLocale) : 'en-US'
 }
 
 const i18n = createI18n({

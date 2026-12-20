@@ -25,7 +25,8 @@
             :key="section.id"
             :header="sectionHeader(section.id)"
           >
-            <a-form layout="vertical" class="section-form">
+            <!-- 纯布局用表单：config-field-row 里的 a-form-item 都不带 field，也没有 ref 调 validate/resetFields -->
+            <a-form :model="{}" layout="vertical" class="section-form">
               <config-field-row
                 v-for="def in fieldsBySection(section.id)"
                 :key="def.key"

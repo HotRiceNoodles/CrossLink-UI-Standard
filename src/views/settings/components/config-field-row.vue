@@ -44,21 +44,23 @@
       />
 
       <!-- Bool -->
+      <!-- 签名按 a-switch 实际发出的 change 事件声明；model-value 固定为 boolean，所以 v 运行时就是 boolean -->
       <a-switch
         v-else-if="inputKind === 'switch'"
         :model-value="!!modelValue"
         :disabled="disabled || deleting"
-        @change="(v: boolean) => emit('update:modelValue', v)"
+        @change="(v: string | number | boolean) => emit('update:modelValue', v)"
       />
 
       <!-- string[] -->
+      <!-- 同上，按 a-input-tag 的 update:modelValue 签名声明；这里只喂 string[]，所以元素运行时都是 string -->
       <a-input-tag
         v-else-if="inputKind === 'tags'"
         :model-value="Array.isArray(modelValue) ? modelValue : []"
         :placeholder="placeholder"
         :disabled="disabled || deleting"
         allow-clear
-        @update:model-value="(v: string[]) => emit('update:modelValue', v)"
+        @update:model-value="(v: (string | number | TagData)[]) => emit('update:modelValue', v)"
       />
     </div>
 
@@ -94,6 +96,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import type { TagData } from '@arco-design/web-vue'
 import type { ConfigKeyDef, SystemConfigMeta } from '@/types'
 
 const props = defineProps<{

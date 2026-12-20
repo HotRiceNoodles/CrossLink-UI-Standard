@@ -1,16 +1,24 @@
-import type { RouteRecordRaw } from 'vue-router'
+import type {
+  RouteRecordMultipleViewsWithChildren,
+  RouteRecordRaw,
+  RouteRecordRedirect,
+  RouteRecordRedirectOption,
+  RouteRecordSingleViewWithChildren,
+} from 'vue-router'
 import { DEFAULT_LAYOUT } from './base'
 
-const orgModules = import.meta.glob<RouteRecordRaw>('./modules/*.ts', { eager: true })
-const globalModules = import.meta.glob<RouteRecordRaw>('./global/*.ts', { eager: true })
+/** 路由模块文件的形状：每个 modules/*.ts、global/*.ts 都是 `export default route`。 */
+interface RouteModule {
+  default: RouteRecordRaw
+}
 
-function buildChildren(modules: Record<string, RouteRecordRaw>): RouteRecordRaw[] {
+const orgModules = import.meta.glob<RouteModule>('./modules/*.ts', { eager: true })
+const globalModules = import.meta.glob<RouteModule>('./global/*.ts', { eager: true })
+
+function buildChildren(modules: Record<string, RouteModule>): RouteRecordRaw[] {
   const children: RouteRecordRaw[] = []
   Object.values(modules).forEach((module) => {
-    const route = module.default || module
-    if (route) {
-      children.push(route as RouteRecordRaw)
-    }
+    children.push(module.default)
   })
   children.sort((a, b) => {
     const orderA = (a.meta as { order?: number })?.order ?? 999
@@ -23,31 +31,54 @@ function buildChildren(modules: Record<string, RouteRecordRaw>): RouteRecordRaw[
 /**
  * Recursively prefix all route names in a route config.
  * Used to avoid Vue Router name conflicts between default and org routes.
+ *
+ * RouteRecordRaw 是可辨识联合（有/无 children、是否 redirect 记录互斥），所以按三种形状
+ * 分别返回，不再往结果里硬写 `redirect: undefined` / `children: undefined`。
+ * vue-router 会把缺失的 children 归一成 []，所以少写这个键行为不变。
  */
-function prefixRouteNames(route: RouteRecordRaw, prefix: string): RouteRecordRaw {
-  const redirect = route.redirect
-  let prefixedRedirect = redirect
+type RouteWithChildren = RouteRecordSingleViewWithChildren | RouteRecordMultipleViewsWithChildren
+
+function hasChildren(route: RouteRecordRaw): route is RouteWithChildren {
+  return Array.isArray(route.children)
+}
+
+function isRedirectRecord(route: RouteRecordRaw): route is RouteRecordRedirect {
+  return route.redirect !== undefined
+}
+
+function prefixRedirect(
+  redirect: RouteRecordRedirectOption,
+  prefix: string,
+): RouteRecordRedirectOption {
   if (redirect && typeof redirect === 'object' && 'name' in redirect && redirect.name) {
-    prefixedRedirect = { ...redirect, name: `${prefix}${String(redirect.name)}` }
+    return { ...redirect, name: `${prefix}${String(redirect.name)}` }
   }
-  return {
-    ...route,
-    name: route.name ? `${prefix}${String(route.name)}` : route.name,
-    redirect: prefixedRedirect,
-    children: route.children?.map((child) => prefixRouteNames(child, prefix)),
+  return redirect
+}
+
+function prefixRouteNames(route: RouteRecordRaw, prefix: string): RouteRecordRaw {
+  const name = route.name ? `${prefix}${String(route.name)}` : route.name
+  if (hasChildren(route)) {
+    return {
+      ...route,
+      name,
+      redirect: route.redirect === undefined ? undefined : prefixRedirect(route.redirect, prefix),
+      children: route.children.map((child) => prefixRouteNames(child, prefix)),
+    }
   }
+  if (isRedirectRecord(route)) {
+    return { ...route, name, redirect: prefixRedirect(route.redirect, prefix) }
+  }
+  return { ...route, name }
 }
 
 /**
  * Clone module routes with prefixed names for org-scoped routes.
  */
-function buildOrgChildren(modules: Record<string, RouteRecordRaw>): RouteRecordRaw[] {
+function buildOrgChildren(modules: Record<string, RouteModule>): RouteRecordRaw[] {
   const children: RouteRecordRaw[] = []
   Object.values(modules).forEach((module) => {
-    const route = module.default || module
-    if (route) {
-      children.push(prefixRouteNames(route as RouteRecordRaw, 'org-'))
-    }
+    children.push(prefixRouteNames(module.default, 'org-'))
   })
   children.sort((a, b) => {
     const orderA = (a.meta as { order?: number })?.order ?? 999
