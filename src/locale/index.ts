@@ -30,10 +30,14 @@ const LOCALES = {
 
 export type AppLocale = keyof typeof LOCALES
 
+/** Own-property check: `in` would also accept inherited names such as 'toString'. */
+function isAppLocale(value: unknown): value is AppLocale {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(LOCALES, value)
+}
+
 function getStoredLocale(): AppLocale {
   const stored = localStorage.getItem(LOCALE_KEY)
-  // getItem 返回 null 表示未设置；null in LOCALES 在运行时本就是 false，这里只是把它写明
-  return stored !== null && stored in LOCALES ? (stored as AppLocale) : 'en-US'
+  return isAppLocale(stored) ? stored : 'en-US'
 }
 
 const i18n = createI18n({
@@ -66,7 +70,7 @@ applyDocumentLocale(getStoredLocale())
 const localeRef = i18n.global.locale as unknown as WritableComputedRef<string>
 
 export function changeLanguage(lang: string) {
-  const next = lang in LOCALES ? (lang as AppLocale) : 'en-US'
+  const next = isAppLocale(lang) ? lang : 'en-US'
   localeRef.value = next
   localStorage.setItem(LOCALE_KEY, next)
   applyDocumentLocale(next)
@@ -77,7 +81,7 @@ export function getCurrentLocale(): string {
 }
 
 export function isRTL(lang: string): boolean {
-  return lang in LOCALES ? LOCALES[lang as AppLocale].dir === 'rtl' : false
+  return isAppLocale(lang) ? LOCALES[lang].dir === 'rtl' : false
 }
 
 export const availableLocales: { value: AppLocale; label: string }[] = [
