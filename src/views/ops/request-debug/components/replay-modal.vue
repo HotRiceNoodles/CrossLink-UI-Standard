@@ -11,7 +11,8 @@
     <a-space direction="vertical" fill style="width: 100%" :size="12">
       <a-alert type="warning">{{ t('requestDebug.replay.quotaTip') }}</a-alert>
 
-      <a-form layout="vertical">
+      <!-- 纯布局用表单：无 field、不调用校验；必填由执行按钮的 disabled 与 execute() 守卫 -->
+      <a-form :model="{}" layout="vertical">
         <a-form-item :label="t('requestDebug.replay.key')" required>
           <a-select
             v-model="keyId"

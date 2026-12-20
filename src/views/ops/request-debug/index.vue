@@ -152,7 +152,7 @@
         size="small"
         :bordered="false"
         row-class="clickable-row"
-        @row-click="openDetail"
+        @row-click="onRowClick"
       >
         <template #columns>
           <a-table-column :title="t('requestDebug.colTime')" data-index="timestamp" :width="170">
@@ -260,6 +260,7 @@ import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Message } from '@arco-design/web-vue'
+import type { TableData } from '@arco-design/web-vue'
 import { debugApi } from '@/api/debug'
 import { useLoading } from '@/hooks/loading'
 import { useUserStore } from '@/store'
@@ -349,6 +350,11 @@ function openDetail(record: DebugEntrySummary) {
     params: { seq: record.seq },
     query: record.model ? { model: record.model } : undefined,
   })
+}
+
+// Arco 的 row-click 以通用 TableData 回传；表格数据源即 DebugEntrySummary[]，在绑定处收窄到行类型
+function onRowClick(record: TableData) {
+  openDetail(record as DebugEntrySummary)
 }
 
 // --- filters (client-side) ---
