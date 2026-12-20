@@ -31,13 +31,13 @@
 
         <a-alert v-if="error" type="error">{{ t('provider.poolLoadFail') }}</a-alert>
 
-        <!-- 账号表 -->
+        <!-- 账号表。每行可展开:配额明细、extra_headers、连通性探测结果(见 #expand-row) -->
         <a-table
           :data="accounts"
           :pagination="false"
           row-key="id"
           size="small"
-          :expandable="accounts.length > 0"
+          :expandable="accounts.length > 0 ? {} : undefined"
         >
           <template #columns>
             <a-table-column :title="t('provider.accountName')" :width="180">
@@ -150,7 +150,10 @@
               </template>
             </a-table-column>
           </template>
-          <template #expand-cell="{ record }">
+          <!-- Arco Table renders this row under an account once its expand button is
+               clicked. (It has no `expand-cell` slot — under that name this whole
+               block was silently never rendered.) -->
+          <template #expand-row="{ record }">
             <div class="expand-body">
               <div v-for="w in quotaWindows(record)" :key="w.key" class="quota-line">
                 <span class="quota-label">{{ w.label }}:</span>
