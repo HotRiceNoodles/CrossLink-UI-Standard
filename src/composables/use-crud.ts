@@ -154,8 +154,15 @@ export function useCrud<
     return e?.response?.data?.error || fallback
   }
 
-  /** Resolves with the created record after a successful create, else with undefined. */
-  async function handleDrawerSubmit(extra?: Partial<T>): Promise<R | undefined> {
+  /**
+   * Resolves with the created record after a successful create, else with undefined.
+   *
+   * Takes no argument on purpose. Drawers bind it to `@ok`, which passes the click
+   * event; when this function still accepted an "extra fields" object, that event
+   * was merged into the request body (`isTrusted: true` reached the API). No page
+   * ever passed extra fields, so the parameter is gone rather than ignored.
+   */
+  async function handleDrawerSubmit(): Promise<R | undefined> {
     try {
       await formRef.value?.validate()
     } catch {
@@ -164,7 +171,9 @@ export function useCrud<
 
     setSubmitLoading(true)
     try {
-      const raw = { ...formData, ...extra }
+      // A plain copy of the form; the cast only names what the spread produces
+      // (TypeScript cannot see through `Reactive<Partial<T>>` for a generic T).
+      const raw = { ...formData } as Partial<T>
       const payload = options.transformPayload ? options.transformPayload(raw, isEdit.value) : raw
       if (isEdit.value && editingId.value !== undefined && options.updateApi) {
         await options.updateApi(editingId.value, payload)

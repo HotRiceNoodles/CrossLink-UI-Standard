@@ -77,6 +77,21 @@ describe('useCrud', () => {
     expect(editingId.value).toBeUndefined()
   })
 
+  it('handleDrawerSubmit sends only the form, whatever a drawer ok handler passes', async () => {
+    const { handleCreate, handleDrawerSubmit, formData } = createCrud()
+    handleCreate()
+    formData.name = 'Item 4'
+
+    // A drawer's `@ok` handler receives the click event. Browsers expose
+    // `isTrusted` as an own enumerable property, so spreading the event into
+    // the request body would send it to the API. The submit function takes no
+    // argument any more; go through an untyped alias to prove the point.
+    const submit = handleDrawerSubmit as (...args: unknown[]) => Promise<unknown>
+    await submit({ isTrusted: true })
+
+    expect(createApi).toHaveBeenCalledWith({ name: 'Item 4' })
+  })
+
   it('handleEdit opens drawer in edit mode', () => {
     const { handleEdit, isEdit, editingId } = createCrud()
     handleEdit({ id: 1, name: 'Test' })
