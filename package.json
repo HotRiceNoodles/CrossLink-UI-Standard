@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --config config/vite.config.dev.ts",
-    "build": "pnpm type-check && vite build --config config/vite.config.prod.ts && node scripts/prerender.mjs",
+    "build": "vue-tsc --noEmit -p tsconfig.typecheck.json && vite build --config config/vite.config.prod.ts && node scripts/prerender.mjs",
     "prerender": "node scripts/prerender.mjs",
     "preview": "vite preview --config config/vite.config.prod.ts",
     "type-check": "vue-tsc --noEmit -p tsconfig.typecheck.json",

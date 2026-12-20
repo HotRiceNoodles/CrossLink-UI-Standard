@@ -3,9 +3,13 @@
 // read the landing page and the brand facts. nginx resolves /home to
 // dist/home/index.html through `try_files $uri $uri/ /index.html`.
 //
-// A missing browser is not an error: the build then ships the plain SPA shell
-// (the pre-prerender behaviour) and says so. A snapshot that fails its checks
-// is the opposite: the app regressed, so the build fails.
+// Two kinds of failure are told apart:
+//  - Environment (no browser, browser crash, page never rendered): the build
+//    ships the plain SPA shell (the pre-prerender behaviour) and says so.
+//  - Regression (a snapshot fails its checks): the build fails.
+// An image that is supposed to carry snapshots cannot tell a crash from a page
+// that broke, so builds that install a browser set PRERENDER_STRICT=1: there,
+// skipping for any reason fails the build too.
 import { accessSync, constants, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -14,6 +18,7 @@ import { preview } from 'vite'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const CONFIG_FILE = join(ROOT, 'config/vite.config.prod.ts')
 const VIEWPORT = { width: 1280, height: 800 }
+const STRICT = process.env.PRERENDER_STRICT === '1'
 
 /** Route → selector that proves the page finished rendering. */
 const ROUTES = {
@@ -161,11 +166,30 @@ function removeSnapshot(route) {
   rmSync(snapshotDir(route), { recursive: true, force: true })
 }
 
-/** @returns {{ route: string, reason: string }[]} the routes whose snapshot was rejected */
-async function render(browser, origin) {
+const SHELL_WARNING =
+  'The build still works, but home and login will be served as an empty shell ' +
+  'to crawlers that do not run JS.'
+
+/** Report an environment problem. Fatal only where a browser is expected (STRICT). */
+function skip(detail) {
+  console.warn(`\n[prerender] skipped: ${detail} ${SHELL_WARNING}\n`)
+  if (STRICT) {
+    process.exitCode = 1
+    console.warn(
+      '[prerender] the build fails because PRERENDER_STRICT=1: this build is expected ' +
+        'to ship prerendered pages. If the cause really is the environment, fix that ' +
+        '(install Chromium, or point PRERENDER_BROWSER_PATH at a browser executable).\n',
+    )
+  }
+}
+
+/**
+ * Renders every route. `rejected` is the caller's list so that a route refused
+ * here is still reported when a later route throws.
+ */
+async function render(browser, origin, rejected) {
   const page = await browser.newPage()
   await page.setViewport(VIEWPORT)
-  const rejected = []
   for (const [route, readySelector] of Object.entries(ROUTES)) {
     await page.goto(`${origin}${route}`, { waitUntil: 'networkidle0' })
     await page.waitForSelector(readySelector)
@@ -182,28 +206,19 @@ async function render(browser, origin) {
     console.log(`  ${route} -> ${join('dist', route.slice(1), 'index.html')}`)
   }
   await page.close()
-  return rejected
 }
 
 async function main() {
   const { executablePath, reason, hint } = findBrowser()
   if (!executablePath) {
-    console.warn(
-      `\n[prerender] skipped: ${reason} The build still works, but ` +
-        'home and login will be served as an empty shell to crawlers that do not run JS.\n' +
-        `         ${hint}\n`,
-    )
+    skip(`${reason}\n         ${hint}`)
     return
   }
 
   // Without a build every route waits out the 30 s navigation timeout and
   // fails with a message that says nothing about the cause.
   if (!exists(join(ROOT, 'dist/index.html'))) {
-    console.warn(
-      '\n[prerender] skipped: dist/index.html not found, run the build first. ' +
-        'The build still works, but home and login will be served as an empty shell ' +
-        'to crawlers that do not run JS.\n',
-    )
+    skip('dist/index.html not found, run the build first.')
     return
   }
 
@@ -213,8 +228,8 @@ async function main() {
     logLevel: 'silent',
     preview: { host: '127.0.0.1', port: 4173, strictPort: false, open: false },
   })
-  // Filled by render(); printed in the finally below so the reasons survive
-  // an environment error that aborts the run part-way.
+  // Printed in the finally below, so the reasons survive an environment error
+  // that aborts the run part-way.
   /** @type {{ route: string, reason: string }[]} */
   const rejected = []
   try {
@@ -231,7 +246,7 @@ async function main() {
     }
     const browser = await puppeteer.launch({ executablePath, args })
     try {
-      rejected.push(...(await render(browser, origin)))
+      await render(browser, origin, rejected)
     } finally {
       await browser.close()
     }
@@ -245,8 +260,11 @@ async function main() {
 }
 
 main().catch((error) => {
-  console.warn(`\n[prerender] skipped: ${error.message}\n`)
+  // Rejections found before this error were already printed by the finally
+  // block, and already made the build fail.
   if (process.exitCode) {
-    console.warn('[prerender] the build still fails because of the rejected snapshot(s) above.\n')
+    console.warn(`\n[prerender] aborted by an environment error: ${error.message}\n`)
+    return
   }
+  skip(error.message)
 })
