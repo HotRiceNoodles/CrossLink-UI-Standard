@@ -1,0 +1,20 @@
+# CrossLink
+
+> CrossLink is an open-source control hub for enterprise AI that makes every AI call secure, governable, and traceable. It sits between applications and AI model providers as an OpenAI- and Anthropic-compatible API gateway, with smart routing, automatic failover, API key and budget governance, and per-request observability.
+
+Key facts:
+- Name: CrossLink (Chinese name: 搭桥)
+- License: Apache-2.0, free and open source, self-hosted
+- Protocols: OpenAI and Anthropic APIs, with translation between them
+- Providers: OpenAI, Anthropic, Azure, DeepSeek, Qwen, Ollama, and any OpenAI-compatible provider
+- Stack: gateway plus web dashboard, PostgreSQL and Redis, deployed with Docker Compose
+
+## Project
+- [Repository: gateway and deployment](https://github.com/HotRiceNoodles/CrossLink)
+- [Web dashboard source](https://github.com/HotRiceNoodles/CrossLink-UI-Standard)
+- [Quick start](https://github.com/HotRiceNoodles/CrossLink#quick-start)
+- [Deployment guide](https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md)
+
+## Pages on this deployment
+- [Home](/home/): what CrossLink is, quick start and FAQ
+- [Sign in](/login/): console login

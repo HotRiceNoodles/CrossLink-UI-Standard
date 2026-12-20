@@ -72,6 +72,10 @@ export default {
     enterprise: '企业版',
   },
   login: {
+    meta: {
+      title: "登录 {'|'} 搭桥 CrossLink",
+      description: '登录搭桥（CrossLink）管理后台，统一管理供应商、模型、API Key 与调用用量。',
+    },
     title: '登录',
     subtitle: '搭桥 管理后台',
     username: '用户名',
@@ -2257,7 +2261,13 @@ export default {
     coverageTip: '近 7 天有活动实体 × 指标是否已有基线——不允许静默无保护',
   },
   home: {
-    eyebrow: '搭桥 · 企业级 LLM API 网关',
+    eyebrow: '搭桥 CrossLink · 企业 AI 统一控制中枢',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
+    meta: {
+      title: "搭桥 CrossLink {'|'} 企业 AI 统一控制中枢",
+      description:
+        '搭桥（CrossLink）是企业 AI 的统一控制中枢，让每一次 AI 调用都安全、可控、可追溯。',
+    },
     title: '应用与大模型之间，一层可控、可观测的基础设施',
     subtitle: '在统一的 API 之后，把所有 provider 收敛成一条可控、可观测的管道。',
     signIn: '登录',
@@ -2300,6 +2310,51 @@ export default {
         glm: '清华系 GLM-4 系列',
         minimax: '多模态，语音与长文本',
         ernie: '百度文心 ERNIE 系列',
+      },
+    },
+    quickStart: {
+      title: '三条命令即可启动',
+      subtitle: 'CrossLink 以 Docker Compose 方式部署：网关、管理后台、PostgreSQL 和 Redis。',
+      prerequisite: '需要 Docker 和 Docker Compose。',
+      quickStart: '完整快速开始',
+      quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/README_zh.md#快速开始',
+      deployment: '部署指南',
+      deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+    },
+    faq: {
+      title: '常见问题',
+      learnMore: '了解更多',
+      items: {
+        what: {
+          q: 'CrossLink 是什么？',
+          a: 'CrossLink（搭桥）是一个开源 AI 网关：位于你的应用和 AI 模型供应商之间的控制中枢。应用只需调用一个 API，CrossLink 负责路由、故障转移、预算和请求级追踪。',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/README_zh.md#为什么选择-crosslink',
+        },
+        providers: {
+          q: 'CrossLink 支持哪些模型供应商？',
+          a: 'OpenAI、Anthropic、Azure、DeepSeek、Qwen、Ollama，以及任何 OpenAI 兼容的供应商。',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/README_zh.md#为什么选择-crosslink',
+        },
+        deploy: {
+          q: '如何部署 CrossLink？',
+          a: '在仓库中运行安装脚本即可。它会构建或拉取镜像、生成密钥，并用 Docker Compose 启动网关、管理后台、PostgreSQL 和 Redis。',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/README_zh.md#快速开始',
+        },
+        license: {
+          q: 'CrossLink 免费吗？使用什么协议？',
+          a: '免费。CrossLink 以 Apache 2.0 协议发布，可以自由使用、修改和自部署。',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/README_zh.md#许可证',
+        },
+        data: {
+          q: '数据存在哪里？',
+          a: '存在你自己的服务器上。CrossLink 是自部署的：配置和调用记录保存在随它一起部署的 PostgreSQL 和 Redis 中，主加密密钥保存在你的 .env 文件里。',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+        },
+        sdk: {
+          q: 'CrossLink 兼容 OpenAI 和 Anthropic SDK 吗？',
+          a: '兼容。CrossLink 同时支持 OpenAI 和 Anthropic 两种协议，现有的 OpenAI、Anthropic SDK 只需修改 Base URL 和 API Key 即可使用。',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/README_zh.md#快速开始',
+        },
       },
     },
   },

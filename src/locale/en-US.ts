@@ -72,6 +72,11 @@ export default {
     enterprise: 'Enterprise',
   },
   login: {
+    meta: {
+      title: "Sign in {'|'} CrossLink",
+      description:
+        'Sign in to the CrossLink console to manage providers, models, API keys and usage across every AI call.',
+    },
     title: 'Login',
     subtitle: 'CrossLink Admin',
     username: 'Username',
@@ -2321,7 +2326,13 @@ export default {
       'Whether entities active in the last 7 days have baselines — silent unprotected entities are not allowed',
   },
   home: {
-    eyebrow: 'Enterprise LLM API Gateway',
+    eyebrow: 'CrossLink · Open-source AI Control Hub',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
+    meta: {
+      title: "CrossLink {'|'} Enterprise AI Control Hub",
+      description:
+        'CrossLink is an open-source control hub for enterprise AI that makes every AI call secure, governable, and traceable.',
+    },
     title: 'A control plane between your apps and your models.',
     subtitle:
       'Every provider, converged into one controllable, observable pipe behind a single API.',
@@ -2365,6 +2376,52 @@ export default {
         glm: 'GLM-4 family from Zhipu AI',
         minimax: 'Multimodal — voice and long context',
         ernie: "Baidu's ERNIE series",
+      },
+    },
+    quickStart: {
+      title: 'Up and running in three commands',
+      subtitle:
+        'CrossLink ships as a Docker Compose stack: gateway, dashboard, PostgreSQL and Redis.',
+      prerequisite: 'Requires Docker and Docker Compose.',
+      quickStart: 'Full quick start',
+      quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+      deployment: 'Deployment guide',
+      deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+    },
+    faq: {
+      title: 'Frequently asked questions',
+      learnMore: 'Learn more',
+      items: {
+        what: {
+          q: 'What is CrossLink?',
+          a: 'CrossLink is an open-source AI gateway: a control hub that sits between your applications and your AI model providers. Your apps call one API, and CrossLink handles routing, failover, budgets and per-request tracing.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        providers: {
+          q: 'Which model providers does CrossLink support?',
+          a: 'OpenAI, Anthropic, Azure, DeepSeek, Qwen, Ollama, and any OpenAI-compatible provider.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        deploy: {
+          q: 'How do I deploy CrossLink?',
+          a: 'Run the install script from the repository. It builds or pulls the images, generates your secrets and starts the gateway, the dashboard, PostgreSQL and Redis with Docker Compose.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
+        license: {
+          q: 'Is CrossLink free? What license does it use?',
+          a: 'Yes. CrossLink is released under the Apache 2.0 license and is free to use, modify and self-host.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#license',
+        },
+        data: {
+          q: 'Where does my data live?',
+          a: 'On your own servers. CrossLink is self-hosted: its configuration and usage records are stored in the PostgreSQL and Redis instances you deploy with it, and its master encryption key is kept in your .env file.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+        },
+        sdk: {
+          q: 'Does CrossLink work with the OpenAI and Anthropic SDKs?',
+          a: 'Yes. CrossLink speaks both the OpenAI and the Anthropic protocol, so the existing OpenAI and Anthropic SDKs work after changing only the base URL and API key.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
       },
     },
   },

@@ -72,6 +72,11 @@ export default {
     enterprise: 'Enterprise',
   },
   login: {
+    meta: {
+      title: "Anmelden {'|'} CrossLink",
+      description:
+        'Melden Sie sich in der CrossLink-Konsole an, um Anbieter, Modelle, API-Schlüssel und die Nutzung über alle AI-Aufrufe hinweg zu verwalten.',
+    },
     title: 'Anmelden',
     subtitle: 'CrossLink Admin',
     username: 'Benutzername',
@@ -2355,7 +2360,13 @@ export default {
       'Ob Entitäten der letzten 7 Tage Baselines haben — stille, ungeschützte Entitäten sind nicht zulässig',
   },
   home: {
-    eyebrow: 'Enterprise-LLM-API-Gateway',
+    eyebrow: 'CrossLink · Open-Source-Kontrollhub für Enterprise-AI',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
+    meta: {
+      title: "CrossLink {'|'} Kontrollhub für Enterprise-AI",
+      description:
+        'CrossLink ist ein Open-Source-Kontrollhub für Enterprise-AI, der jeden AI-Aufruf sicher, kontrollierbar und nachvollziehbar macht.',
+    },
     title: 'Eine Kontrollschicht zwischen Ihren Apps und Modellen.',
     subtitle:
       'Jeder Anbieter — zusammengeführt in eine steuerbare, beobachtbare Leitung hinter einer einzigen API.',
@@ -2400,6 +2411,52 @@ export default {
         glm: 'GLM-4-Familie von Zhipu AI',
         minimax: 'Multimodal — Sprache und Langkontext',
         ernie: 'Baidus ERNIE-Serie',
+      },
+    },
+    quickStart: {
+      title: 'Mit drei Befehlen einsatzbereit',
+      subtitle:
+        'CrossLink wird als Docker Compose-Stack ausgeliefert: Gateway, Dashboard, PostgreSQL und Redis.',
+      prerequisite: 'Erfordert Docker und Docker Compose.',
+      quickStart: 'Vollständige Schnellstartanleitung',
+      quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+      deployment: 'Bereitstellungsleitfaden',
+      deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+    },
+    faq: {
+      title: 'Häufig gestellte Fragen',
+      learnMore: 'Mehr erfahren',
+      items: {
+        what: {
+          q: 'Was ist CrossLink?',
+          a: 'CrossLink ist ein Open-Source-AI-Gateway: ein Kontrollhub zwischen Ihren Anwendungen und Ihren AI-Modellanbietern. Ihre Apps rufen eine einzige API auf, und CrossLink übernimmt Routing, Failover, Budgets und das Tracking pro Anfrage.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        providers: {
+          q: 'Welche Modellanbieter unterstützt CrossLink?',
+          a: 'OpenAI, Anthropic, Azure, DeepSeek, Qwen, Ollama und jeder OpenAI-kompatible Anbieter.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        deploy: {
+          q: 'Wie bereitstelle ich CrossLink?',
+          a: 'Führen Sie das Installationsskript aus dem Repository aus. Es erstellt oder lädt die Images, generiert Ihre Secrets und startet Gateway, Dashboard, PostgreSQL und Redis mit Docker Compose.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
+        license: {
+          q: 'Ist CrossLink kostenlos? Unter welcher Lizenz steht es?',
+          a: 'Ja. CrossLink wird unter der Lizenz Apache 2.0 veröffentlicht und darf frei genutzt, verändert und selbst gehostet werden.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#license',
+        },
+        data: {
+          q: 'Wo liegen meine Daten?',
+          a: 'Auf Ihren eigenen Servern. CrossLink wird selbst gehostet: Konfiguration und Nutzungsdaten werden in den PostgreSQL- und Redis-Instanzen gespeichert, die Sie zusammen damit bereitstellen, und der Hauptschlüssel für die Verschlüsselung liegt in Ihrer .env-Datei.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+        },
+        sdk: {
+          q: 'Funktioniert CrossLink mit den OpenAI- und Anthropic-SDKs?',
+          a: 'Ja. CrossLink spricht sowohl das OpenAI- als auch das Anthropic-Protokoll, sodass die bestehenden OpenAI- und Anthropic-SDKs funktionieren, sobald Sie lediglich die Base-URL und den API-Schlüssel ändern.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
       },
     },
   },

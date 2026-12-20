@@ -72,6 +72,11 @@ export default {
     enterprise: 'مؤسسات',
   },
   login: {
+    meta: {
+      title: "تسجيل الدخول {'|'} CrossLink",
+      description:
+        'سجّل الدخول إلى وحدة تحكم CrossLink لإدارة المزوّدين والنماذج ومفاتيح API والاستخدام عبر كل استدعاء AI.',
+    },
     title: 'تسجيل الدخول',
     subtitle: 'إدارة CrossLink',
     username: 'اسم المستخدم',
@@ -2297,7 +2302,13 @@ export default {
     coverageTip: 'هل للكيانات النشطة في آخر 7 أيام خطوط أساس — لا يُسمح بكيانات غير محمية بصمت',
   },
   home: {
-    eyebrow: 'بوابة API لنماذج LLM للمؤسسات',
+    eyebrow: 'CrossLink · مركز تحكم AI مفتوح المصدر',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
+    meta: {
+      title: "CrossLink {'|'} مركز تحكم AI للمؤسسات",
+      description:
+        'CrossLink مركز تحكم مفتوح المصدر لـ AI في المؤسسات، يجعل كل استدعاء AI آمنًا وقابلًا للحوكمة وقابلًا للتتبع.',
+    },
     title: 'مستوى تحكّم بين تطبيقاتك ونماذجك.',
     subtitle: 'كل مزوّد يلتقي في مسار واحد قابل للتحكم والرصد خلف API واحد.',
     signIn: 'تسجيل الدخول',
@@ -2340,6 +2351,51 @@ export default {
         glm: 'عائلة GLM-4 من Zhipu AI',
         minimax: 'متعدد الوسائط — صوت وسياق طويل',
         ernie: 'سلسلة ERNIE من Baidu',
+      },
+    },
+    quickStart: {
+      title: 'جاهز للعمل بثلاثة أوامر',
+      subtitle: 'يأتي CrossLink كحزمة Docker Compose: البوابة ولوحة التحكم وPostgreSQL وRedis.',
+      prerequisite: 'يتطلب Docker وDocker Compose.',
+      quickStart: 'الدليل الكامل للبدء السريع',
+      quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+      deployment: 'دليل النشر',
+      deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+    },
+    faq: {
+      title: 'الأسئلة الشائعة',
+      learnMore: 'اعرف المزيد',
+      items: {
+        what: {
+          q: 'ما هو CrossLink؟',
+          a: 'CrossLink بوابة AI مفتوحة المصدر: مركز تحكم يقف بين تطبيقاتك ومزوّدي نماذج AI. تستدعي تطبيقاتك واجهة API واحدة، ويتولى CrossLink التوجيه وتجاوز الأعطال والميزانيات والتتبع لكل طلب.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        providers: {
+          q: 'ما مزوّدو النماذج التي يدعمها CrossLink؟',
+          a: 'OpenAI وAnthropic وAzure وDeepSeek وQwen وOllama، وأي مزوّد متوافق مع OpenAI.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        deploy: {
+          q: 'كيف أنشر CrossLink؟',
+          a: 'شغّل سكربت التثبيت من المستودع. يبني الصور أو يسحبها، ويولّد أسرارك، ويشغّل البوابة ولوحة التحكم وPostgreSQL وRedis عبر Docker Compose.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
+        license: {
+          q: 'هل CrossLink مجاني؟ وما الترخيص الذي يستخدمه؟',
+          a: 'نعم. يُنشر CrossLink بترخيص Apache 2.0، وهو مجاني للاستخدام والتعديل والاستضافة الذاتية.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#license',
+        },
+        data: {
+          q: 'أين تُخزَّن بياناتي؟',
+          a: 'على خوادمك الخاصة. CrossLink يُستضاف ذاتيًا: تُحفظ إعداداته وسجلات الاستخدام في نسختي PostgreSQL وRedis اللتين تنشرهما معه، ويبقى مفتاح التشفير الرئيسي في ملف .env لديك.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+        },
+        sdk: {
+          q: 'هل يعمل CrossLink مع حزمتَي SDK من OpenAI وAnthropic؟',
+          a: 'نعم. يدعم CrossLink بروتوكولَي OpenAI وAnthropic معًا، لذا يكفي تغيير عنوان الأساس ومفتاح API لتعمل حزم SDK الخاصة بـ OpenAI وAnthropic.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
       },
     },
   },

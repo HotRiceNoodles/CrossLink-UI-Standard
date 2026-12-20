@@ -9,16 +9,24 @@
         glow-color="rgba(76, 127, 232, 0.35)"
       />
       <div class="banner-content">
-        <div class="banner-logo cl-fade-up">
+        <div class="banner-logo" :class="{ 'cl-fade-up': animate }">
           <img src="@/assets/images/logo.png" alt="CrossLink" class="logo-img" />
           <span class="logo-text">CrossLink</span>
         </div>
-        <h1 class="banner-title cl-fade-up" style="animation-delay: 0.08s">
+        <h1
+          class="banner-title"
+          :class="{ 'cl-fade-up': animate }"
+          :style="animate ? { animationDelay: '0.08s' } : undefined"
+        >
           {{ t('login.bannerTitle1') }}
           <br />
           {{ t('login.bannerTitle2') }}
         </h1>
-        <p class="banner-desc cl-fade-up" style="animation-delay: 0.16s">
+        <p
+          class="banner-desc"
+          :class="{ 'cl-fade-up': animate }"
+          :style="animate ? { animationDelay: '0.16s' } : undefined"
+        >
           {{ t('login.bannerDesc') }}
         </p>
       </div>
@@ -30,6 +38,7 @@
       </div>
       <div class="login-footer">
         <span>&copy; 2025-2026 CrossLink</span>
+        <a :href="REPO_URL" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </div>
@@ -42,11 +51,14 @@ import { useI18n } from 'vue-i18n'
 import LoginForm from './components/login-form.vue'
 import ForceChangePassword from './components/force-change-password.vue'
 import DataPlaneCanvas from '@/views/home/components/data-plane-canvas.vue'
+import { useEntrance } from '@/composables/use-entrance'
 
 const { t } = useI18n()
 const route = useRoute()
+const { animate } = useEntrance()
 
 const forceChangeMode = ref(false)
+const REPO_URL = 'https://github.com/HotRiceNoodles/CrossLink'
 
 function onForceChange() {
   forceChangeMode.value = true
@@ -147,7 +159,14 @@ onMounted(() => {
 .login-footer {
   position: absolute;
   bottom: 24px;
+  display: flex;
+  gap: 12px;
   font-size: 12px;
   color: var(--color-text-4);
+
+  a {
+    color: var(--color-text-3);
+    text-decoration: none;
+  }
 }
 </style>

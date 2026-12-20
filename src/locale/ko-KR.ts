@@ -72,6 +72,11 @@ export default {
     enterprise: '엔터프라이즈',
   },
   login: {
+    meta: {
+      title: "로그인 {'|'} CrossLink",
+      description:
+        'CrossLink 콘솔에 로그인하여 공급자, 모델, API 키, 그리고 모든 AI 호출의 사용량을 하나에서 관리하세요.',
+    },
     title: '로그인',
     subtitle: 'CrossLink 관리자',
     username: '사용자 이름',
@@ -2295,7 +2300,13 @@ export default {
       '최근 7일간 활동한 엔티티에 기준선이 있는지 — 보호되지 않은 엔티티의 침묵을 허용하지 않습니다',
   },
   home: {
-    eyebrow: '엔터프라이즈 LLM API 게이트웨이',
+    eyebrow: 'CrossLink · 오픈소스 AI 컨트롤 허브',
+    // '|' is vue-i18n's plural separator — write it as {'|'} so t() renders the literal pipe.
+    meta: {
+      title: "CrossLink {'|'} 엔터프라이즈 AI 컨트롤 허브",
+      description:
+        'CrossLink는 모든 AI 호출을 안전하고, 관리 가능하고, 추적 가능하게 만드는 오픈소스 엔터프라이즈 AI 컨트롤 허브입니다.',
+    },
     title: '앱과 모델 사이의 컨트롤 플레인.',
     subtitle: '모든 공급자를 하나의 API 뒤, 제어 가능하고 관측 가능한 파이프라인으로.',
     signIn: '로그인',
@@ -2338,6 +2349,52 @@ export default {
         glm: '즈푸 AI의 GLM-4 계열',
         minimax: '멀티모달 — 음성과 롱컨텍스트',
         ernie: '바이두의 ERNIE 시리즈',
+      },
+    },
+    quickStart: {
+      title: '명령어 세 개로 바로 실행',
+      subtitle:
+        'CrossLink는 게이트웨이, 대시보드, PostgreSQL, Redis로 구성된 Docker Compose 스택으로 제공됩니다.',
+      prerequisite: 'Docker와 Docker Compose가 필요합니다.',
+      quickStart: '퀵 스타트 전체 보기',
+      quickStartUrl: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+      deployment: '배포 가이드',
+      deploymentUrl: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+    },
+    faq: {
+      title: '자주 묻는 질문',
+      learnMore: '더 알아보기',
+      items: {
+        what: {
+          q: 'CrossLink란 무엇인가요?',
+          a: 'CrossLink는 오픈소스 AI 게이트웨이입니다. 애플리케이션과 AI 모델 공급자 사이에 위치하는 컨트롤 허브로, 앱은 API 하나만 호출하면 라우팅, 페일오버, 예산, 요청별 추적은 CrossLink가 처리합니다.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        providers: {
+          q: 'CrossLink는 어떤 모델 공급자를 지원하나요?',
+          a: 'OpenAI, Anthropic, Azure, DeepSeek, Qwen, Ollama, 그리고 OpenAI 호환 공급자라면 모두 지원합니다.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#why-crosslink',
+        },
+        deploy: {
+          q: 'CrossLink는 어떻게 배포하나요?',
+          a: '저장소의 설치 스크립트를 실행하면 됩니다. 이미지를 빌드하거나 내려받고, 시크릿을 생성한 뒤, Docker Compose로 게이트웨이, 대시보드, PostgreSQL, Redis를 시작합니다.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
+        license: {
+          q: 'CrossLink는 무료인가요? 어떤 라이선스를 사용하나요?',
+          a: '네, 무료입니다. CrossLink는 Apache 2.0 라이선스로 배포되며 자유롭게 사용, 수정, 셀프 호스팅할 수 있습니다.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#license',
+        },
+        data: {
+          q: '내 데이터는 어디에 저장되나요?',
+          a: '사용자의 자체 서버에 저장됩니다. CrossLink는 셀프 호스팅 방식으로, 설정과 사용 기록은 함께 배포하는 PostgreSQL과 Redis 인스턴스에 저장되고 마스터 암호화 키는 사용자의 .env 파일에 보관됩니다.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink/blob/main/docs/deployment.md',
+        },
+        sdk: {
+          q: 'OpenAI 및 Anthropic SDK와 함께 사용할 수 있나요?',
+          a: '네. CrossLink는 OpenAI와 Anthropic 양쪽 프로토콜을 모두 지원하므로, 기존 OpenAI·Anthropic SDK는 Base URL과 API 키만 바꾸면 그대로 사용할 수 있습니다.',
+          href: 'https://github.com/HotRiceNoodles/CrossLink#quick-start',
+        },
       },
     },
   },

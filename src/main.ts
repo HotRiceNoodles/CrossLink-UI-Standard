@@ -4,6 +4,8 @@ import '@arco-design/web-vue/dist/arco.css'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import router from './router'
+import { installHead } from '@/utils/head'
+import { clearPrerenderedMarkerAfterFirstNavigation } from '@/composables/use-entrance'
 import store from './store'
 import i18n from './locale'
 import globalComponents from './components'
@@ -137,12 +139,15 @@ app.use(ArcoVue)
 icons.forEach((icon) => app.component(icon.name, icon))
 app.use(i18n)
 app.use(router)
+installHead(router)
 app.use(store)
 app.use(globalComponents)
 
 installRouterPlugin(router)
 
 app.mount('#app')
+
+clearPrerenderedMarkerAfterFirstNavigation(router)
 
 if (typeof window !== 'undefined' && import.meta.env.DEV) {
   window.__logs__ = {
