@@ -56,7 +56,7 @@ describe('home page calls to action', () => {
 
   it('links to the login page and navigates in-app on click', async () => {
     const wrapper = mountHome()
-    const login = wrapper.find('a[href="/login"]')
+    const login = wrapper.find('a[href="/login/"]')
     expect(login.exists()).toBe(true)
     await login.trigger('click')
     expect(push).toHaveBeenCalledWith({ name: 'login', query: undefined })
@@ -65,7 +65,7 @@ describe('home page calls to action', () => {
   it('carries the redirect query into both the link and the in-app navigation', async () => {
     query.redirect = '/org/1/keys'
     const wrapper = mountHome()
-    await wrapper.find('a[href="/login"]').trigger('click')
+    await wrapper.find('a[href="/login/"]').trigger('click')
     const location = { name: 'login', query: { redirect: '/org/1/keys' } }
     expect(resolve).toHaveBeenCalledWith(location)
     expect(push).toHaveBeenCalledWith(location)
@@ -77,7 +77,7 @@ describe('home page calls to action', () => {
     'leaves a %s click to the browser',
     async (modifier) => {
       const wrapper = mountHome()
-      const login = wrapper.find('a[href="/login"]')
+      const login = wrapper.find('a[href="/login/"]')
       // Registered after the component's own listener, so it sees the final state.
       let event: MouseEvent | undefined
       login.element.addEventListener('click', (e) => {
@@ -91,7 +91,7 @@ describe('home page calls to action', () => {
 
   it('leaves a non-primary button click to the browser', async () => {
     const wrapper = mountHome()
-    const login = wrapper.find('a[href="/login"]')
+    const login = wrapper.find('a[href="/login/"]')
     let event: MouseEvent | undefined
     login.element.addEventListener('click', (e) => {
       event = e as MouseEvent

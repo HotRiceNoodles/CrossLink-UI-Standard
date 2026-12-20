@@ -353,8 +353,12 @@ async function loadFilterOptions() {
 }
 
 function onReset() {
+  // Putting the preset back to the default changes `range`, and the watcher
+  // below re-queries on that. Only fetch here when the preset was already the
+  // default, so a reset never fires two competing batches of requests.
+  const presetChanges = range.value !== '7d'
   resetFilter()
-  fetchAllAndRefreshPanels()
+  if (!presetChanges) fetchAllAndRefreshPanels()
 }
 
 // 对账 CSV 导出：仅映射时间范围(days)与 Key 筛选(key_id)，其余筛选器不参与

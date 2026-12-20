@@ -88,4 +88,37 @@ describe('usage statistics page · time range control', () => {
     expect(checked()).toBe('30d')
     expect(lastDailyDays()).toBe(30)
   })
+
+  const resetButton = (wrapper: Awaited<ReturnType<typeof mountPage>>) =>
+    wrapper.findAll('button').find((button) => button.text() === i18n.global.t('common.reset'))
+
+  it('re-queries exactly once when reset returns to the default preset', async () => {
+    const wrapper = await mountPage()
+    await wrapper.find('input[type="radio"][value="30d"]').setValue()
+    await flushPromises()
+    const before = dailyDays.length
+    expect(dailyDays.length).toBeGreaterThan(1)
+
+    const reset = resetButton(wrapper)
+    expect(reset).toBeDefined()
+    await reset!.trigger('click')
+    await flushPromises()
+
+    // Putting the preset back makes the range watcher re-query, so the reset
+    // handler must not add a second, competing batch of requests.
+    expect(dailyDays.length).toBe(before + 1)
+    expect(lastDailyDays()).toBe(7)
+  })
+
+  it('still re-queries on reset when the preset is already the default', async () => {
+    const wrapper = await mountPage()
+    const before = dailyDays.length
+
+    const reset = resetButton(wrapper)
+    expect(reset).toBeDefined()
+    await reset!.trigger('click')
+    await flushPromises()
+
+    expect(dailyDays.length).toBe(before + 1)
+  })
 })

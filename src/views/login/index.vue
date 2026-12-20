@@ -38,7 +38,7 @@
       </div>
       <div class="login-footer">
         <span>&copy; 2025-2026 CrossLink</span>
-        <a :href="REPO_URL" target="_blank" rel="noopener">GitHub</a>
+        <a :href="PROJECT_REPO_URL" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </div>
@@ -52,13 +52,13 @@ import LoginForm from './components/login-form.vue'
 import ForceChangePassword from './components/force-change-password.vue'
 import DataPlaneCanvas from '@/views/home/components/data-plane-canvas.vue'
 import { useEntrance } from '@/composables/use-entrance'
+import { PROJECT_REPO_URL } from '@/utils/brand'
 
 const { t } = useI18n()
 const route = useRoute()
 const { animate } = useEntrance()
 
 const forceChangeMode = ref(false)
-const REPO_URL = 'https://github.com/HotRiceNoodles/CrossLink'
 
 function onForceChange() {
   forceChangeMode.value = true
