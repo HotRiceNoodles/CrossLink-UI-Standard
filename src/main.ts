@@ -136,7 +136,11 @@ const app = createApp(App)
 installVueErrorPlugin(app)
 
 app.use(ArcoVue)
-icons.forEach((icon) => app.component(icon.name, icon))
+// Arco's icon components are all defineComponent({ name: 'Icon…' }) (Arco's own install
+// registers them the same way); the guard only satisfies the optional `name` in the type.
+icons.forEach((icon) => {
+  if (icon.name) app.component(icon.name, icon)
+})
 app.use(i18n)
 app.use(router)
 installHead(router)

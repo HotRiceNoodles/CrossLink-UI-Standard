@@ -83,8 +83,9 @@ export interface BehaviorCoverageRow {
   protected: boolean
 }
 
-// 列表响应：分页字段在 data 之外
-export interface BehaviorPagedResponse<T> extends ApiResponse<T> {
+// 列表响应：data 是行数组，分页字段在 data 之外（internal/admin/behavior.go：
+// gin.H{"data": rows, "total": total, "page": page, "page_size": pageSize}）
+export interface BehaviorPagedResponse<T> extends ApiResponse<T[]> {
   total: number
   page: number
   page_size: number

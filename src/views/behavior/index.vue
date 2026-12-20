@@ -161,7 +161,7 @@
               <a-table-column :title="t('behavior.colDimensions')" :width="70" align="center">
                 <template #cell="{ record }">
                   <a-tooltip v-if="record.dimensions" :content="t('behavior.dimensionsTip')">
-                    <a-button type="text" size="small" @click="showDimensions(record)">
+                    <a-button type="text" size="small" @click="showDimensions(record.dimensions)">
                       <template #icon><icon-code /></template>
                     </a-button>
                   </a-tooltip>
@@ -286,7 +286,7 @@
               <a-table-column :title="t('behavior.colTemplate')" :width="70" align="center">
                 <template #cell="{ record }">
                   <a-tooltip :content="t('behavior.dimensionsTip')">
-                    <a-button type="text" size="small" @click="showDimensions(record)">
+                    <a-button type="text" size="small" @click="showDimensions(record.template)">
                       <template #icon><icon-code /></template>
                     </a-button>
                   </a-tooltip>
@@ -523,8 +523,9 @@ function prettyDimensions(raw: string): string {
   }
 }
 
-function showDimensions(record: BehaviorAnomaly | BehaviorFingerprint) {
-  const raw = 'dimensions' in record && record.dimensions ? record.dimensions : record.template
+// 异常表传 dimensions（可空），指纹表传 template：调用处知道自己属于哪张表，
+// 不再在联合类型上猜字段。
+function showDimensions(raw: string | null | undefined) {
   dimsText.value = prettyDimensions(raw ?? '')
   dimsVisible.value = true
 }

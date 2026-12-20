@@ -25,7 +25,7 @@
             <a-grid-item :span="12">
               <a-form-item field="tpm_limit" :label="t('onboarding.tpmLabel')">
                 <a-input-number
-                  v-model="keyForm.tpm_limit"
+                  v-model="tpmLimit"
                   :min="0"
                   :placeholder="t('onboarding.optional')"
                   style="width: 100%"
@@ -35,7 +35,7 @@
             <a-grid-item :span="12">
               <a-form-item field="rpm_limit" :label="t('onboarding.rpmLabel')">
                 <a-input-number
-                  v-model="keyForm.rpm_limit"
+                  v-model="rpmLimit"
                   :min="0"
                   :placeholder="t('onboarding.optional')"
                   style="width: 100%"
@@ -48,7 +48,7 @@
             <a-grid-item :span="12">
               <a-form-item field="max_budget" :label="t('onboarding.budgetLabel')">
                 <a-input-number
-                  v-model="keyForm.max_budget"
+                  v-model="maxBudget"
                   :min="0"
                   :precision="2"
                   :placeholder="t('onboarding.optional')"
@@ -73,12 +73,33 @@
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue'
+import { computed, inject } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { OnboardingWizardKey } from '@/composables/use-onboarding-wizard'
 
 const { t } = useI18n()
 const { keyForm, currency } = inject(OnboardingWizardKey)!
+
+// a-input-number 的 modelValue 是 number | undefined，而向导表单状态用 null 表示"未填"
+//（提交时统一 `|| undefined` 丢弃）。只在绑定层做 null ↔ undefined 转换，不改表单状态本身。
+const tpmLimit = computed({
+  get: () => keyForm.tpm_limit ?? undefined,
+  set: (v: number | undefined) => {
+    keyForm.tpm_limit = v ?? null
+  },
+})
+const rpmLimit = computed({
+  get: () => keyForm.rpm_limit ?? undefined,
+  set: (v: number | undefined) => {
+    keyForm.rpm_limit = v ?? null
+  },
+})
+const maxBudget = computed({
+  get: () => keyForm.max_budget ?? undefined,
+  set: (v: number | undefined) => {
+    keyForm.max_budget = v ?? null
+  },
+})
 </script>
 
 <style scoped lang="less">

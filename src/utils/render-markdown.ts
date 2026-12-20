@@ -48,8 +48,10 @@ hljs.registerLanguage('text', plaintext)
 // Per-render copy-button label (i18n). Set before each md.render() call below.
 let copyButtonLabel = 'copy'
 
-const md = new MarkdownIt({
-  highlight(str: string, lang: string) {
+// `md` is referenced inside its own `highlight` callback (only at render time),
+// so the instance type is spelled out instead of left to inference.
+const md: MarkdownIt = new MarkdownIt({
+  highlight(str: string, lang: string): string {
     // lang comes from the untrusted fence info-string — escape before interpolation.
     const safeLang = md.utils.escapeHtml(lang)
     const copyBtn = `<button class="code-copy-btn" type="button">${copyButtonLabel}</button>`
