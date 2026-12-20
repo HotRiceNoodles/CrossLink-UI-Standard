@@ -77,7 +77,7 @@
                 status="danger"
                 :text="t('mcp.healthUnhealthy')"
               />
-              <a-badge v-else status="default" :text="t('mcp.healthUnknown')" />
+              <a-badge v-else :status="unknownHealthStatus" :text="t('mcp.healthUnknown')" />
             </template>
           </a-table-column>
 
@@ -155,7 +155,7 @@
       unmount-on-close
       :ok-loading="submitLoading"
       @cancel="handleDrawerClose"
-      @ok="handleDrawerSubmit"
+      @ok="() => handleDrawerSubmit()"
     >
       <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
         <a-form-item field="name" :label="t('mcp.formName')">
@@ -292,7 +292,10 @@
         </template>
 
         <a-form-item field="custom_headers" :label="t('mcp.formCustomHeaders')">
-          <key-value-editor v-model="formData.custom_headers" />
+          <key-value-editor
+            :model-value="formData.custom_headers ?? undefined"
+            @update:model-value="(val: Record<string, string>) => (formData.custom_headers = val)"
+          />
           <template #extra>
             <span style="color: var(--color-text-3)">{{ t('mcp.formHeadersHint') }}</span>
           </template>
@@ -320,9 +323,9 @@ import { formatTime } from '@/utils/format'
 import type {
   McpServer,
   McpAuthType,
+  McpStdioConfig,
   McpTransportType,
   McpServerCreateRequest,
-  McpServerUpdateRequest,
 } from '@/types'
 import KeyValueEditor from './components/key-value-editor.vue'
 
@@ -332,10 +335,21 @@ const userStore = useUserStore()
 
 const testingId = ref<number | null>(null)
 
+// Arco's `status` prop type only lists its five known states, but the component
+// renders any string as `arco-badge-status-<value>`; 'default' has no matching
+// Arco style, so the dot keeps the base `arco-badge-status-dot` look.
+const unknownHealthStatus = 'default' as unknown as 'normal'
+
 // Flat form model; transformPayload assembles nested stdio_config / auth_config /
 // custom_headers. Sensitive fields (auth_config, custom_headers) are sanitized to
 // null by the backend on read, so they stay empty on edit ("leave empty = keep").
+// The list rows (McpServer) are passed through useCrud as the same type, hence:
+// - name and transport_type always have a value (the defaults set them and the
+//   form rules require them; server rows carry them too);
+// - custom_headers is also `null`, as returned by the backend on read.
 interface McpForm extends Partial<McpServer> {
+  name: string
+  transport_type: McpTransportType
   stdio_command?: string
   stdio_args?: string[]
   stdio_env?: Record<string, string>
@@ -350,7 +364,7 @@ interface McpForm extends Partial<McpServer> {
   auth_secret_key?: string
   auth_region?: string
   auth_service?: string
-  custom_headers?: Record<string, string>
+  custom_headers?: Record<string, string> | null
 }
 
 const {
@@ -373,12 +387,12 @@ const {
   handleDelete,
   onPageChange,
   onPageSizeChange,
-} = useCrud<McpForm, { keyword: string }>({
+} = useCrud<McpForm, { keyword: string }, number, McpServer>({
   fetchApi: mcpApi.list,
-  createApi: (data) =>
-    mcpApi.create(assemblePayload(data, false) as unknown as McpServerCreateRequest),
-  updateApi: (id, data) =>
-    mcpApi.update(id, assemblePayload(data, true) as unknown as McpServerUpdateRequest),
+  // The submitted form always carries its defaults (handleCreate → resetForm),
+  // hence name and transport_type are present.
+  createApi: (data) => mcpApi.create(assemblePayload(data as McpForm, false)),
+  updateApi: (id, data) => mcpApi.update(id, assemblePayload(data as McpForm, true)),
   deleteApi: mcpApi.delete,
   idField: 'id',
   fetchErrorMsg: t('mcp.fetchFail'),
@@ -429,8 +443,8 @@ const secretPlaceholder = t('mcp.formSecretHint')
 // Assemble the flat form model into the backend's nested shape.
 // On edit, sensitive sections are only sent when the user filled them in,
 // so the backend keeps the existing encrypted values otherwise.
-function assemblePayload(raw: Partial<McpForm>, edit: boolean): Record<string, unknown> {
-  const p: Record<string, unknown> = {
+function assemblePayload(raw: McpForm, edit: boolean): McpServerCreateRequest {
+  const p: McpServerCreateRequest = {
     name: raw.name,
     display_name: raw.display_name,
     description: raw.description,
@@ -442,7 +456,7 @@ function assemblePayload(raw: Partial<McpForm>, edit: boolean): Record<string, u
   if (raw.transport_type === 'http' || raw.transport_type === 'sse') {
     p.url = raw.url
   } else if (raw.transport_type === 'stdio') {
-    const stdio: Record<string, unknown> = { command: raw.stdio_command || '' }
+    const stdio: McpStdioConfig = { command: raw.stdio_command || '' }
     if (raw.stdio_args?.length) stdio.args = raw.stdio_args
     if (raw.stdio_env && Object.keys(raw.stdio_env).length) stdio.env = raw.stdio_env
     p.stdio_config = stdio

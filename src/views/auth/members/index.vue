@@ -84,7 +84,7 @@
       :preselect-team-id="selectedTeamId"
       @close="handleUserDrawerClose"
       @submit="handleUserDrawerSubmit"
-      @update-field="(field: string, value: unknown) => (userCrud.formData[field] = value)"
+      @update-field="setUserField"
     />
 
     <!-- Team form drawer -->
@@ -96,7 +96,7 @@
       :submit-loading="teamCrud.submitLoading.value"
       @close="handleTeamDrawerClose"
       @submit="handleTeamDrawerSubmit"
-      @update-field="(field: string, value: unknown) => (teamCrud.formData[field] = value)"
+      @update-field="setTeamField"
     />
 
     <!-- Move user modal -->
@@ -125,8 +125,15 @@ import { Message, Modal } from '@arco-design/web-vue'
 import { authUserApi, roleApi, teamApi } from '@/api/rbac'
 import { useCrud } from '@/composables/use-crud'
 import { useTeamUsers } from '@/composables/use-team-users'
-import type { AuthUser, Role, Team } from '@/types'
+import type {
+  Role,
+  Team,
+  TeamCreateRequest,
+  UserCreateWithTeamRequest,
+  UserUpdateRequest,
+} from '@/types'
 import type { UserRow } from '@/composables/use-team-users'
+import type { UserFormData } from './components/user-form-drawer.vue'
 
 import TeamListPanel from './components/team-list-panel.vue'
 import TeamHeader from './components/team-header.vue'
@@ -174,10 +181,12 @@ const userDrawerRef = ref<InstanceType<typeof UserFormDrawer>>()
 const teamDrawerRef = ref<InstanceType<typeof TeamFormDrawer>>()
 
 // ─── User CRUD ───
-const userCrud = useCrud<AuthUser, Record<string, unknown>>({
+const userCrud = useCrud<UserFormData, Record<string, unknown>, number, unknown>({
   fetchApi: async () => ({ data: [] }),
-  createApi: authUserApi.create,
-  updateApi: authUserApi.update,
+  // On create the form always carries its defaults (handleCreate → resetForm),
+  // so the payload holds every UserCreateWithTeamRequest field.
+  createApi: (data) => authUserApi.create(data as UserCreateWithTeamRequest),
+  updateApi: (id, data) => authUserApi.update(id, data as UserUpdateRequest),
   idField: 'id',
   defaultForm: () => ({
     username: '',
@@ -209,10 +218,11 @@ const userCrud = useCrud<AuthUser, Record<string, unknown>>({
 })
 
 // ─── Team CRUD ───
-const teamCrud = useCrud<Team, Record<string, unknown>>({
+const teamCrud = useCrud<Team, Record<string, unknown>, number, unknown>({
   fetchApi: async () => ({ data: [] }),
-  createApi: teamApi.create,
-  updateApi: teamApi.update,
+  // Same as above: a create payload is the (complete) default form plus edits.
+  createApi: (data) => teamApi.create(data as TeamCreateRequest),
+  updateApi: (id, data) => teamApi.update(id, data as Partial<TeamCreateRequest>),
   idField: 'id',
   defaultForm: () => ({
     name: '',
@@ -231,6 +241,10 @@ const teamCrud = useCrud<Team, Record<string, unknown>>({
 })
 
 // ─── User drawer handlers ───
+function setUserField<K extends keyof UserFormData>(field: K, value: UserFormData[K]) {
+  userCrud.formData[field] = value
+}
+
 function handleCreateUser() {
   userCrud.handleCreate()
   // Pre-fill team_id with currently selected team
@@ -240,7 +254,7 @@ function handleCreateUser() {
 }
 
 function handleEditUser(record: UserRow) {
-  userCrud.handleEdit(record as unknown as AuthUser)
+  userCrud.handleEdit(record as UserFormData)
 }
 
 function handleUserDrawerClose() {
@@ -254,6 +268,10 @@ async function handleUserDrawerSubmit() {
 }
 
 // ─── Team drawer handlers ───
+function setTeamField<K extends keyof Team>(field: K, value: Team[K] | undefined) {
+  teamCrud.formData[field] = value
+}
+
 function handleCreateTeam() {
   teamCrud.handleCreate()
 }
@@ -408,8 +426,9 @@ async function handleResetPassword(newPassword: string) {
 }
 
 // ─── Mobile select ───
-function handleMobileSelect(val: number | 'all') {
-  selectTeam(val === 'all' ? null : val)
+// a-select emits a loose union; the options are the literal 'all' or a team id.
+function handleMobileSelect(val: unknown) {
+  selectTeam(val === 'all' ? null : (val as number))
 }
 
 // ─── Init ───

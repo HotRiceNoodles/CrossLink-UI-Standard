@@ -39,7 +39,7 @@
         <a-select
           :model-value="formData.role_id"
           :placeholder="t('auth.users.roleRequired')"
-          @update:model-value="(val: number) => emit('updateField', 'role_id', val)"
+          @update:model-value="(val: unknown) => emit('updateField', 'role_id', val as number)"
         >
           <a-option
             v-for="role in roles"
@@ -53,11 +53,12 @@
       <!-- Team assignment (create mode only) -->
       <a-form-item v-if="!isEdit" field="team_id" :label="t('auth.members.tableTeam')">
         <a-select
-          :model-value="formData.team_id"
+          :model-value="formData.team_id ?? undefined"
           :placeholder="t('common.all')"
           allow-clear
           @update:model-value="
-            (val: number | undefined) => emit('updateField', 'team_id', val ?? undefined)
+            (val: unknown) =>
+              emit('updateField', 'team_id', (val as number | undefined) ?? undefined)
           "
         >
           <a-option
@@ -75,8 +76,8 @@
         :label="t('auth.members.tableTeamRole')"
       >
         <a-select
-          :model-value="formData.team_role"
-          @update:model-value="(val: string) => emit('updateField', 'team_role', val)"
+          :model-value="formData.team_role ?? undefined"
+          @update:model-value="(val: unknown) => emit('updateField', 'team_role', val as string)"
         >
           <a-option value="leader" :label="t('auth.teams.roleLeader')" />
           <a-option value="member" :label="t('auth.teams.roleMember')" />
@@ -86,7 +87,7 @@
       <a-form-item v-if="isEdit" field="status" :label="t('common.status')">
         <a-select
           :model-value="formData.status"
-          @update:model-value="(val: number) => emit('updateField', 'status', val)"
+          @update:model-value="(val: unknown) => emit('updateField', 'status', val as number)"
         >
           <a-option :value="1" :label="t('common.enabled')" />
           <a-option :value="0" :label="t('common.disabled')" />
@@ -99,15 +100,29 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { Role, Team } from '@/types'
+import type { AuthUser, Role, Team } from '@/types'
 
 const { t } = useI18n()
 
 const formRef = ref()
 
+/**
+ * The user drawer's form model: any subset of AuthUser plus the create-only
+ * password (which AuthUser itself doesn't carry). The parent (members/index.vue)
+ * owns the reactive object; this component only reads it and emits field updates.
+ */
+export interface UserFormData extends Partial<AuthUser> {
+  password?: string
+}
+
+/** A field update whose value type follows the field key. */
+type UserFieldUpdate = {
+  [K in keyof UserFormData]-?: [field: K, value: UserFormData[K]]
+}[keyof UserFormData]
+
 defineProps<{
   visible: boolean
-  formData: Record<string, unknown>
+  formData: UserFormData
   isEdit: boolean
   submitLoading: boolean
   roles: Role[]
@@ -118,7 +133,7 @@ defineProps<{
 const emit = defineEmits<{
   close: []
   submit: []
-  updateField: [field: string, value: unknown]
+  updateField: UserFieldUpdate
 }>()
 
 const formRules = {

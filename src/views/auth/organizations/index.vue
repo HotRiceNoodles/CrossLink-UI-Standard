@@ -170,7 +170,7 @@
       unmount-on-close
       :ok-loading="submitLoading"
       @cancel="handleDrawerClose"
-      @ok="handleDrawerSubmit"
+      @ok="() => handleDrawerSubmit()"
     >
       <a-form ref="formRef" :model="formData" :rules="formRules" layout="vertical">
         <a-form-item field="name" :label="t('auth.organizations.tableName')">
@@ -196,7 +196,7 @@
           <a-grid-item :span="12">
             <a-form-item field="budget_limit" :label="t('key.budgetLimitLabel')">
               <a-input-number
-                v-model="formData.budget_limit"
+                v-model="budgetLimit"
                 :min="0"
                 :precision="2"
                 :placeholder="t('key.budgetPlaceholder')"
@@ -336,7 +336,7 @@ import { useUserStore } from '@/store'
 import { orgApi } from '@/api/rbac'
 import { copyToClipboard } from '@/utils/clipboard'
 import { useCrud } from '@/composables/use-crud'
-import type { Organization, OrgBudget } from '@/types'
+import type { Organization, OrganizationCreateRequest, OrgBudget } from '@/types'
 import type { AdminCredentials } from '@/types/auth-module'
 import OrgCard from './components/org-card.vue'
 import OrgMemberDrawer from './components/member-drawer.vue'
@@ -396,6 +396,10 @@ function progressColor(budget: OrgBudget) {
   return 'arcoblue'
 }
 
+// Form model: an Organization plus the create-only admin_email, which the
+// backend's OrganizationCreateRequest accepts but Organization doesn't carry.
+type OrgForm = Organization & Pick<OrganizationCreateRequest, 'admin_email'>
+
 // useCrud with enriched fetchApi
 const {
   loading,
@@ -417,7 +421,7 @@ const {
   hideDrawer,
   onPageChange,
   onPageSizeChange,
-} = useCrud<Organization, { keyword: string }>({
+} = useCrud<OrgForm, { keyword: string }, number, unknown>({
   fetchApi: async () => {
     const res = await orgApi.list()
     // Enrich with detail data (member_count, team_count, key_count)
@@ -431,8 +435,10 @@ const {
     )
     return { data: enriched }
   },
-  createApi: orgApi.create,
-  updateApi: orgApi.update,
+  // On create the form always carries its defaults (handleCreate → resetForm),
+  // so the payload holds every OrganizationCreateRequest field.
+  createApi: (data) => orgApi.create(data as OrganizationCreateRequest),
+  updateApi: (id, data) => orgApi.update(id, data as Partial<OrganizationCreateRequest>),
   idField: 'id',
   fetchErrorMsg: t('auth.organizations.fetchFail'),
   defaultForm: () => ({
@@ -477,6 +483,15 @@ const formRules = {
   name: [{ required: true, message: t('auth.organizations.nameRequired') }],
   display_name: [{ required: true, message: t('auth.organizations.displayNameRequired') }],
 }
+
+// a-input-number takes `number | undefined` while the form keeps `null` for
+// "no limit" (what the backend gets), so convert at the binding only.
+const budgetLimit = computed({
+  get: () => formData.budget_limit ?? undefined,
+  set: (val: number | undefined) => {
+    formData.budget_limit = val
+  },
+})
 
 // Table pagination computed (wraps useCrud pagination for a-table format)
 const tablePagination = computed(() => ({

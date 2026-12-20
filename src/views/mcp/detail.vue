@@ -64,7 +64,8 @@ const userStore = useUserStore()
 
 const serverId = computed(() => Number(route.params.id))
 const server = ref<McpServer | null>(null)
-const activeTab = ref('tools')
+// a-tabs emits `string | number` keys; the panes below all use string keys.
+const activeTab = ref<string | number>('tools')
 
 async function fetchServer() {
   try {
@@ -88,7 +89,7 @@ function pickDefaultTab() {
   activeTab.value = first || 'tools'
 }
 
-function onTabChange(key: string) {
+function onTabChange(key: string | number) {
   activeTab.value = key
 }
 
