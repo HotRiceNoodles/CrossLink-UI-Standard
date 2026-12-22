@@ -288,7 +288,11 @@ const scopeGroups = computed(() => {
   for (const actions of Object.values(groups)) actions.sort()
   return Object.entries(groups)
     .map(([domain, actions]) => {
-      const labelKey = groupLabelKeyByAction.get(actions[0]) ?? `auth.permissions.${domain}`
+      // 取域内任一已收录动作的分组标题：不能只看排序第一个，否则目录外的新动作
+      // （如 usage:detail）会把整组标题挤成原始标识符。
+      const cataloged = actions.find((a) => groupLabelKeyByAction.has(a))
+      const labelKey =
+        (cataloged && groupLabelKeyByAction.get(cataloged)) ?? `auth.permissions.${domain}`
       const label = te(labelKey) ? t(labelKey) : domain
       return { domain, label, actions }
     })

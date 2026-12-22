@@ -995,6 +995,114 @@ export default {
       'pat:manage': 'Manage Access Tokens',
       'budget:read': 'View Budget Status',
       'health:read': 'View Health Status',
+
+      // ---- Group labels for domains whose actions are not in permissionCatalog ----
+      usage: 'Usage',
+      guardrail: 'Guardrails',
+      guard: 'Guard Service',
+      behavior: 'Behavior',
+      pricing: 'Pricing Rules',
+      billing: 'Billing',
+      capability: 'Capabilities',
+      routing_rule: 'Routing Rules',
+      compute_pool: 'Compute Pools',
+      routing_classifier: 'Routing Classifiers',
+      datalens: 'DataLens',
+      compliance: 'Content Compliance',
+      toolset: 'Toolsets',
+      toolset_alert: 'Toolset Alerts',
+      rag: 'RAG Security',
+      provider_guard_alert: 'Provider Guard Alerts',
+      project: 'Projects',
+      application: 'Applications',
+      cost_center: 'Cost Centers',
+      key_request: 'Key Requests',
+
+      // Keys / usage
+      'key:import': 'Import Keys',
+      'usage:detail': 'View Usage Details',
+
+      // Guard (bypass-detection service)
+      'guard:token_manage': 'Manage Guard Tokens',
+      'guard:event_view': 'View Guard Events',
+
+      // Guardrails (extended)
+      'guardrail:arbitrate': 'Arbitrate Guardrail Alerts',
+      'guardrail:tuning_confirm': 'Confirm Tuning Candidates',
+
+      // Behavior ledger
+      'behavior:view': 'View Behavior Ledger',
+      'behavior:manage': 'Manage Behavior Ledger',
+
+      // Pricing / billing
+      'pricing:manage': 'Manage Pricing Rules',
+      'billing:profit': 'View Profit Dashboard',
+      'billing:statement': 'View Billing Statements',
+      'billing:reconcile': 'Reconcile Billing',
+
+      // Capability aliases
+      'capability:list': 'List Capabilities',
+      'capability:create': 'Create Capabilities',
+      'capability:update': 'Update Capabilities',
+      'capability:delete': 'Delete Capabilities',
+
+      // Rule routing
+      'routing_rule:list': 'List Routing Rules',
+      'routing_rule:manage': 'Manage Routing Rules',
+      'compute_pool:list': 'List Compute Pools',
+      'compute_pool:manage': 'Manage Compute Pools',
+      'routing_classifier:list': 'List Routing Classifiers',
+      'routing_classifier:manage': 'Manage Routing Classifiers',
+
+      // DataLens
+      'datalens:view': 'View DataLens',
+      'datalens:create': 'Create DataLens Reports',
+      'datalens:update': 'Update DataLens Reports',
+      'datalens:delete': 'Delete DataLens Reports',
+      'datalens:export': 'Export DataLens Reports',
+      'datalens:schedule': 'Schedule DataLens Reports',
+      'datalens:manage_aggregation': 'Manage DataLens Aggregation',
+
+      // Content compliance
+      'compliance:policy': 'Manage Compliance Policy',
+      'compliance:check': 'Run Compliance Checks',
+      'compliance:logs': 'View Compliance Logs',
+      'compliance:review': 'Review Compliance Events',
+
+      // Toolsets
+      'toolset:list': 'View Toolsets',
+      'toolset_alert:list': 'List Toolset Alerts',
+      'toolset_alert:create': 'Create Toolset Alerts',
+      'toolset_alert:update': 'Update Toolset Alerts',
+      'toolset_alert:delete': 'Delete Toolset Alerts',
+
+      // RAG security
+      'rag:view': 'View RAG Security',
+      'rag:manage': 'Manage RAG Security',
+
+      // Provider guard alerts
+      'provider_guard_alert:list': 'List Provider Guard Alerts',
+      'provider_guard_alert:create': 'Create Provider Guard Alerts',
+      'provider_guard_alert:update': 'Update Provider Guard Alerts',
+      'provider_guard_alert:delete': 'Delete Provider Guard Alerts',
+
+      // Governance master data
+      'project:list': 'List Projects',
+      'project:create': 'Create Projects',
+      'project:update': 'Update Projects',
+      'project:delete': 'Delete Projects',
+      'application:list': 'List Applications',
+      'application:create': 'Create Applications',
+      'application:update': 'Update Applications',
+      'application:delete': 'Delete Applications',
+      'cost_center:list': 'List Cost Centers',
+      'cost_center:create': 'Create Cost Centers',
+      'cost_center:update': 'Update Cost Centers',
+      'cost_center:delete': 'Delete Cost Centers',
+
+      // Key requests
+      'key_request:create': 'Create Key Requests',
+      'key_request:review': 'Review Key Requests',
     },
   },
   promptTemplate: {

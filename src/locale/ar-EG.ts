@@ -986,6 +986,114 @@ export default {
       'pat:manage': 'إدارة رموز الوصول',
       'budget:read': 'عرض حالة الميزانية',
       'health:read': 'عرض حالة الصحة',
+
+      // ---- عناوين مجموعات النطاقات غير المدرجة في الدليل ----
+      usage: 'الاستخدام',
+      guardrail: 'الحواجز الوقائية',
+      guard: 'خدمة الحماية',
+      behavior: 'الخط الأساس السلوكي',
+      pricing: 'قواعد التسعير',
+      billing: 'الفوترة',
+      capability: 'أسماء القدرات البديلة',
+      routing_rule: 'التوجيه بالقواعد',
+      compute_pool: 'تجمعات الموارد الحاسوبية',
+      routing_classifier: 'مصنفات التوجيه',
+      datalens: 'DataLens',
+      compliance: 'امتثال المحتوى',
+      toolset: 'ملفات أدوات الوكلاء',
+      toolset_alert: 'تنبيهات الأدوات',
+      rag: 'أمان RAG',
+      provider_guard_alert: 'تنبيهات حماية المزوّدين',
+      project: 'المشاريع',
+      application: 'التطبيقات',
+      cost_center: 'مراكز التكلفة',
+      key_request: 'طلبات المفاتيح',
+
+      // المفاتيح / الاستخدام
+      'key:import': 'استيراد المفاتيح',
+      'usage:detail': 'عرض تفاصيل الاستخدام',
+
+      // خدمة الحماية (كشف التجاوز)
+      'guard:token_manage': 'إدارة رموز الحماية',
+      'guard:event_view': 'عرض أحداث الحماية',
+
+      // الحواجز الوقائية (إضافات)
+      'guardrail:arbitrate': 'التحكيم في تنبيهات الحواجز',
+      'guardrail:tuning_confirm': 'تأكيد مرشحات الضبط',
+
+      // سجل الخط الأساس السلوكي
+      'behavior:view': 'عرض السجل السلوكي',
+      'behavior:manage': 'إدارة السجل السلوكي',
+
+      // التسعير / الفوترة
+      'pricing:manage': 'إدارة قواعد التسعير',
+      'billing:profit': 'عرض لوحة الأرباح',
+      'billing:statement': 'عرض الكشوف الشهرية',
+      'billing:reconcile': 'تسوية فوترة المزوّدين',
+
+      // أسماء القدرات البديلة
+      'capability:list': 'عرض أسماء القدرات',
+      'capability:create': 'إنشاء أسماء القدرات',
+      'capability:update': 'تحديث أسماء القدرات',
+      'capability:delete': 'حذف أسماء القدرات',
+
+      // التوجيه بالقواعد
+      'routing_rule:list': 'عرض قواعد التوجيه',
+      'routing_rule:manage': 'إدارة قواعد التوجيه',
+      'compute_pool:list': 'عرض تجمعات الموارد',
+      'compute_pool:manage': 'إدارة تجمعات الموارد',
+      'routing_classifier:list': 'عرض مصنفات التوجيه',
+      'routing_classifier:manage': 'إدارة مصنفات التوجيه',
+
+      // DataLens
+      'datalens:view': 'عرض DataLens',
+      'datalens:create': 'إنشاء تقارير DataLens',
+      'datalens:update': 'تحديث تقارير DataLens',
+      'datalens:delete': 'حذف تقارير DataLens',
+      'datalens:export': 'تصدير تقارير DataLens',
+      'datalens:schedule': 'جدولة تقارير DataLens',
+      'datalens:manage_aggregation': 'إدارة تجميع DataLens',
+
+      // امتثال المحتوى
+      'compliance:policy': 'إدارة سياسة الامتثال',
+      'compliance:check': 'تنفيذ فحوص الامتثال',
+      'compliance:logs': 'عرض سجلات الامتثال',
+      'compliance:review': 'مراجعة أحداث الامتثال',
+
+      // ملفات أدوات الوكلاء
+      'toolset:list': 'عرض ملفات الأدوات',
+      'toolset_alert:list': 'عرض تنبيهات الأدوات',
+      'toolset_alert:create': 'إنشاء تنبيهات الأدوات',
+      'toolset_alert:update': 'تحديث تنبيهات الأدوات',
+      'toolset_alert:delete': 'حذف تنبيهات الأدوات',
+
+      // أمان RAG
+      'rag:view': 'عرض أمان RAG',
+      'rag:manage': 'إدارة أمان RAG',
+
+      // تنبيهات حماية المزوّدين
+      'provider_guard_alert:list': 'عرض تنبيهات حماية المزوّدين',
+      'provider_guard_alert:create': 'إنشاء تنبيهات حماية المزوّدين',
+      'provider_guard_alert:update': 'تحديث تنبيهات حماية المزوّدين',
+      'provider_guard_alert:delete': 'حذف تنبيهات حماية المزوّدين',
+
+      // البيانات الرئيسية للحوكمة
+      'project:list': 'عرض المشاريع',
+      'project:create': 'إنشاء المشاريع',
+      'project:update': 'تحديث المشاريع',
+      'project:delete': 'حذف المشاريع',
+      'application:list': 'عرض التطبيقات',
+      'application:create': 'إنشاء التطبيقات',
+      'application:update': 'تحديث التطبيقات',
+      'application:delete': 'حذف التطبيقات',
+      'cost_center:list': 'عرض مراكز التكلفة',
+      'cost_center:create': 'إنشاء مراكز التكلفة',
+      'cost_center:update': 'تحديث مراكز التكلفة',
+      'cost_center:delete': 'حذف مراكز التكلفة',
+
+      // طلبات المفاتيح
+      'key_request:create': 'إنشاء طلبات المفاتيح',
+      'key_request:review': 'مراجعة طلبات المفاتيح',
     },
   },
   promptTemplate: {

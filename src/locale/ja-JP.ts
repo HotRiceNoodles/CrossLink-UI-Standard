@@ -1001,6 +1001,114 @@ export default {
       'pat:manage': 'アクセストークン管理',
       'budget:read': '予算状況閲覧',
       'health:read': 'ヘルス状況閲覧',
+
+      // ---- カタログ外ドメインのグループ見出し ----
+      usage: '使用量',
+      guardrail: 'ガードレール',
+      guard: 'ガードサービス',
+      behavior: '行動ベースライン',
+      pricing: '料金ルール',
+      billing: '会計',
+      capability: '機能エイリアス',
+      routing_rule: 'ルールルーティング',
+      compute_pool: '計算リソースプール',
+      routing_classifier: 'ルーティング分類器',
+      datalens: 'DataLens',
+      compliance: 'コンテンツコンプライアンス',
+      toolset: 'ツールセットプロファイル',
+      toolset_alert: 'ツールセットアラート',
+      rag: 'RAG セキュリティ',
+      provider_guard_alert: 'プロバイダーガードアラート',
+      project: 'プロジェクト',
+      application: 'アプリケーション',
+      cost_center: 'コストセンター',
+      key_request: 'キーリクエスト',
+
+      // キー / 使用量
+      'key:import': 'キーをインポート',
+      'usage:detail': '使用量明細の閲覧',
+
+      // ガードサービス(バイパス検知)
+      'guard:token_manage': 'ガードトークンの管理',
+      'guard:event_view': 'ガードイベントの閲覧',
+
+      // ガードレール(拡張)
+      'guardrail:arbitrate': 'ガードレールアラートの裁定',
+      'guardrail:tuning_confirm': '調整候補の確定',
+
+      // 行動ベースライン台帳
+      'behavior:view': '行動台帳の閲覧',
+      'behavior:manage': '行動台帳の管理',
+
+      // 料金 / 会計
+      'pricing:manage': '料金ルールの管理',
+      'billing:profit': '利益ダッシュボードの閲覧',
+      'billing:statement': '月次請求書の閲覧',
+      'billing:reconcile': 'ベンダー請求の照合',
+
+      // 機能エイリアス
+      'capability:list': '機能エイリアスの一覧',
+      'capability:create': '機能エイリアスの作成',
+      'capability:update': '機能エイリアスの更新',
+      'capability:delete': '機能エイリアスの削除',
+
+      // ルールルーティング
+      'routing_rule:list': 'ルーティングルールの一覧',
+      'routing_rule:manage': 'ルーティングルールの管理',
+      'compute_pool:list': '計算リソースプールの一覧',
+      'compute_pool:manage': '計算リソースプールの管理',
+      'routing_classifier:list': 'ルーティング分類器の一覧',
+      'routing_classifier:manage': 'ルーティング分類器の管理',
+
+      // DataLens
+      'datalens:view': 'DataLens の閲覧',
+      'datalens:create': 'DataLens レポートの作成',
+      'datalens:update': 'DataLens レポートの更新',
+      'datalens:delete': 'DataLens レポートの削除',
+      'datalens:export': 'DataLens レポートのエクスポート',
+      'datalens:schedule': 'DataLens レポートのスケジュール',
+      'datalens:manage_aggregation': 'DataLens 集計の管理',
+
+      // コンテンツコンプライアンス
+      'compliance:policy': 'コンプライアンスポリシーの管理',
+      'compliance:check': 'コンプライアンス検査の実行',
+      'compliance:logs': 'コンプライアンスログの閲覧',
+      'compliance:review': 'コンプライアンスイベントのレビュー',
+
+      // ツールセットプロファイル
+      'toolset:list': 'ツールセットプロファイルの閲覧',
+      'toolset_alert:list': 'ツールセットアラートの一覧',
+      'toolset_alert:create': 'ツールセットアラートの作成',
+      'toolset_alert:update': 'ツールセットアラートの更新',
+      'toolset_alert:delete': 'ツールセットアラートの削除',
+
+      // RAG セキュリティ
+      'rag:view': 'RAG セキュリティの閲覧',
+      'rag:manage': 'RAG セキュリティの管理',
+
+      // プロバイダーガードアラート
+      'provider_guard_alert:list': 'プロバイダーガードアラートの一覧',
+      'provider_guard_alert:create': 'プロバイダーガードアラートの作成',
+      'provider_guard_alert:update': 'プロバイダーガードアラートの更新',
+      'provider_guard_alert:delete': 'プロバイダーガードアラートの削除',
+
+      // ガバナンスマスタデータ
+      'project:list': 'プロジェクトの一覧',
+      'project:create': 'プロジェクトの作成',
+      'project:update': 'プロジェクトの更新',
+      'project:delete': 'プロジェクトの削除',
+      'application:list': 'アプリケーションの一覧',
+      'application:create': 'アプリケーションの作成',
+      'application:update': 'アプリケーションの更新',
+      'application:delete': 'アプリケーションの削除',
+      'cost_center:list': 'コストセンターの一覧',
+      'cost_center:create': 'コストセンターの作成',
+      'cost_center:update': 'コストセンターの更新',
+      'cost_center:delete': 'コストセンターの削除',
+
+      // キーリクエスト
+      'key_request:create': 'キーリクエストの作成',
+      'key_request:review': 'キーリクエストのレビュー',
     },
   },
   promptTemplate: {

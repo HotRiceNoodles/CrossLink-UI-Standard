@@ -986,6 +986,114 @@ export default {
       'pat:manage': '액세스 토큰 관리',
       'budget:read': '예산 상태 조회',
       'health:read': '건강 상태 조회',
+
+      // ---- 카탈로그 외 도메인의 그룹 제목 ----
+      usage: '사용량',
+      guardrail: '가드레일',
+      guard: '가드 서비스',
+      behavior: '행동 기준선',
+      pricing: '과금 규칙',
+      billing: '계정',
+      capability: '역량 별칭',
+      routing_rule: '규칙 라우팅',
+      compute_pool: '연산 자원 풀',
+      routing_classifier: '라우팅 분류기',
+      datalens: 'DataLens',
+      compliance: '콘텐츠 컴플라이언스',
+      toolset: '툴셋 프로파일',
+      toolset_alert: '툴셋 알림',
+      rag: 'RAG 보안',
+      provider_guard_alert: '공급자 보호 알림',
+      project: '프로젝트',
+      application: '애플리케이션',
+      cost_center: '비용 센터',
+      key_request: '키 신청',
+
+      // 키 / 사용량
+      'key:import': '키 가져오기',
+      'usage:detail': '사용량 상세 조회',
+
+      // 가드 서비스(우회 탐지)
+      'guard:token_manage': '가드 토큰 관리',
+      'guard:event_view': '가드 이벤트 조회',
+
+      // 가드레일(확장)
+      'guardrail:arbitrate': '가드레일 알림 중재',
+      'guardrail:tuning_confirm': '조정 후보 확정',
+
+      // 행동 기준선 원장
+      'behavior:view': '행동 원장 조회',
+      'behavior:manage': '행동 원장 관리',
+
+      // 과금 / 계정
+      'pricing:manage': '과금 규칙 관리',
+      'billing:profit': '수익 대시보드 조회',
+      'billing:statement': '월 정산서 조회',
+      'billing:reconcile': '공급자 정산서 대조',
+
+      // 역량 별칭
+      'capability:list': '역량 별칭 조회',
+      'capability:create': '역량 별칭 생성',
+      'capability:update': '역량 별칭 업데이트',
+      'capability:delete': '역량 별칭 삭제',
+
+      // 규칙 라우팅
+      'routing_rule:list': '라우팅 규칙 조회',
+      'routing_rule:manage': '라우팅 규칙 관리',
+      'compute_pool:list': '연산 자원 풀 조회',
+      'compute_pool:manage': '연산 자원 풀 관리',
+      'routing_classifier:list': '라우팅 분류기 조회',
+      'routing_classifier:manage': '라우팅 분류기 관리',
+
+      // DataLens
+      'datalens:view': 'DataLens 조회',
+      'datalens:create': 'DataLens 리포트 생성',
+      'datalens:update': 'DataLens 리포트 업데이트',
+      'datalens:delete': 'DataLens 리포트 삭제',
+      'datalens:export': 'DataLens 리포트 내보내기',
+      'datalens:schedule': 'DataLens 리포트 예약',
+      'datalens:manage_aggregation': 'DataLens 집계 관리',
+
+      // 콘텐츠 컴플라이언스
+      'compliance:policy': '컴플라이언스 정책 관리',
+      'compliance:check': '컴플라이언스 검사 실행',
+      'compliance:logs': '컴플라이언스 로그 조회',
+      'compliance:review': '컴플라이언스 이벤트 검토',
+
+      // 툴셋 프로파일
+      'toolset:list': '툴셋 프로파일 조회',
+      'toolset_alert:list': '툴셋 알림 조회',
+      'toolset_alert:create': '툴셋 알림 생성',
+      'toolset_alert:update': '툴셋 알림 업데이트',
+      'toolset_alert:delete': '툴셋 알림 삭제',
+
+      // RAG 보안
+      'rag:view': 'RAG 보안 조회',
+      'rag:manage': 'RAG 보안 관리',
+
+      // 공급자 보호 알림
+      'provider_guard_alert:list': '공급자 보호 알림 조회',
+      'provider_guard_alert:create': '공급자 보호 알림 생성',
+      'provider_guard_alert:update': '공급자 보호 알림 업데이트',
+      'provider_guard_alert:delete': '공급자 보호 알림 삭제',
+
+      // 거버넌스 마스터 데이터
+      'project:list': '프로젝트 조회',
+      'project:create': '프로젝트 생성',
+      'project:update': '프로젝트 업데이트',
+      'project:delete': '프로젝트 삭제',
+      'application:list': '애플리케이션 조회',
+      'application:create': '애플리케이션 생성',
+      'application:update': '애플리케이션 업데이트',
+      'application:delete': '애플리케이션 삭제',
+      'cost_center:list': '비용 센터 조회',
+      'cost_center:create': '비용 센터 생성',
+      'cost_center:update': '비용 센터 업데이트',
+      'cost_center:delete': '비용 센터 삭제',
+
+      // 키 신청
+      'key_request:create': '키 신청 생성',
+      'key_request:review': '키 신청 검토',
     },
   },
   promptTemplate: {

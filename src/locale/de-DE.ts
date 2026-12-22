@@ -1010,6 +1010,114 @@ export default {
       'pat:manage': 'Zugriffstokens verwalten',
       'budget:read': 'Budgetstatus ansehen',
       'health:read': 'Integritätsstatus ansehen',
+
+      // ---- Gruppenbezeichnungen für Domänen außerhalb des Katalogs ----
+      usage: 'Nutzung',
+      guardrail: 'Guardrails',
+      guard: 'Guard-Dienst',
+      behavior: 'Verhaltensbasis',
+      pricing: 'Preisregeln',
+      billing: 'Abrechnung',
+      capability: 'Funktions-Aliasse',
+      routing_rule: 'Regel-Routing',
+      compute_pool: 'Rechenressourcenpools',
+      routing_classifier: 'Routing-Klassifikatoren',
+      datalens: 'DataLens',
+      compliance: 'Inhalts-Compliance',
+      toolset: 'Werkzeugsatzprofile',
+      toolset_alert: 'Werkzeugsatz-Alarme',
+      rag: 'RAG-Sicherheit',
+      provider_guard_alert: 'Anbieter-Guard-Alarme',
+      project: 'Projekte',
+      application: 'Anwendungen',
+      cost_center: 'Kostenstellen',
+      key_request: 'Schlüsselanträge',
+
+      // Schlüssel / Nutzung
+      'key:import': 'Schlüssel importieren',
+      'usage:detail': 'Nutzungsdetails ansehen',
+
+      // Guard-Dienst (Bypass-Erkennung)
+      'guard:token_manage': 'Guard-Tokens verwalten',
+      'guard:event_view': 'Guard-Ereignisse ansehen',
+
+      // Guardrails (erweitert)
+      'guardrail:arbitrate': 'Guardrail-Alarme schlichten',
+      'guardrail:tuning_confirm': 'Abstimmungskandidaten bestätigen',
+
+      // Verhaltens-Ledger
+      'behavior:view': 'Verhaltens-Ledger ansehen',
+      'behavior:manage': 'Verhaltens-Ledger verwalten',
+
+      // Preisgestaltung / Abrechnung
+      'pricing:manage': 'Preisregeln verwalten',
+      'billing:profit': 'Gewinn-Dashboard ansehen',
+      'billing:statement': 'Monatsabrechnungen ansehen',
+      'billing:reconcile': 'Anbieterabrechnung abgleichen',
+
+      // Funktions-Aliasse
+      'capability:list': 'Funktions-Aliasse auflisten',
+      'capability:create': 'Funktions-Aliasse erstellen',
+      'capability:update': 'Funktions-Aliasse aktualisieren',
+      'capability:delete': 'Funktions-Aliasse löschen',
+
+      // Regel-Routing
+      'routing_rule:list': 'Routing-Regeln auflisten',
+      'routing_rule:manage': 'Routing-Regeln verwalten',
+      'compute_pool:list': 'Rechenressourcenpools auflisten',
+      'compute_pool:manage': 'Rechenressourcenpools verwalten',
+      'routing_classifier:list': 'Routing-Klassifikatoren auflisten',
+      'routing_classifier:manage': 'Routing-Klassifikatoren verwalten',
+
+      // DataLens
+      'datalens:view': 'DataLens ansehen',
+      'datalens:create': 'DataLens-Berichte erstellen',
+      'datalens:update': 'DataLens-Berichte aktualisieren',
+      'datalens:delete': 'DataLens-Berichte löschen',
+      'datalens:export': 'DataLens-Berichte exportieren',
+      'datalens:schedule': 'DataLens-Berichte planen',
+      'datalens:manage_aggregation': 'DataLens-Aggregation verwalten',
+
+      // Inhalts-Compliance
+      'compliance:policy': 'Compliance-Richtlinie verwalten',
+      'compliance:check': 'Compliance-Prüfungen ausführen',
+      'compliance:logs': 'Compliance-Protokolle ansehen',
+      'compliance:review': 'Compliance-Ereignisse prüfen',
+
+      // Werkzeugsatzprofile
+      'toolset:list': 'Werkzeugsatzprofile ansehen',
+      'toolset_alert:list': 'Werkzeugsatz-Alarme auflisten',
+      'toolset_alert:create': 'Werkzeugsatz-Alarme erstellen',
+      'toolset_alert:update': 'Werkzeugsatz-Alarme aktualisieren',
+      'toolset_alert:delete': 'Werkzeugsatz-Alarme löschen',
+
+      // RAG-Sicherheit
+      'rag:view': 'RAG-Sicherheit ansehen',
+      'rag:manage': 'RAG-Sicherheit verwalten',
+
+      // Anbieter-Guard-Alarme
+      'provider_guard_alert:list': 'Anbieter-Guard-Alarme auflisten',
+      'provider_guard_alert:create': 'Anbieter-Guard-Alarme erstellen',
+      'provider_guard_alert:update': 'Anbieter-Guard-Alarme aktualisieren',
+      'provider_guard_alert:delete': 'Anbieter-Guard-Alarme löschen',
+
+      // Governance-Stammdaten
+      'project:list': 'Projekte auflisten',
+      'project:create': 'Projekte erstellen',
+      'project:update': 'Projekte aktualisieren',
+      'project:delete': 'Projekte löschen',
+      'application:list': 'Anwendungen auflisten',
+      'application:create': 'Anwendungen erstellen',
+      'application:update': 'Anwendungen aktualisieren',
+      'application:delete': 'Anwendungen löschen',
+      'cost_center:list': 'Kostenstellen auflisten',
+      'cost_center:create': 'Kostenstellen erstellen',
+      'cost_center:update': 'Kostenstellen aktualisieren',
+      'cost_center:delete': 'Kostenstellen löschen',
+
+      // Schlüsselanträge
+      'key_request:create': 'Schlüsselanträge stellen',
+      'key_request:review': 'Schlüsselanträge prüfen',
     },
   },
   promptTemplate: {

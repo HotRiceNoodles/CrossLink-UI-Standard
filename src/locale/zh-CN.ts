@@ -972,6 +972,114 @@ export default {
       'pat:manage': '管理访问令牌',
       'budget:read': '查看预算状态',
       'health:read': '查看健康状态',
+
+      // ---- 目录外域的分组标题 ----
+      usage: '用量',
+      guardrail: '护栏',
+      guard: '护栏检测服务',
+      behavior: '行为基线',
+      pricing: '计价规则',
+      billing: '账务',
+      capability: '能力别名',
+      routing_rule: '规则路由',
+      compute_pool: '算力资源池',
+      routing_classifier: '路由分类器',
+      datalens: 'DataLens',
+      compliance: '内容合规',
+      toolset: '工具集画像',
+      toolset_alert: '工具集告警',
+      rag: 'RAG 安全',
+      provider_guard_alert: '供应商防护告警',
+      project: '项目',
+      application: '应用',
+      cost_center: '成本中心',
+      key_request: '密钥申请',
+
+      // 密钥 / 用量
+      'key:import': '导入密钥',
+      'usage:detail': '查看用量明细',
+
+      // 护栏检测服务（旁路检测）
+      'guard:token_manage': '管理检测令牌',
+      'guard:event_view': '查看检测事件',
+
+      // 护栏（扩展）
+      'guardrail:arbitrate': '仲裁护栏告警',
+      'guardrail:tuning_confirm': '确认调参候选',
+
+      // 行为基线台账
+      'behavior:view': '查看行为台账',
+      'behavior:manage': '管理行为台账',
+
+      // 计价 / 账务
+      'pricing:manage': '管理计价规则',
+      'billing:profit': '查看利润看板',
+      'billing:statement': '查看月度账单',
+      'billing:reconcile': '供应商账单对账',
+
+      // 能力别名
+      'capability:list': '查看能力别名',
+      'capability:create': '创建能力别名',
+      'capability:update': '更新能力别名',
+      'capability:delete': '删除能力别名',
+
+      // 规则路由
+      'routing_rule:list': '查看路由规则',
+      'routing_rule:manage': '管理路由规则',
+      'compute_pool:list': '查看算力资源池',
+      'compute_pool:manage': '管理算力资源池',
+      'routing_classifier:list': '查看路由分类器',
+      'routing_classifier:manage': '管理路由分类器',
+
+      // DataLens
+      'datalens:view': '查看 DataLens',
+      'datalens:create': '创建 DataLens 报告',
+      'datalens:update': '更新 DataLens 报告',
+      'datalens:delete': '删除 DataLens 报告',
+      'datalens:export': '导出 DataLens 报告',
+      'datalens:schedule': '调度 DataLens 报告',
+      'datalens:manage_aggregation': '管理 DataLens 聚合',
+
+      // 内容合规
+      'compliance:policy': '管理合规策略',
+      'compliance:check': '执行合规检查',
+      'compliance:logs': '查看合规日志',
+      'compliance:review': '复核合规事件',
+
+      // 工具集画像
+      'toolset:list': '查看工具集画像',
+      'toolset_alert:list': '查看工具集告警',
+      'toolset_alert:create': '创建工具集告警',
+      'toolset_alert:update': '更新工具集告警',
+      'toolset_alert:delete': '删除工具集告警',
+
+      // RAG 安全
+      'rag:view': '查看 RAG 安全',
+      'rag:manage': '管理 RAG 安全',
+
+      // 供应商防护告警
+      'provider_guard_alert:list': '查看供应商防护告警',
+      'provider_guard_alert:create': '创建供应商防护告警',
+      'provider_guard_alert:update': '更新供应商防护告警',
+      'provider_guard_alert:delete': '删除供应商防护告警',
+
+      // 治理主数据
+      'project:list': '查看项目',
+      'project:create': '创建项目',
+      'project:update': '更新项目',
+      'project:delete': '删除项目',
+      'application:list': '查看应用',
+      'application:create': '创建应用',
+      'application:update': '更新应用',
+      'application:delete': '删除应用',
+      'cost_center:list': '查看成本中心',
+      'cost_center:create': '创建成本中心',
+      'cost_center:update': '更新成本中心',
+      'cost_center:delete': '删除成本中心',
+
+      // 密钥申请
+      'key_request:create': '发起密钥申请',
+      'key_request:review': '审批密钥申请',
     },
   },
   promptTemplate: {

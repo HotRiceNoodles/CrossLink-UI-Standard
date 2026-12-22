@@ -1010,6 +1010,114 @@ export default {
       'pat:manage': 'Gérer les jetons d’accès',
       'budget:read': 'Voir le statut du budget',
       'health:read': 'Voir l’état de santé',
+
+      // ---- Libellés de groupe des domaines hors catalogue ----
+      usage: 'Utilisation',
+      guardrail: 'Garde-fous',
+      guard: 'Service Guard',
+      behavior: 'Base comportementale',
+      pricing: 'Règles de tarification',
+      billing: 'Facturation',
+      capability: 'Alias de capacité',
+      routing_rule: 'Routage par règles',
+      compute_pool: 'Pools de calcul',
+      routing_classifier: 'Classifieurs de routage',
+      datalens: 'DataLens',
+      compliance: 'Conformité du contenu',
+      toolset: 'Profils d’outils',
+      toolset_alert: 'Alertes d’outils',
+      rag: 'Sécurité RAG',
+      provider_guard_alert: 'Alertes Guard fournisseur',
+      project: 'Projets',
+      application: 'Applications',
+      cost_center: 'Centres de coûts',
+      key_request: 'Demandes de clé',
+
+      // Clés / utilisation
+      'key:import': 'Importer des clés',
+      'usage:detail': 'Voir le détail d’utilisation',
+
+      // Service Guard (détection de contournement)
+      'guard:token_manage': 'Gérer les jetons Guard',
+      'guard:event_view': 'Voir les événements Guard',
+
+      // Garde-fous (extension)
+      'guardrail:arbitrate': 'Arbitrer les alertes de garde-fou',
+      'guardrail:tuning_confirm': 'Confirmer les candidats d’ajustement',
+
+      // Registre comportemental
+      'behavior:view': 'Voir le registre comportemental',
+      'behavior:manage': 'Gérer le registre comportemental',
+
+      // Tarification / facturation
+      'pricing:manage': 'Gérer les règles de tarification',
+      'billing:profit': 'Voir le tableau de bord des profits',
+      'billing:statement': 'Voir les relevés mensuels',
+      'billing:reconcile': 'Rapprocher la facturation fournisseur',
+
+      // Alias de capacité
+      'capability:list': 'Lister les alias de capacité',
+      'capability:create': 'Créer des alias de capacité',
+      'capability:update': 'Mettre à jour les alias de capacité',
+      'capability:delete': 'Supprimer des alias de capacité',
+
+      // Routage par règles
+      'routing_rule:list': 'Lister les règles de routage',
+      'routing_rule:manage': 'Gérer les règles de routage',
+      'compute_pool:list': 'Lister les pools de calcul',
+      'compute_pool:manage': 'Gérer les pools de calcul',
+      'routing_classifier:list': 'Lister les classifieurs de routage',
+      'routing_classifier:manage': 'Gérer les classifieurs de routage',
+
+      // DataLens
+      'datalens:view': 'Voir DataLens',
+      'datalens:create': 'Créer des rapports DataLens',
+      'datalens:update': 'Mettre à jour des rapports DataLens',
+      'datalens:delete': 'Supprimer des rapports DataLens',
+      'datalens:export': 'Exporter des rapports DataLens',
+      'datalens:schedule': 'Planifier des rapports DataLens',
+      'datalens:manage_aggregation': 'Gérer l’agrégation DataLens',
+
+      // Conformité du contenu
+      'compliance:policy': 'Gérer la politique de conformité',
+      'compliance:check': 'Lancer des contrôles de conformité',
+      'compliance:logs': 'Voir les journaux de conformité',
+      'compliance:review': 'Réviser les événements de conformité',
+
+      // Profils d’outils
+      'toolset:list': 'Voir les profils d’outils',
+      'toolset_alert:list': 'Lister les alertes d’outils',
+      'toolset_alert:create': 'Créer des alertes d’outils',
+      'toolset_alert:update': 'Mettre à jour les alertes d’outils',
+      'toolset_alert:delete': 'Supprimer des alertes d’outils',
+
+      // Sécurité RAG
+      'rag:view': 'Voir la sécurité RAG',
+      'rag:manage': 'Gérer la sécurité RAG',
+
+      // Alertes Guard fournisseur
+      'provider_guard_alert:list': 'Lister les alertes Guard fournisseur',
+      'provider_guard_alert:create': 'Créer des alertes Guard fournisseur',
+      'provider_guard_alert:update': 'Mettre à jour les alertes Guard fournisseur',
+      'provider_guard_alert:delete': 'Supprimer des alertes Guard fournisseur',
+
+      // Données de référence de gouvernance
+      'project:list': 'Lister les projets',
+      'project:create': 'Créer des projets',
+      'project:update': 'Mettre à jour des projets',
+      'project:delete': 'Supprimer des projets',
+      'application:list': 'Lister les applications',
+      'application:create': 'Créer des applications',
+      'application:update': 'Mettre à jour des applications',
+      'application:delete': 'Supprimer des applications',
+      'cost_center:list': 'Lister les centres de coûts',
+      'cost_center:create': 'Créer des centres de coûts',
+      'cost_center:update': 'Mettre à jour les centres de coûts',
+      'cost_center:delete': 'Supprimer des centres de coûts',
+
+      // Demandes de clé
+      'key_request:create': 'Créer des demandes de clé',
+      'key_request:review': 'Réviser les demandes de clé',
     },
   },
   promptTemplate: {
