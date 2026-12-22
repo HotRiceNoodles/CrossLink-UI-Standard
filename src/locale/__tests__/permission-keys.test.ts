@@ -1,4 +1,4 @@
-import { createI18n } from 'vue-i18n'
+import i18n, { changeLanguage } from '../index'
 import zhCN from '../zh-CN'
 import enUS from '../en-US'
 import arEG from '../ar-EG'
@@ -194,6 +194,13 @@ function permissionsOf(locale: unknown): Record<string, unknown> {
   return node ?? {}
 }
 
+// The runtime cases switch the application's locale; restore the default so
+// test order never leaks into other suites.
+afterEach(() => {
+  changeLanguage('en-US')
+  localStorage.removeItem('locale')
+})
+
 describe('auth.permissions locale coverage (mirrors backend tier_actions.go)', () => {
   it('tier lists have no duplicates', () => {
     expect(new Set(ACTIONS).size).toBe(ACTIONS.length)
@@ -234,27 +241,18 @@ describe('auth.permissions locale coverage (mirrors backend tier_actions.go)', (
 
   // Data presence is not enough: the PAT page resolves `auth.permissions.<action>`
   // through vue-i18n's path parser, and action names contain ':'. Run every key
-  // through a real instance configured like src/locale/index.ts.
+  // through the application's real i18n instance (src/locale/index.ts).
   for (const [name, locale] of LOCALES) {
     it(`${name} resolves every action through vue-i18n at runtime`, () => {
-      const i18n = createI18n({
-        legacy: false,
-        locale: name,
-        fallbackLocale: 'en-US',
-        messages: { [name]: locale },
-      })
+      changeLanguage(name)
       const t = i18n.global.t as (key: string) => string
-      const te = i18n.global.te as (key: string, loc?: string) => boolean
-      const table = permissionsOf(locale)
 
-      // Sanity: an unknown action must fall through to the raw key, so the
-      // assertions below can actually fail.
-      expect(te('auth.permissions.nope:nope', name)).toBe(false)
+      // Sanity: an unknown action falls through to the raw key path, so the
+      // assertion below can actually fail.
       expect(t('auth.permissions.nope:nope')).toBe('auth.permissions.nope:nope')
 
-      const unresolved = ACTIONS.filter(
-        (a) => !te(`auth.permissions.${a}`, name) || t(`auth.permissions.${a}`) !== table[a],
-      )
+      const table = permissionsOf(locale)
+      const unresolved = ACTIONS.filter((a) => t(`auth.permissions.${a}`) !== table[a])
       expect(unresolved).toEqual([])
     })
   }
