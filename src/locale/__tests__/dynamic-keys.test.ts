@@ -44,6 +44,10 @@ const FAMILIES: Record<string, string[]> = {
   // error rules
   'errorRule.matchField': ['status', 'code', 'type', 'message'],
   'errorRule.scope': ['account', 'model'],
+  // error rule classification (backend: classification must be one of quota)
+  'errorRule.classification': ['quota'],
+  // install-summary item status (backend preflight severities; info → ok)
+  'settings.installStatus': ['ok', 'warn', 'error'],
   // key import result statuses
   'key.import.status': ['created', 'duplicate', 'invalid', 'model_not_found', 'failed'],
   // dashboard health level / budget attention period (frontend enums)
@@ -55,6 +59,49 @@ const FAMILIES: Record<string, string[]> = {
 const PARTIAL_FAMILIES: Record<string, string[]> = {
   behavior: ['status_', 'band_', 'fp_'],
   ssrf: ['source_'],
+}
+
+// Prefix families whose values come from the BACKEND, so the variants are
+// pinned here rather than discovered: `<parent>.<prefix><value>` must exist
+// in every locale. Sources: model.CatalogLifecycle*/catalogSource* (admin/
+// model_catalog.go), account availability + cooldown class (admin/
+// provider_accounts.go), fingerprint status (model behavior.go).
+const PREFIX_FAMILIES: Record<string, { parent: string; prefix: string; variants: string[] }> = {
+  'catalog.lifecycle': {
+    parent: 'catalog',
+    prefix: 'life_',
+    variants: ['beta', 'ga', 'deprecated'],
+  },
+  'catalog.source': { parent: 'catalog', prefix: 'src_', variants: ['none', 'org', 'platform'] },
+  'provider.availability': {
+    parent: 'provider',
+    prefix: 'avail_',
+    variants: [
+      'healthy',
+      'soft_limited',
+      'hard_limited',
+      'cooling_down',
+      'auth_invalid',
+      'disabled',
+    ],
+  },
+  'provider.cooldownClass': {
+    parent: 'provider',
+    prefix: 'cooldown_',
+    variants: [
+      'rpm_burst',
+      'quota_5h',
+      'quota_weekly',
+      'quota_monthly',
+      'auth_invalid',
+      'model_scoped',
+    ],
+  },
+  'behavior.fingerprintStatus': {
+    parent: 'behavior',
+    prefix: 'fp_',
+    variants: ['candidate', 'approved', 'retired'],
+  },
 }
 
 /** Union of variants a family must cover = pinned list + any extra keys
@@ -107,20 +154,34 @@ describe('dynamic i18n key families (mirrors backend enums)', () => {
       // set in the other two — covers both "missing somewhere" and drift.
       for (const [section, prefixes] of Object.entries(PARTIAL_FAMILIES)) {
         const node = lookup(locale, section)
-        const keys =
-          node && typeof node === 'object'
-            ? Object.keys(node).filter((k) => prefixes.some((p) => k.startsWith(p)))
+        const keysOf = (src: unknown) =>
+          src && typeof src === 'object'
+            ? Object.keys(src).filter((k) => prefixes.some((p) => k.startsWith(p)))
             : []
-        expect(keys.length).toBeGreaterThan(0)
+        const keys = keysOf(node)
+        // Per prefix: a combined count lets one prefix vanish entirely while the
+        // others keep it above zero (behavior.fp_ was empty in every locale).
+        for (const p of prefixes) {
+          expect(keys.filter((k) => k.startsWith(p)).length).toBeGreaterThan(0)
+        }
         for (const [otherName, other] of LOCALES) {
           if (otherName === name) continue
-          const otherNode = lookup(other, section) as Record<string, unknown> | undefined
-          const otherKeys = Object.keys(otherNode ?? {}).filter((k) =>
-            prefixes.some((p) => k.startsWith(p)),
-          )
+          const otherKeys = keysOf(lookup(other, section))
           expect(otherKeys.sort()).toEqual([...keys].sort())
         }
       }
+    })
+
+    it(`${name} covers every pinned backend prefix-family variant`, () => {
+      const missing: string[] = []
+      for (const { parent, prefix, variants } of Object.values(PREFIX_FAMILIES)) {
+        for (const v of variants) {
+          if (typeof lookup(locale, `${parent}.${prefix}${v}`) !== 'string') {
+            missing.push(`${parent}.${prefix}${v}`)
+          }
+        }
+      }
+      expect(missing).toEqual([])
     })
   }
 

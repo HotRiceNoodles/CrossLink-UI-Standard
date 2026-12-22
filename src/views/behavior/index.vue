@@ -188,9 +188,9 @@
                 allow-clear
                 @change="fetchFingerprints"
               >
-                <a-option value="candidate" :label="t('behavior.fpCandidate')" />
-                <a-option value="approved" :label="t('behavior.fpApproved')" />
-                <a-option value="retired" :label="t('behavior.fpRetired')" />
+                <a-option value="candidate" :label="t('behavior.fp_candidate')" />
+                <a-option value="approved" :label="t('behavior.fp_approved')" />
+                <a-option value="retired" :label="t('behavior.fp_retired')" />
               </a-select>
             </a-col>
             <a-col :span="16" style="text-align: end">

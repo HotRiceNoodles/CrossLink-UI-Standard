@@ -241,7 +241,7 @@
           </a-grid-item>
         </a-grid>
 
-        <a-form-item v-if="!isEdit" field="admin_email" label="Admin Email">
+        <a-form-item v-if="!isEdit" field="admin_email" :label="t('auth.organizations.adminEmail')">
           <a-input
             v-model="formData.admin_email"
             :placeholder="t('auth.organizations.adminEmailPlaceholder')"

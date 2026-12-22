@@ -192,7 +192,11 @@
               <a-table-column :title="t('promptSecurity.reviewKind')" :width="90" align="center">
                 <template #cell="{ record }">
                   <a-tag :color="record.kind === 'local' ? 'cyan' : 'purple'" size="small">
-                    {{ record.kind }}
+                    {{
+                      record.kind === 'local'
+                        ? t('promptSecurity.kindLocal')
+                        : t('promptSecurity.kindRemote')
+                    }}
                   </a-tag>
                 </template>
               </a-table-column>

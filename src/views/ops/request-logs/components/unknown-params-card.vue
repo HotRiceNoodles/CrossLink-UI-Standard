@@ -26,7 +26,11 @@
           <a-table-column :title="t('unknownParams.colKind')" :width="90" align="center">
             <template #cell="{ record }">
               <a-tag :color="record.kind === 'beta' ? 'purple' : 'cyan'" size="small">
-                {{ record.kind }}
+                {{
+                  record.kind === 'beta'
+                    ? t('unknownParams.kindBeta')
+                    : t('unknownParams.kindParam')
+                }}
               </a-tag>
             </template>
           </a-table-column>

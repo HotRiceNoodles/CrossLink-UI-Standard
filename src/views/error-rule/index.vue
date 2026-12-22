@@ -105,7 +105,9 @@
 
           <a-table-column :title="t('errorRule.colClassification')" :width="120" align="center">
             <template #cell="{ record }">
-              <a-tag color="purple">{{ record.classification }}</a-tag>
+              <a-tag color="purple">
+                {{ t(`errorRule.classification.${record.classification}`) }}
+              </a-tag>
             </template>
           </a-table-column>
 
@@ -201,7 +203,7 @@
 
         <a-form-item field="classification" :label="t('errorRule.formClassification')">
           <a-select v-model="formData.classification">
-            <a-option value="quota" label="quota" />
+            <a-option value="quota" :label="t('errorRule.classification.quota')" />
           </a-select>
         </a-form-item>
 

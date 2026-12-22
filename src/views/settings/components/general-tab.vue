@@ -117,7 +117,7 @@
                     "
                     size="small"
                   >
-                    {{ record.status }}
+                    {{ t(`settings.installStatus.${record.status}`) }}
                   </a-tag>
                 </template>
               </a-table-column>
