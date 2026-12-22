@@ -118,15 +118,28 @@
             data-index="priority"
           />
 
-          <a-table-column :title="t('provider.modelTableInputPrice')" :width="110" align="right">
+          <!-- 价格按每百万 Token 展示；接口返回的是每千单价，换算在 formatPricePerMillion -->
+          <a-table-column :width="110" align="right">
+            <template #title>
+              <span class="price-col-title">
+                <span>{{ t('provider.modelTableInputPrice') }}</span>
+                <span class="price-col-unit">{{ t('common.pricePerMillionUnit') }}</span>
+              </span>
+            </template>
             <template #cell="{ record }">
-              {{ formatPrice(record.input_price) }}
+              {{ formatPricePerMillion(record.input_price, props.platformCurrency) }}
             </template>
           </a-table-column>
 
-          <a-table-column :title="t('provider.modelTableOutputPrice')" :width="110" align="right">
+          <a-table-column :width="110" align="right">
+            <template #title>
+              <span class="price-col-title">
+                <span>{{ t('provider.modelTableOutputPrice') }}</span>
+                <span class="price-col-unit">{{ t('common.pricePerMillionUnit') }}</span>
+              </span>
+            </template>
             <template #cell="{ record }">
-              {{ formatPrice(record.output_price) }}
+              {{ formatPricePerMillion(record.output_price, props.platformCurrency) }}
             </template>
           </a-table-column>
 
@@ -142,9 +155,10 @@
             </template>
           </a-table-column>
 
-          <a-table-column :title="t('common.actions')" :width="100">
+          <!-- 操作列按最长的语言定宽（德语 Bearbeiten + Löschen）；再窄英文会从单词中间折行 -->
+          <a-table-column :title="t('common.actions')" :width="180">
             <template #cell="{ record }">
-              <a-space :size="8">
+              <a-space class="model-actions" :size="8">
                 <a-link @click="emit('edit-model', record, provider)">
                   {{ t('common.edit') }}
                 </a-link>
@@ -167,7 +181,7 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EmptyState from '@/components/empty-state.vue'
 import { colorFromName } from '@/utils/palette'
-import { getCurrencySymbol } from '@/utils/currency'
+import { formatPricePerMillion } from '@/utils/price'
 import type { Provider, ProviderModel, Adapter } from '@/types'
 
 const { t } = useI18n()
@@ -249,15 +263,35 @@ function getStrategyLabel(key: string): string {
 function getStrategyColor(key: string): string {
   return strategyColorMap[key] ?? '#86909C'
 }
-
-function formatPrice(price: number | null | undefined): string {
-  if (price === null || price === undefined) return '-'
-  // 单币种设计：价格一律以部署结算币种计（首装一次写入）
-  return `${getCurrencySymbol(props.platformCurrency)}${price.toFixed(6)}`
-}
 </script>
 
 <style scoped lang="less">
+// 这张表是自动布局：列宽会被其它列的最小内容宽度挤占（操作列放宽后英文
+// Output Price 就折成了两行，窄屏下「优先级」同理）。表头一律不折行，
+// 浏览器就会保证每列至少容得下自己的表头；放不下时整表横向滚动。
+.provider-card :deep(.arco-table-th) {
+  white-space: nowrap;
+}
+
+// 价格列表头：名称 + 单位两行，单位用小字弱化
+.price-col-title {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.3;
+}
+
+// 操作列：两个链接各占一行，任何语言都不从单词中间折行
+.model-actions {
+  white-space: nowrap;
+}
+
+.price-col-unit {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text-4);
+  white-space: nowrap;
+}
 .provider-card {
   margin-bottom: 16px;
 

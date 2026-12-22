@@ -1,5 +1,6 @@
 export default {
   common: {
+    pricePerMillionUnit: '/ 1M 토큰',
     enabled: '활성화됨',
     active: '활성',
     disabled: '비활성화됨',
@@ -1727,7 +1728,7 @@ export default {
     kpiLatency: '평균 지연',
     kpiFirstToken: '평균 첫 토큰',
     kpiErrorRate: '오류율',
-    kpiCostPer1k: '1K 토큰당 비용',
+    kpiCostPerMillion: '1M 토큰당 비용',
     kpiCostPerReq: '요청당 비용',
     kpiFallbackRate: '폴백율',
     kpiRetryRate: '재시도율',

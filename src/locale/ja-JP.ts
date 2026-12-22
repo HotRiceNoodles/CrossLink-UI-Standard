@@ -1,5 +1,6 @@
 export default {
   common: {
+    pricePerMillionUnit: '/ 1M トークン',
     enabled: '有効',
     active: 'アクティブ',
     disabled: '無効',
@@ -1749,7 +1750,7 @@ export default {
     kpiLatency: '平均レイテンシ',
     kpiFirstToken: '平均ファーストトークン',
     kpiErrorRate: 'エラー率',
-    kpiCostPer1k: '1K トークンあたりコスト',
+    kpiCostPerMillion: '1M トークンあたりコスト',
     kpiCostPerReq: 'リクエストあたりコスト',
     kpiFallbackRate: 'フェイルオーバー率',
     kpiRetryRate: 'リトライ率',

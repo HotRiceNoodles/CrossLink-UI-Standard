@@ -345,7 +345,6 @@
 
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
-import { systemConfigApi } from '@/api/system-config'
 import { Message, Modal } from '@arco-design/web-vue'
 import { useI18n } from 'vue-i18n'
 import { useDebounceFn } from '@vueuse/core'
@@ -369,6 +368,7 @@ import ModelForm from './components/model-form.vue'
 import PlanPoolCreateDrawer from './components/plan-pool-create-drawer.vue'
 import AccountPoolDrawer from './components/account-pool-drawer.vue'
 import { ONBOARDING_EVENT, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
+import { usePlatformCurrency } from '@/composables/use-platform-currency'
 
 const { loading, setLoading } = useLoading(false)
 const { t } = useI18n()
@@ -650,17 +650,8 @@ function onPoolCreated(provider: Provider) {
 }
 
 // ---- 平台结算币种（单币种设计：system_settings.billing_currency，首装一次写入）----
-const platformCurrency = ref('')
-
-async function fetchPlatformCurrency() {
-  try {
-    const res = await systemConfigApi.get()
-    const v = res.data.settings?.billing_currency
-    platformCurrency.value = typeof v === 'string' ? v : ''
-  } catch {
-    platformCurrency.value = ''
-  }
-}
+// 与模型表单、批量同步弹窗共用同一份（use-platform-currency）
+const { platformCurrency, loadPlatformCurrency } = usePlatformCurrency()
 
 // ---- 运行时熔断（/providers/health）----
 const circuits = ref<ProviderCircuit[]>([])
@@ -787,7 +778,7 @@ async function fetchModels() {
 onMounted(() => {
   fetchData()
   fetchCircuits()
-  fetchPlatformCurrency()
+  loadPlatformCurrency()
 })
 </script>
 

@@ -93,27 +93,34 @@
         <template #extra>{{ t('model.maxContextHint') }}</template>
       </a-form-item>
 
+      <!-- 价格按每百万 Token 录入；formData 与接口始终是每千单价，换算只在绑定层 -->
       <a-grid :cols="24" :col-gap="16">
         <a-grid-item :span="12">
-          <a-form-item field="input_price" :label="t('model.inputPriceLabel')">
+          <a-form-item
+            field="input_price"
+            :label="`${t('model.inputPriceLabel')} ${t('common.pricePerMillionUnit')}`"
+          >
             <a-input-number
               v-model="inputPriceInput"
               :min="0"
-              :precision="6"
-              :step="0.000001"
-              placeholder="0.000000"
+              :precision="PRICE_PER_MILLION_PRECISION"
+              :step="0.001"
+              :placeholder="pricePlaceholder"
               style="width: 100%"
             />
           </a-form-item>
         </a-grid-item>
         <a-grid-item :span="12">
-          <a-form-item field="output_price" :label="t('model.outputPriceLabel')">
+          <a-form-item
+            field="output_price"
+            :label="`${t('model.outputPriceLabel')} ${t('common.pricePerMillionUnit')}`"
+          >
             <a-input-number
               v-model="outputPriceInput"
               :min="0"
-              :precision="6"
-              :step="0.000001"
-              placeholder="0.000000"
+              :precision="PRICE_PER_MILLION_PRECISION"
+              :step="0.001"
+              :placeholder="pricePlaceholder"
               style="width: 100%"
             />
           </a-form-item>
@@ -463,6 +470,9 @@ import { useI18n } from 'vue-i18n'
 import { modelApi } from '@/api/model'
 import { systemApi } from '@/api/system'
 import { useLoading } from '@/hooks/loading'
+import { usePlatformCurrency } from '@/composables/use-platform-currency'
+import { getCurrencySymbol } from '@/utils/currency'
+import { PRICE_PER_MILLION_PRECISION, toPricePerMillion, toPricePerThousand } from '@/utils/price'
 import type { ProviderModel, Provider, Adapter, ModelCreateRequest } from '@/types'
 
 const { t } = useI18n()
@@ -712,10 +722,10 @@ function createEmptyForm(): Partial<ModelCreateRequest> & { status?: number } {
 
 const formData = reactive(createEmptyForm())
 
-// a-input-number 的 modelValue 只接受 number | undefined，而 max_context / input_price / output_price
+// a-input-number 的 modelValue 只接受 number | undefined，而 max_context
 // 沿用 API 的 number | null。绑定层只做 null → undefined 的展示转换，写回仍落在 formData 原字段上
 // （:model="formData" 不变，提交时统一 `?? null`）。
-function numberBinding(field: 'max_context' | 'input_price' | 'output_price') {
+function numberBinding(field: 'max_context') {
   return computed({
     get: () => formData[field] ?? undefined,
     set: (v: number | undefined) => {
@@ -723,9 +733,23 @@ function numberBinding(field: 'max_context' | 'input_price' | 'output_price') {
     },
   })
 }
+// 价格：输入框里是每百万单价，formData.input_price / output_price 始终存后端的每千单价
+// （清空 = null，与接口的「未设置」一致），读取与提交都不需要再换算。
+function priceBinding(field: 'input_price' | 'output_price') {
+  return computed({
+    get: () => toPricePerMillion(formData[field]) ?? undefined,
+    set: (v: number | undefined) => {
+      formData[field] = toPricePerThousand(v) ?? null
+    },
+  })
+}
 const maxContextInput = numberBinding('max_context')
-const inputPriceInput = numberBinding('input_price')
-const outputPriceInput = numberBinding('output_price')
+const inputPriceInput = priceBinding('input_price')
+const outputPriceInput = priceBinding('output_price')
+
+const { platformCurrency } = usePlatformCurrency()
+// 占位符点明币种与粒度：价格以部署结算币种计（单币种设计）
+const pricePlaceholder = computed(() => `${getCurrencySymbol(platformCurrency.value)}0.000`)
 
 // /v1/responses 透传开关的写侧门禁（后端 AdapterServesResponses 的镜像）。
 // 未选供应商时先放行（提交前必选，届时再收敛）。

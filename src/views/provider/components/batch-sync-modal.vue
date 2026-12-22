@@ -42,11 +42,11 @@
               class="mono"
             />
             <a-input-number
-              v-model="row.input_price"
+              v-model="row.inputPricePerMillion"
               :min="0"
-              :precision="6"
-              :step="0.000001"
-              placeholder="in $"
+              :precision="PRICE_PER_MILLION_PRECISION"
+              :step="0.001"
+              :placeholder="pricePlaceholder"
               hide-button
               style="width: 110px"
             />
@@ -55,7 +55,10 @@
             </a-button>
           </div>
         </div>
-        <template #extra>{{ t('provider.syncRowsHint') }}</template>
+        <template #extra>
+          {{ t('model.inputPriceLabel') }} {{ t('common.pricePerMillionUnit') }} ·
+          {{ t('provider.syncRowsHint') }}
+        </template>
       </a-form-item>
 
       <!-- defaults -->
@@ -110,10 +113,13 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Message } from '@arco-design/web-vue'
 import { providerApi } from '@/api/provider'
+import { usePlatformCurrency } from '@/composables/use-platform-currency'
+import { getCurrencySymbol } from '@/utils/currency'
+import { PRICE_PER_MILLION_PRECISION, toPricePerThousand } from '@/utils/price'
 import type { BatchSyncResult, Provider, RemoteModelItem } from '@/types'
 
 const props = defineProps<{
@@ -131,8 +137,12 @@ const { t } = useI18n()
 interface SyncRow {
   model_name: string
   provider_model: string
-  input_price?: number
+  /** 输入框里的每百万 Token 单价；提交时换算成后端的每千单价 */
+  inputPricePerMillion?: number
 }
+
+const { platformCurrency } = usePlatformCurrency()
+const pricePlaceholder = computed(() => `${getCurrencySymbol(platformCurrency.value)}0.000 / 1M`)
 
 const rows = ref<SyncRow[]>([])
 const defaults = reactive({
@@ -187,7 +197,8 @@ async function submit() {
     .map((r) => ({
       model_name: r.model_name.trim(),
       provider_model: r.provider_model.trim() || undefined,
-      input_price: typeof r.input_price === 'number' ? r.input_price : null,
+      // 留空 = null（不更新价格）
+      input_price: toPricePerThousand(r.inputPricePerMillion) ?? null,
     }))
   if (!models.length) {
     Message.warning(t('provider.syncModelNamePh'))

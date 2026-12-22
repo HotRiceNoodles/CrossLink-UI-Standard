@@ -1,5 +1,6 @@
 export default {
   common: {
+    pricePerMillionUnit: '/ 1M tokens',
     enabled: 'Activé',
     active: 'Actif',
     disabled: 'Désactivé',
@@ -1773,7 +1774,7 @@ export default {
     kpiLatency: 'Latence moyenne',
     kpiFirstToken: 'Premier token moyen',
     kpiErrorRate: 'Taux d’erreur',
-    kpiCostPer1k: 'Coût / 1K tokens',
+    kpiCostPerMillion: 'Coût / 1M tokens',
     kpiCostPerReq: 'Coût / requête',
     kpiFallbackRate: 'Taux de repli',
     kpiRetryRate: 'Taux de retry',

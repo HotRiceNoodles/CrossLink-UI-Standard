@@ -164,6 +164,7 @@ export interface AccountTestResult {
 export interface BatchSyncModelInput {
   model_name: string
   provider_model?: string
+  /** 每千 Token 单价（见 ProviderModel.input_price）；null = 不更新价格 */
   input_price?: number | null
   output_price?: number | null
   max_context?: number | null

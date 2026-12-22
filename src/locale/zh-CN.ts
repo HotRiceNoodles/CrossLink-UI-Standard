@@ -1,5 +1,6 @@
 export default {
   common: {
+    pricePerMillionUnit: '/ 1M Token',
     enabled: '启用',
     active: '运行中',
     disabled: '禁用',
@@ -1701,7 +1702,7 @@ export default {
     kpiLatency: '平均延迟',
     kpiFirstToken: '平均首 Token',
     kpiErrorRate: '错误率',
-    kpiCostPer1k: '千 Token 成本',
+    kpiCostPerMillion: '百万 Token 成本',
     kpiCostPerReq: '每请求成本',
     kpiFallbackRate: '降级率',
     kpiRetryRate: '重试率',

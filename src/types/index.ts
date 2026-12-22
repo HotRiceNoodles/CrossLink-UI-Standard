@@ -208,11 +208,15 @@ export interface ProviderModel {
   priority: number
   status: number
   max_context: number | null
+  /**
+   * 单价按每千 Token 计（后端 DECIMAL(10,6) 与所有计费公式均如此）；null = 未设置。
+   * 前端一律按每百万 Token 录入/展示，换算只走 utils/price，不要在调用处手写 ×1000。
+   * 单币种设计：价格以部署唯一结算币种计价（system_settings.billing_currency，
+   * 首装一次写入）——不再有按模型的币种列。
+   */
   input_price: number | null
   output_price: number | null
   /**
-   * 单币种设计：价格以部署唯一结算币种计价（system_settings.billing_currency，
-   * 首装一次写入）——不再有按模型的币种列。
    * modality：该映射服务的端点族；'' = 未分类（端点无关，兼容语义），
    * 显式值为硬门禁——不兼容端点以 modality_mismatch 拒绝。
    */
@@ -232,6 +236,7 @@ export interface ModelCreateRequest {
   priority?: number
   status?: number
   max_context?: number | null
+  /** 每千 Token 单价（见 ProviderModel.input_price）；null = 未设置 / 保持不变 */
   input_price?: number | null
   output_price?: number | null
   modality?: string

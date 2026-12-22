@@ -1,5 +1,6 @@
 export default {
   common: {
+    pricePerMillionUnit: '/ 1M رمز',
     enabled: 'مفعّل',
     active: 'نشط',
     disabled: 'معطّل',
@@ -1729,7 +1730,7 @@ export default {
     kpiLatency: 'متوسط زمن الاستجابة',
     kpiFirstToken: 'متوسط أول رمز',
     kpiErrorRate: 'معدل الأخطاء',
-    kpiCostPer1k: 'التكلفة / 1K رمز',
+    kpiCostPerMillion: 'التكلفة / 1M رمز',
     kpiCostPerReq: 'التكلفة / الطلب',
     kpiFallbackRate: 'معدل التراجع',
     kpiRetryRate: 'معدل إعادة المحاولة',

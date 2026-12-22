@@ -27,6 +27,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import KpiCard from '@/views/dashboard/components/kpi-card.vue'
 import { getCurrencySymbol } from '@/utils/currency'
+import { formatPricePerMillion } from '@/utils/price'
 import { formatTokensCompact, formatLatency } from '@/utils/format'
 import type { UsageStats } from '@/types'
 
@@ -129,9 +130,10 @@ const secondary = computed<Kpi[]>(() => {
       display: pct(props.stats.error_rate),
     },
     {
-      key: 'costPer1k',
-      label: t('usageStat.kpiCostPer1k'),
-      display: `${currencySymbol.value}${(props.stats.cost_per_1k_tokens ?? 0).toFixed(4)}`,
+      key: 'costPerMillion',
+      label: t('usageStat.kpiCostPerMillion'),
+      // 后端给的是每千 Token 成本，展示口径与模型价格统一为每百万（utils/price）
+      display: formatPricePerMillion(props.stats.cost_per_1k_tokens ?? 0, props.stats.currency),
     },
     {
       key: 'fallbackRate',
