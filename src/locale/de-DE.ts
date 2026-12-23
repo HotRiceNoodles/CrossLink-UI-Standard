@@ -2951,6 +2951,18 @@ export default {
     },
     timezoneLabel: 'Statistik-Zeitzone',
     timezonePlaceholder: 'z. B. Europe/Berlin',
+    timezoneHint:
+      'Standard ist die Zeitzone des Browsers; Tage in der Nutzungsstatistik werden nach der gewählten Zeitzone gerechnet.',
+    timezoneDetected: 'Aktuell',
+    timezoneBanner:
+      'Für die Statistik ist keine Zeitzone festgelegt; Tage in der Nutzungsstatistik folgen derzeit der Zone des Servers.',
+    timezoneBannerAction: 'Zeitzone festlegen',
+    timezoneDialogTitle: 'Zeitzone für Statistik festlegen',
+    timezoneDialogUnset:
+      'Für die Statistik ist keine Zeitzone festgelegt. Tage in der Nutzungsstatistik folgen daher der Zeitzone des Serverprozesses und können vom lokalen Kalender abweichen.',
+    timezoneDialogRestartHint:
+      'Nach dem Speichern rechnet die Statistik sofort in der neuen Zeitzone; starten Sie das Gateway neu, damit auch die Datenbankverbindungen folgen.',
+
     baseUrlLabel: 'Gateway-Basis-URL',
     baseUrlPlaceholder: 'https://gateway.example.com',
     baseUrlHint:

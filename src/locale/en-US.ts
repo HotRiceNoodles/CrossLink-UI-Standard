@@ -2906,6 +2906,18 @@ export default {
     },
     timezoneLabel: 'Statistics timezone',
     timezonePlaceholder: 'e.g. Asia/Shanghai',
+    timezoneHint:
+      'Defaults to your browser’s zone; days in usage statistics are cut in the selected timezone.',
+    timezoneDetected: 'Current',
+    timezoneBanner:
+      'No statistics timezone is configured; days in usage statistics currently follow the server’s zone.',
+    timezoneBannerAction: 'Set timezone',
+    timezoneDialogTitle: 'Set statistics timezone',
+    timezoneDialogUnset:
+      'No statistics timezone is configured, so days in usage statistics follow the server process’s zone and may not match your local calendar.',
+    timezoneDialogRestartHint:
+      'Statistics use the new timezone right after saving; restart the gateway so database connections follow.',
+
     baseUrlLabel: 'Gateway base URL',
     baseUrlPlaceholder: 'https://gateway.example.com',
     baseUrlHint: 'Public address used in emails and generated links. Leave empty to skip.',

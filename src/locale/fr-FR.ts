@@ -2953,6 +2953,18 @@ export default {
     },
     timezoneLabel: 'Fuseau horaire des statistiques',
     timezonePlaceholder: 'ex. Europe/Paris',
+    timezoneHint:
+      'Le fuseau du navigateur est proposé par défaut ; les jours des statistiques d’utilisation sont découpés dans le fuseau choisi.',
+    timezoneDetected: 'Actuel',
+    timezoneBanner:
+      'Aucun fuseau statistique n’est configuré ; les jours des statistiques d’utilisation suivent pour l’instant le fuseau du serveur.',
+    timezoneBannerAction: 'Définir le fuseau',
+    timezoneDialogTitle: 'Définir le fuseau des statistiques',
+    timezoneDialogUnset:
+      'Aucun fuseau statistique n’est configuré. Les jours des statistiques d’utilisation suivent donc le fuseau du processus serveur et peuvent différer de votre calendrier local.',
+    timezoneDialogRestartHint:
+      'Après l’enregistrement, les statistiques sont calculées dans le nouveau fuseau ; redémarrez la passerelle pour que les connexions à la base de données suivent.',
+
     baseUrlLabel: 'URL de base de la passerelle',
     baseUrlPlaceholder: 'https://gateway.example.com',
     baseUrlHint: 'Adresse publique utilisée dans les e-mails et les liens générés. Vide = ignorer.',

@@ -69,6 +69,9 @@
           </a-button>
         </a-alert>
 
+        <!-- 统计时区提醒：首装向导已结束（多半是跳过了），但时区从未配置 -->
+        <StatsTimezoneBanner @saved="refreshAll" />
+
         <!-- Onboarding 引导横幅：仅当无 provider 且未完成向导时显示 -->
         <a-alert
           v-if="showOnboardingBanner"
@@ -197,6 +200,7 @@ import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
 import { useRange, dailyFetchDays, type RangeMode } from './composables/use-range'
 import { toTimeLabels, toSeries, toTopN, type TopNRow } from './composables/datalens-helpers'
 import { summarizeHealth } from './composables/health'
+import StatsTimezoneBanner from '@/components/stats-timezone-banner.vue'
 import RangeToolbar from './components/range-toolbar.vue'
 import HealthBand from './components/health-band.vue'
 import type { KpiDeltas } from './components/health-band.vue'

@@ -2828,6 +2828,15 @@ export default {
     },
     timezoneLabel: '统计时区',
     timezonePlaceholder: '如 Asia/Shanghai',
+    timezoneHint: '默认使用浏览器的时区；用量统计里的「一天」按所选时区划分。',
+    timezoneDetected: '当前',
+    timezoneBanner: '尚未配置统计时区，用量统计的日期目前按服务器所在时区划分。',
+    timezoneBannerAction: '配置时区',
+    timezoneDialogTitle: '配置统计时区',
+    timezoneDialogUnset:
+      '当前没有配置统计时区，用量统计的日期按服务器进程所在的时区划分，可能与你的本地日期不一致。',
+    timezoneDialogRestartHint: '保存后统计立即按新时区计算；建议重启网关，让数据库连接的时区同步。',
+
     baseUrlLabel: '网关基础 URL',
     baseUrlPlaceholder: 'https://gateway.example.com',
     baseUrlHint: '用于邮件与生成链接的对外地址，留空跳过。',

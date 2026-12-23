@@ -10,8 +10,11 @@
     @cancel="onCancel"
   >
     <template #title>
-      <div class="wizard-title">{{ t('setup.title') }}</div>
-      <div class="wizard-subtitle">{{ t('setup.subtitle') }}</div>
+      <!-- Arco 的标题容器是横向 flex，标题和副标题不包一层会并排重叠 -->
+      <div class="wizard-heading">
+        <div class="wizard-title">{{ t('setup.title') }}</div>
+        <div class="wizard-subtitle">{{ t('setup.subtitle') }}</div>
+      </div>
     </template>
 
     <div class="wizard-body">
@@ -27,12 +30,10 @@
         <!-- 纯布局用表单：无 field、不走 validate/resetFields，model 只为满足 Arco 的必填类型 -->
         <a-form :model="{}" layout="vertical">
           <a-form-item :label="t('setup.timezoneLabel')">
-            <a-auto-complete
-              v-model="form.timezone"
-              :data="timezoneSuggestions"
-              :placeholder="t('setup.timezonePlaceholder')"
-              allow-clear
-            />
+            <TimezoneSelect v-model="form.timezone" :placeholder="t('setup.timezonePlaceholder')" />
+            <template #extra>
+              <span class="field-hint">{{ t('setup.timezoneHint') }}</span>
+            </template>
           </a-form-item>
         </a-form>
       </div>
@@ -109,10 +110,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Modal } from '@arco-design/web-vue'
 import { useSystemSetup } from '@/composables/use-system-setup'
+import { detectTimezone } from '@/utils/timezone'
+import TimezoneSelect from '@/components/timezone-select.vue'
 import type { SetupApplyResponse } from '@/types'
 
 const props = defineProps<{ visible: boolean }>()
@@ -126,60 +129,13 @@ const submitting = ref(false)
 const submitError = ref('')
 const result = ref<SetupApplyResponse | null>(null)
 
+// 浏览器所在时区：在候选里置顶，并作为预选值
+const detectedTimezone = detectTimezone()
+
 const form = ref({
-  timezone: guessTimezone(),
+  timezone: detectedTimezone,
   base_url: '',
   generate_encryption_key: false,
-})
-
-// Common-zone fallback when Intl.supportedValuesOf is unavailable.
-const FALLBACK_ZONES = [
-  'UTC',
-  'Asia/Shanghai',
-  'Asia/Tokyo',
-  'Asia/Singapore',
-  'Asia/Hong_Kong',
-  'Asia/Dubai',
-  'Europe/London',
-  'Europe/Paris',
-  'Europe/Berlin',
-  'Europe/Moscow',
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Los_Angeles',
-  'America/Sao_Paulo',
-  'Australia/Sydney',
-  'Africa/Cairo',
-]
-
-function allTimezones(): string[] {
-  const anyIntl = Intl as unknown as {
-    supportedValuesOf?: (key: string) => string[]
-  }
-  if (typeof anyIntl.supportedValuesOf === 'function') {
-    try {
-      return anyIntl.supportedValuesOf('timeZone')
-    } catch {
-      // fall through
-    }
-  }
-  return FALLBACK_ZONES
-}
-
-function guessTimezone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || ''
-  } catch {
-    return ''
-  }
-}
-
-const timezoneSuggestions = computed(() => {
-  const input = (form.value.timezone || '').toLowerCase()
-  const zones = allTimezones()
-  const matches = input ? zones.filter((z) => z.toLowerCase().includes(input)) : zones
-  return matches.slice(0, 20)
 })
 
 watch(
@@ -191,7 +147,7 @@ watch(
       submitError.value = ''
       result.value = null
       form.value = {
-        timezone: guessTimezone(),
+        timezone: detectedTimezone,
         base_url: '',
         generate_encryption_key: false,
       }
@@ -274,6 +230,12 @@ function onDone() {
 </script>
 
 <style scoped lang="less">
+.wizard-heading {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
 .wizard-title {
   font-size: 16px;
   font-weight: 600;

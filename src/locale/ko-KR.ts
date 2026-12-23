@@ -2876,6 +2876,16 @@ export default {
     },
     timezoneLabel: '통계 시간대',
     timezonePlaceholder: '예: Asia/Seoul',
+    timezoneHint: '기본값은 브라우저 시간대입니다. 사용량 통계의 날짜는 선택한 시간대로 나뉩니다.',
+    timezoneDetected: '현재',
+    timezoneBanner: '통계 시간대가 설정되지 않아 사용량 통계의 날짜는 서버 시간대를 따릅니다.',
+    timezoneBannerAction: '시간대 설정',
+    timezoneDialogTitle: '통계 시간대 설정',
+    timezoneDialogUnset:
+      '통계 시간대가 설정되지 않아 사용량 통계의 날짜는 서버 프로세스의 시간대를 따르며 로컬 날짜와 다를 수 있습니다.',
+    timezoneDialogRestartHint:
+      '저장하면 통계가 바로 새 시간대로 계산됩니다. 데이터베이스 연결의 시간대도 동기화되도록 게이트웨이를 다시 시작하세요.',
+
     baseUrlLabel: '게이트웨이 Base URL',
     baseUrlPlaceholder: 'https://gateway.example.com',
     baseUrlHint: '이메일과 생성된 링크에 사용되는 공개 주소입니다. 비워 두면 건너뜁니다.',

@@ -2914,6 +2914,18 @@ export default {
     },
     timezoneLabel: '統計タイムゾーン',
     timezonePlaceholder: '例: Asia/Tokyo',
+    timezoneHint:
+      '既定はブラウザーのタイムゾーンです。使用量統計の日は選択したタイムゾーンで区切られます。',
+    timezoneDetected: '現在',
+    timezoneBanner:
+      '統計タイムゾーンが未設定のため、使用量統計の日はサーバーのタイムゾーンで区切られています。',
+    timezoneBannerAction: 'タイムゾーンを設定',
+    timezoneDialogTitle: '統計タイムゾーンの設定',
+    timezoneDialogUnset:
+      '統計タイムゾーンが未設定のため、使用量統計の日はサーバープロセスのタイムゾーンで区切られ、ローカルの日付とずれることがあります。',
+    timezoneDialogRestartHint:
+      '保存すると統計はすぐに新しいタイムゾーンで計算されます。データベース接続のタイムゾーンも同期されるよう、ゲートウェイを再起動してください。',
+
     baseUrlLabel: 'ゲートウェイ Base URL',
     baseUrlPlaceholder: 'https://gateway.example.com',
     baseUrlHint: 'メールや生成リンクに使われる公開アドレスです。空欄でスキップ。',
