@@ -1,4 +1,5 @@
 import { get, post, put, del } from './interceptor'
+import { prioritizeAdapters } from '@/utils/adapter-order'
 import type {
   Provider,
   ProviderCreateRequest,
@@ -96,6 +97,7 @@ export const providerApi = {
       extra_fields: (item.meta?.extra_fields as Adapter['extra_fields']) ?? [],
       minimum_tier: (item.meta?.minimum_tier as string) ?? '',
     }))
-    return { ...res, data: adapters }
+    // 所有适配器下拉（添加供应商、向导、错误规则）共用这份顺序：最常用的两个在前
+    return { ...res, data: prioritizeAdapters(adapters) }
   },
 }

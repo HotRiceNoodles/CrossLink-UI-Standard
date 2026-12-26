@@ -80,6 +80,7 @@ import { Message } from '@arco-design/web-vue'
 import { useI18n } from 'vue-i18n'
 import { providerApi } from '@/api/provider'
 import { useLoading } from '@/hooks/loading'
+import { PREFERRED_ADAPTERS } from '@/utils/adapter-order'
 import AdapterExtraFields from '@/components/adapter-extra-fields.vue'
 import type { Provider, Adapter, ProviderCreateRequest } from '@/types'
 
@@ -170,6 +171,19 @@ watch(
       resetForm()
     }
   },
+)
+
+// 新建时默认选中 OpenAI Compatible（用得最多）。列表里没有它时保持不选。
+// 适配器列表可能比抽屉打开得晚，所以这里同时盯着两者；只在「新建 + 还没选」时补，
+// 用户改选之后刷新列表不会被改回去。
+watch(
+  () => [props.visible, props.isEdit, props.adapterList] as const,
+  () => {
+    if (!props.visible || props.isEdit || formData.adapter_type) return
+    formData.adapter_type =
+      props.adapterList.find((a) => a.type === PREFERRED_ADAPTERS[0])?.type ?? ''
+  },
+  { immediate: true },
 )
 
 // 创建态切换适配器时重置草稿，让新适配器的默认值重新播种
