@@ -61,16 +61,8 @@
           </a-button>
         </a-alert>
 
-        <!-- 系统初始设置提醒横幅：后端 setup_needed 未完成时显示 -->
-        <a-alert v-if="showSetupBanner" type="warning" class="setup-banner" closable>
-          {{ t('setup.banner') }}
-          <a-button type="text" size="small" @click="reopenSetup">
-            {{ t('setup.reopen') }}
-          </a-button>
-        </a-alert>
-
-        <!-- 统计时区提醒：首装向导已结束（多半是跳过了），但时区从未配置 -->
-        <StatsTimezoneBanner @saved="refreshAll" />
+        <!-- 初始设置提醒：统计时区或结算币种还没配时显示（含首装还没完成的情况） -->
+        <FirstRunBanner />
 
         <!-- Onboarding 引导横幅：仅当无 provider 且未完成向导时显示 -->
         <a-alert
@@ -196,11 +188,10 @@ import { useUserStore } from '@/store'
 import { useTierLabel } from '@/utils/license'
 import { getCurrencySymbol } from '@/utils/currency'
 import { ONBOARDING_DONE_KEY, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
-import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
 import { useRange, dailyFetchDays, type RangeMode } from './composables/use-range'
 import { toTimeLabels, toSeries, toTopN, type TopNRow } from './composables/datalens-helpers'
 import { summarizeHealth } from './composables/health'
-import StatsTimezoneBanner from '@/components/stats-timezone-banner.vue'
+import FirstRunBanner from '@/components/first-run-banner.vue'
 import RangeToolbar from './components/range-toolbar.vue'
 import HealthBand from './components/health-band.vue'
 import type { KpiDeltas } from './components/health-band.vue'
@@ -274,16 +265,7 @@ const perfTtft = ref<number[]>([])
 const showOnboardingBanner = ref(false)
 const { blocked: onboardingBlocked, runOnboarding } = useOnboardingGuard()
 
-// 系统初始设置横幅：setup_needed 且当前用户可执行时显示（无需额外请求）。
-const showSetupBanner = computed(
-  () => userStore.setupNeeded && userStore.hasPermission('system:update'),
-)
-
 const tierLabel = computed(() => tierLabelFn(license.value?.tier || 'community'))
-
-function reopenSetup() {
-  window.dispatchEvent(new CustomEvent(SETUP_REOPEN_EVENT))
-}
 
 function dismissOnboardingBanner() {
   showOnboardingBanner.value = false
@@ -686,7 +668,6 @@ onActivated(() => {
 }
 
 .onboarding-banner,
-.setup-banner,
 .health-fail-banner {
   display: flex;
   align-items: center;

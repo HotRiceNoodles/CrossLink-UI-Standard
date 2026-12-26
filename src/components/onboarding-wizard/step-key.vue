@@ -1,16 +1,6 @@
 <template>
   <div class="step-key">
     <a-form :model="keyForm" layout="vertical">
-      <!-- 平台结算币种（单币种设计）：首装一次性写入，之后不可更改 -->
-      <a-form-item field="currency" :label="t('onboarding.currencyLabel')" required>
-        <a-input
-          v-model="currency"
-          :placeholder="t('onboarding.currencyPh')"
-          :max-length="3"
-          style="width: 160px; text-transform: uppercase"
-        />
-        <template #extra>{{ t('onboarding.currencyTip') }}</template>
-      </a-form-item>
       <a-form-item field="name" :label="t('onboarding.keyName')" required>
         <a-input
           v-model="keyForm.name"
@@ -78,7 +68,7 @@ import { useI18n } from 'vue-i18n'
 import { OnboardingWizardKey } from '@/composables/use-onboarding-wizard'
 
 const { t } = useI18n()
-const { keyForm, currency } = inject(OnboardingWizardKey)!
+const { keyForm } = inject(OnboardingWizardKey)!
 
 // a-input-number 的 modelValue 是 number | undefined，而向导表单状态用 null 表示"未填"
 //（提交时统一 `|| undefined` 丢弃）。只在绑定层做 null ↔ undefined 转换，不改表单状态本身。

@@ -2540,6 +2540,42 @@ export default {
     },
   },
 
+  firstRun: {
+    title: 'Initial setup',
+    subtitle:
+      'Set the options that cannot be changed later, then connect your first model provider.',
+    steps: {
+      basics: 'Basics',
+      provider: 'Connect a provider',
+      done: 'Done',
+    },
+    immutableWarning: 'These settings cannot be changed after saving. Please check them carefully.',
+    locked: 'Locked',
+    currencyLabel: 'Settlement currency',
+    currencyRequired: 'Select a settlement currency',
+    currencyInvalid: 'Enter a three-letter currency code, e.g. USD',
+    currencyHint: 'All prices, costs and budgets are calculated in this currency.',
+    currencySuggested: 'Suggested',
+    saveAndContinue: 'Save and continue',
+    loadFailed: 'Could not read the current settings. Close this dialog and try again.',
+    later: 'Later',
+    currencyTakenOver:
+      'The settlement currency is already set to {currency} and cannot be changed.',
+    providerLater: 'Connect a provider later',
+    providerBlocked:
+      'This account cannot connect a provider here (missing permission, or global view). You can do it later under Providers.',
+    doneTitle: 'Initial setup complete',
+    doneSkippedIntro: 'No provider is connected yet. Everything below can be changed at any time:',
+    lockedTitle: 'Locked settings',
+    createKey: 'Create an API key',
+    moreProviders: 'Connect more providers',
+    captcha: 'CAPTCHA',
+    checklistTitle: 'You can also configure',
+    incompleteBanner: 'Initial setup is not finished. Missing: {items}',
+    continueSetup: 'Continue setup',
+    reopen: 'Reopen initial setup',
+  },
+
   onboarding: {
     title: 'Setup Wizard',
     subtitle: 'Get connected and make your first call in just a few minutes.',
@@ -2635,7 +2671,6 @@ export default {
     // footer
     prev: 'Back',
     next: 'Next',
-    skip: 'Skip',
     submit: 'Submit & finish',
     submitting: 'Submitting...',
     finish: 'Done',
@@ -2662,10 +2697,6 @@ export default {
     errCurrencyInvalid: 'Currency must be a 3-letter ISO 4217 code (e.g. CNY, USD).',
     errCurrencyLocked:
       'The settlement currency was written at first install and is locked; changing it requires redeployment.',
-    currencyLabel: 'Platform settlement currency',
-    currencyPh: 'CNY',
-    currencyTip:
-      'Single-currency design: the one settlement currency for the whole platform, written once at first commit and locked afterwards.',
   },
 
   systemConfig: {
@@ -2894,52 +2925,16 @@ export default {
   },
 
   setup: {
-    title: 'System Setup',
-    subtitle: 'Set the basics before the gateway goes to work.',
-    banner: 'System setup is not complete yet.',
-    reopen: 'Re-run system setup',
-    steps: {
-      timezone: 'Timezone',
-      baseUrl: 'Base URL',
-      encryption: 'Encryption',
-      done: 'Done',
-    },
     timezoneLabel: 'Statistics timezone',
     timezonePlaceholder: 'e.g. Asia/Shanghai',
     timezoneHint:
       'Defaults to your browser’s zone; days in usage statistics are cut in the selected timezone.',
     timezoneDetected: 'Current',
-    timezoneBanner:
-      'No statistics timezone is configured; days in usage statistics currently follow the server’s zone.',
-    timezoneBannerAction: 'Set timezone',
-    timezoneDialogTitle: 'Set statistics timezone',
-    timezoneDialogUnset:
-      'No statistics timezone is configured, so days in usage statistics follow the server process’s zone and may not match your local calendar.',
-    timezoneDialogRestartHint:
+    timezoneSavedHint:
       'Statistics use the new timezone right after saving; restart the gateway so database connections follow.',
 
-    baseUrlLabel: 'Gateway base URL',
-    baseUrlPlaceholder: 'https://gateway.example.com',
-    baseUrlHint: 'Public address used in emails and generated links. Leave empty to skip.',
-    generateKey: 'Generate an encryption key',
-    generateKeyDesc:
-      'Encrypts provider credentials at rest. Generated server-side and cannot be replaced here once active.',
-    back: 'Back',
-    next: 'Next',
-    apply: 'Finish',
-    skip: 'Skip',
-    skipConfirmTitle: 'Skip system setup?',
-    skipConfirmContent: 'You can re-run it later from Settings.',
-    applied: 'Applied settings',
-    restartRecommended: 'Restart the gateway to activate the generated encryption key.',
     errors: {
-      setup_status_invalid: 'Invalid setup status.',
       timezone_invalid: 'Timezone must be a valid IANA name, e.g. Asia/Shanghai.',
-      base_url_invalid: 'Base URL must be http(s) and must not point to an internal address.',
-      encryption_key_active:
-        'An encryption key is already active; it cannot be replaced from the setup wizard.',
-      encryption_key_ui_disabled:
-        'Security policy disables generating the encryption key from the UI (secret_manager.allow_wizard_generation=false); provision the master key at install time via CL_ENCRYPTION_KEY or the config file. The option was unchecked automatically — you can finish setup now.',
       submitFail: 'Setup failed. Please retry later.',
     },
   },

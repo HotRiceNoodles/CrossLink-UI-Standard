@@ -2578,6 +2578,44 @@ export default {
       },
     },
   },
+  firstRun: {
+    title: 'Configuration initiale',
+    subtitle:
+      'Définissez d’abord les réglages qui ne pourront plus être modifiés, puis connectez votre premier fournisseur de modèles.',
+    steps: {
+      basics: 'Réglages de base',
+      provider: 'Connecter un fournisseur',
+      done: 'Terminé',
+    },
+    immutableWarning:
+      'Ces réglages ne pourront plus être modifiés après l’enregistrement. Vérifiez-les attentivement.',
+    locked: 'Verrouillé',
+    currencyLabel: 'Devise de règlement',
+    currencyRequired: 'Choisissez une devise de règlement',
+    currencyInvalid: 'Saisissez un code devise à trois lettres, ex. USD',
+    currencyHint: 'Tous les prix, coûts et budgets sont calculés dans cette devise.',
+    currencySuggested: 'Conseillée',
+    saveAndContinue: 'Enregistrer et continuer',
+    loadFailed: 'Impossible de lire la configuration actuelle. Fermez cette fenêtre et réessayez.',
+    later: 'Plus tard',
+    currencyTakenOver:
+      'La devise de règlement est déjà définie sur {currency} et ne peut plus être modifiée.',
+    providerLater: 'Connecter un fournisseur plus tard',
+    providerBlocked:
+      'Ce compte ne peut pas connecter de fournisseur ici (permission manquante ou vue globale). Vous pourrez le faire plus tard dans Fournisseurs.',
+    doneTitle: 'Configuration initiale terminée',
+    doneSkippedIntro:
+      'Aucun fournisseur n’est encore connecté. Tout ceci peut être modifié à tout moment :',
+    lockedTitle: 'Réglages verrouillés',
+    createKey: 'Créer une clé API',
+    moreProviders: 'Connecter d’autres fournisseurs',
+    captcha: 'Code de vérification',
+    checklistTitle: 'Vous pouvez aussi configurer',
+    incompleteBanner: 'La configuration initiale n’est pas terminée. Il manque : {items}',
+    continueSetup: 'Continuer la configuration',
+    reopen: 'Rouvrir la configuration initiale',
+  },
+
   onboarding: {
     title: 'Assistant de configuration',
     subtitle: 'Connectez-vous et passez votre premier appel en quelques minutes.',
@@ -2676,7 +2714,6 @@ export default {
     // footer
     prev: 'Retour',
     next: 'Suivant',
-    skip: 'Passer',
     submit: 'Valider et terminer',
     submitting: 'Envoi...',
     finish: 'Terminé',
@@ -2704,10 +2741,6 @@ export default {
     errCurrencyInvalid: 'La devise doit être un code ISO 4217 à 3 lettres (ex. CNY, USD).',
     errCurrencyLocked:
       'La devise de règlement a été inscrite à la première installation et est verrouillée ; la changer exige un redéploiement.',
-    currencyLabel: 'Devise de règlement de la plateforme',
-    currencyPh: 'CNY',
-    currencyTip:
-      'Conception mono-devise : l’unique devise de règlement de toute la plateforme, inscrite une fois au premier commit puis verrouillée.',
   },
 
   systemConfig: {
@@ -2941,53 +2974,16 @@ export default {
   },
 
   setup: {
-    title: 'Configuration du système',
-    subtitle: 'Définissez les bases avant que la passerelle entre en service.',
-    banner: 'La configuration du système n’est pas encore terminée.',
-    reopen: 'Relancer la configuration du système',
-    steps: {
-      timezone: 'Fuseau horaire',
-      baseUrl: 'URL de base',
-      encryption: 'Chiffrement',
-      done: 'Terminé',
-    },
     timezoneLabel: 'Fuseau horaire des statistiques',
     timezonePlaceholder: 'ex. Europe/Paris',
     timezoneHint:
       'Le fuseau du navigateur est proposé par défaut ; les jours des statistiques d’utilisation sont découpés dans le fuseau choisi.',
     timezoneDetected: 'Actuel',
-    timezoneBanner:
-      'Aucun fuseau statistique n’est configuré ; les jours des statistiques d’utilisation suivent pour l’instant le fuseau du serveur.',
-    timezoneBannerAction: 'Définir le fuseau',
-    timezoneDialogTitle: 'Définir le fuseau des statistiques',
-    timezoneDialogUnset:
-      'Aucun fuseau statistique n’est configuré. Les jours des statistiques d’utilisation suivent donc le fuseau du processus serveur et peuvent différer de votre calendrier local.',
-    timezoneDialogRestartHint:
+    timezoneSavedHint:
       'Après l’enregistrement, les statistiques sont calculées dans le nouveau fuseau ; redémarrez la passerelle pour que les connexions à la base de données suivent.',
 
-    baseUrlLabel: 'URL de base de la passerelle',
-    baseUrlPlaceholder: 'https://gateway.example.com',
-    baseUrlHint: 'Adresse publique utilisée dans les e-mails et les liens générés. Vide = ignorer.',
-    generateKey: 'Générer une clé de chiffrement',
-    generateKeyDesc:
-      'Chiffre les identifiants des fournisseurs au repos. Générée côté serveur, non remplaçable ici une fois active.',
-    back: 'Retour',
-    next: 'Suivant',
-    apply: 'Terminer',
-    skip: 'Passer',
-    skipConfirmTitle: 'Passer la configuration du système ?',
-    skipConfirmContent: 'Vous pourrez la relancer plus tard depuis les Paramètres.',
-    applied: 'Paramètres appliqués',
-    restartRecommended: 'Redémarrez la passerelle pour activer la clé de chiffrement générée.',
     errors: {
-      setup_status_invalid: 'Statut de configuration invalide.',
       timezone_invalid: 'Le fuseau doit être un nom IANA valide, ex. Europe/Paris.',
-      base_url_invalid:
-        'L’URL de base doit être http(s) et ne pas pointer vers une adresse interne.',
-      encryption_key_active:
-        'Une clé de chiffrement est déjà active ; elle ne peut pas être remplacée depuis l’assistant.',
-      encryption_key_ui_disabled:
-        'La politique de sécurité désactive la génération de la clé depuis l’UI (secret_manager.allow_wizard_generation=false) ; provisionnez la clé maîtresse à l’installation via CL_ENCRYPTION_KEY ou le fichier de configuration. L’option a été automatiquement décochée — vous pouvez terminer la configuration maintenant.',
       submitFail: 'Échec de la configuration. Réessayez plus tard.',
     },
   },

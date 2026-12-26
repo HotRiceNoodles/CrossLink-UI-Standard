@@ -130,8 +130,8 @@ export function useOnboardingWizard() {
 
   const provider = reactive<ProviderForm>(defaultProvider())
   const keyForm = reactive<KeyForm>(defaultKey())
-  // 平台结算币种（单币种设计）：首装一次性写入；默认 CNY
-  const currency = ref('CNY')
+  // 结算币种不在这里收集：它由首装向导第一步（基础设定）写入并终身锁定，
+  // 走到接入供应商这一步时币种一定已存在，提交时不传，后端沿用已锁定的值。
 
   const probeResult = ref<ProbeResult | null>(null)
   const probeError = ref('') // 人性化后的错误文案（已翻译）
@@ -299,7 +299,7 @@ export function useOnboardingWizard() {
     }))
     const k = keyForm
     return {
-      currency: currency.value.trim().toUpperCase() || undefined,
+      // 不传 currency：沿用首装向导第一步已锁定的结算币种
       provider: {
         name: provider.name.trim(),
         display_name: provider.display_name.trim() || provider.name.trim(),
@@ -351,7 +351,6 @@ export function useOnboardingWizard() {
     currentStep.value = 0
     Object.assign(provider, defaultProvider())
     Object.assign(keyForm, defaultKey())
-    currency.value = 'CNY'
     probeResult.value = null
     probeError.value = ''
     selectedModels.value = []
@@ -395,11 +394,19 @@ export function useOnboardingWizard() {
     toggleModel,
     addManualModel,
     removeManualModel,
-    currency,
     buildPayload,
     submit,
     resetState,
   }
+}
+
+/**
+ * 接入供应商是否被阻止：企业版平台管理员未进入企业上下文 = 全局视角
+ * （社区/专业版单租户 org=0 是正常的，不受影响）。
+ * 首装向导和这里的守卫共用同一条规则。
+ */
+export function isOnboardingBlocked(store: ReturnType<typeof useUserStore>): boolean {
+  return store.isEnterprise && store.isPlatformAdmin && !store.hasOrgContext
 }
 
 /**
@@ -414,10 +421,7 @@ export function useOnboardingGuard() {
   const { t } = useI18n()
   const userStore = useUserStore()
 
-  // 企业版平台管理员未进入企业上下文 = 全局视角。社区/专业版单租户 org=0 是正常的，不受影响。
-  const blocked = computed(
-    () => userStore.isEnterprise && userStore.isPlatformAdmin && !userStore.hasOrgContext,
-  )
+  const blocked = computed(() => isOnboardingBlocked(userStore))
 
   function runOnboarding() {
     if (blocked.value) {

@@ -30,7 +30,7 @@ describe('getCurrencySymbol', () => {
   })
 
   it('returns raw value for unknown currency', () => {
-    expect(getCurrencySymbol('KRW')).toBe('KRW')
+    expect(getCurrencySymbol('XYZ')).toBe('XYZ')
   })
 
   it('handles case-insensitive input', () => {

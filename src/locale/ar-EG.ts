@@ -2514,6 +2514,40 @@ export default {
     },
   },
 
+  firstRun: {
+    title: 'الإعداد الأولي',
+    subtitle: 'أكمل أولًا الإعدادات التي لا يمكن تغييرها لاحقًا، ثم اربط أول مزوّد نماذج.',
+    steps: {
+      basics: 'الإعدادات الأساسية',
+      provider: 'ربط مزوّد',
+      done: 'تم',
+    },
+    immutableWarning: 'لا يمكن تغيير هذه الإعدادات بعد الحفظ. يُرجى التأكد منها.',
+    locked: 'مقفل',
+    currencyLabel: 'عملة التسوية',
+    currencyRequired: 'اختر عملة التسوية',
+    currencyInvalid: 'أدخل رمز عملة من ثلاثة أحرف، مثل USD',
+    currencyHint: 'تُحسب كل الأسعار والتكاليف والميزانيات بهذه العملة.',
+    currencySuggested: 'مقترحة',
+    saveAndContinue: 'حفظ ومتابعة',
+    loadFailed: 'تعذّرت قراءة الإعدادات الحالية. أغلق النافذة وحاول مرة أخرى.',
+    later: 'لاحقًا',
+    currencyTakenOver: 'عملة التسوية مضبوطة مسبقًا على {currency} ولا يمكن تغييرها.',
+    providerLater: 'ربط المزوّد لاحقًا',
+    providerBlocked:
+      'لا يمكن لهذا الحساب ربط مزوّد من هنا (لا توجد صلاحية، أو أنت في العرض العام). يمكنك ذلك لاحقًا من إدارة المزوّدين.',
+    doneTitle: 'اكتمل الإعداد الأولي',
+    doneSkippedIntro: 'لم يُربط أي مزوّد بعد. يمكن تغيير كل ما يلي في أي وقت:',
+    lockedTitle: 'الإعدادات المقفلة',
+    createKey: 'إنشاء مفتاح API',
+    moreProviders: 'ربط مزوّدين إضافيين',
+    captcha: 'رمز التحقق',
+    checklistTitle: 'يمكنك أيضًا إعداد',
+    incompleteBanner: 'لم يكتمل الإعداد الأولي. المتبقي: {items}',
+    continueSetup: 'متابعة الإعداد',
+    reopen: 'إعادة فتح الإعداد الأولي',
+  },
+
   onboarding: {
     title: 'معالج الإعداد',
     subtitle: 'اتصل وأجرِ أول استدعاء في دقائق قليلة.',
@@ -2607,7 +2641,6 @@ export default {
     // footer
     prev: 'رجوع',
     next: 'التالي',
-    skip: 'تخطّي',
     submit: 'إرسال وإنهاء',
     submitting: 'جارٍ الإرسال...',
     finish: 'تم',
@@ -2633,10 +2666,6 @@ export default {
     errAuthDegraded: 'بيانات الصلاحيات غير متاحة مؤقتًا. أعد المحاولة بعد قليل.',
     errCurrencyInvalid: 'يجب أن تكون العملة برمز ISO 4217 من 3 أحرف (مثل CNY أو USD).',
     errCurrencyLocked: 'كُتبت عملة التسوية عند التثبيت الأول ومقفلة؛ تغييرها يتطلب إعادة النشر.',
-    currencyLabel: 'عملة التسوية للمنصة',
-    currencyPh: 'CNY',
-    currencyTip:
-      'تصميم أحادي العملة: عملة التسوية الوحيدة للمنصة، تُكتب مرة عند أول إرسال ثم تُقفل.',
   },
 
   systemConfig: {
@@ -2861,51 +2890,16 @@ export default {
   },
 
   setup: {
-    title: 'الإعداد الأولي للنظام',
-    subtitle: 'أكمل الأساسيات قبل بدء عمل البوابة.',
-    banner: 'الإعداد الأولي للنظام لم يكتمل بعد.',
-    reopen: 'إعادة تشغيل الإعداد',
-    steps: {
-      timezone: 'المنطقة الزمنية',
-      baseUrl: 'العنوان الأساسي',
-      encryption: 'التشفير',
-      done: 'تم',
-    },
     timezoneLabel: 'منطقة الإحصاءات',
     timezonePlaceholder: 'مثل Asia/Shanghai',
     timezoneHint:
       'الافتراضي هو منطقة المتصفح الزمنية؛ تُقسَّم أيام إحصاءات الاستخدام حسب المنطقة المختارة.',
     timezoneDetected: 'الحالية',
-    timezoneBanner:
-      'لم تُضبط منطقة زمنية للإحصاءات؛ أيام إحصاءات الاستخدام تتبع حاليًا منطقة الخادم الزمنية.',
-    timezoneBannerAction: 'ضبط المنطقة الزمنية',
-    timezoneDialogTitle: 'ضبط المنطقة الزمنية للإحصاءات',
-    timezoneDialogUnset:
-      'لم تُضبط منطقة زمنية للإحصاءات، لذا تُقسَّم أيام إحصاءات الاستخدام حسب المنطقة الزمنية لعملية الخادم وقد تختلف عن تاريخك المحلي.',
-    timezoneDialogRestartHint:
+    timezoneSavedHint:
       'بعد الحفظ تُحسب الإحصاءات فورًا بالمنطقة الجديدة؛ أعد تشغيل البوابة لتتبع اتصالات قاعدة البيانات المنطقة نفسها.',
 
-    baseUrlLabel: 'العنوان الأساسي للبوابة',
-    baseUrlPlaceholder: 'https://gateway.example.com',
-    baseUrlHint: 'العنوان العام المستخدم في البريد والروابط. اتركه فارغًا للتخطي.',
-    generateKey: 'توليد مفتاح تشفير',
-    generateKeyDesc:
-      'يشفّر بيانات المزوّدين عند التخزين، ويولَّد على الخادم؛ لا يمكن استبداله هنا بعد التفعيل.',
-    back: 'السابق',
-    next: 'التالي',
-    apply: 'إنهاء',
-    skip: 'تخطي',
-    skipConfirmTitle: 'تخطي الإعداد الأولي؟',
-    skipConfirmContent: 'يمكنك إعادة تشغيله لاحقًا من الإعدادات.',
-    applied: 'الإعدادات المطبقة',
-    restartRecommended: 'أعد تشغيل البوابة لتنشيط مفتاح التشفير المولَّد.',
     errors: {
-      setup_status_invalid: 'حالة الإعداد غير صالحة.',
       timezone_invalid: 'يجب أن تكون المنطقة اسم IANA صالحًا، مثل Asia/Shanghai.',
-      base_url_invalid: 'يجب أن يكون العنوان http(s) وألا يشير إلى عنوان داخلي.',
-      encryption_key_active: 'مفتاح التشفير موجود بالفعل ولا يمكن استبداله من المعالج.',
-      encryption_key_ui_disabled:
-        'سياسة الأمان تعطّل توليد مفتاح التشفير من الواجهة (secret_manager.allow_wizard_generation=false)؛ يجب توفير المفتاح الرئيسي وقت التثبيت عبر CL_ENCRYPTION_KEY أو ملف الإعداد. تم إلغاء تحديد الخيار تلقائيًا ويمكن متابعة الإعداد.',
       submitFail: 'فشل الإعداد. يرجى إعادة المحاولة لاحقًا.',
     },
   },

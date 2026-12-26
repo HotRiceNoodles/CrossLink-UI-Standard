@@ -18,7 +18,7 @@
           <a-tag color="green" size="small">{{ t('onboarding.modeQuickBadge') }}</a-tag>
         </div>
         <p class="mode-card__desc">{{ t('onboarding.modeQuickDesc') }}</p>
-        <div class="mode-card__meta">3 {{ t('onboarding.stepResult') }}</div>
+        <div class="mode-card__meta">2 {{ t('onboarding.stepResult') }}</div>
       </div>
 
       <div
@@ -32,7 +32,7 @@
           <span class="mode-card__title">{{ t('onboarding.modeCustom') }}</span>
         </div>
         <p class="mode-card__desc">{{ t('onboarding.modeCustomDesc') }}</p>
-        <div class="mode-card__meta">5 {{ t('onboarding.stepResult') }}</div>
+        <div class="mode-card__meta">4 {{ t('onboarding.stepResult') }}</div>
       </div>
     </div>
   </div>

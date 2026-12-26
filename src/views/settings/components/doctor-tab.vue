@@ -38,7 +38,7 @@
                   size="mini"
                   @click="runSetup"
                 >
-                  {{ t('setup.reopen') }}
+                  {{ t('firstRun.reopen') }}
                 </a-button>
                 <a-button
                   v-else-if="check.fix_action === 'open_settings'"
@@ -70,7 +70,7 @@ import { readinessApi } from '@/api/readiness'
 import { useLoading } from '@/hooks/loading'
 import { useUserStore } from '@/store/modules/user'
 import { formatTime } from '@/utils/format'
-import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
+import { SETUP_REOPEN_EVENT } from '@/composables/use-first-run-setup'
 import { SETTINGS_TAB_EVENT } from '../config-registry'
 import type { ReadinessReport, ReadinessSeverity } from '@/types'
 

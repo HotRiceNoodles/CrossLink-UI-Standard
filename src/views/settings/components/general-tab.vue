@@ -158,14 +158,14 @@
         </div>
       </a-card>
 
-      <!-- 系统初始设置向导重开入口 -->
-      <a-card v-if="canSetup" class="general-card" :title="t('setup.title')">
+      <!-- 首装向导的重开入口：基础设定没保存时才会真正改到东西，其余步骤可随时回来 -->
+      <a-card v-if="canSetup" class="general-card" :title="t('firstRun.title')">
         <div class="feature-item">
           <div class="feature-info">
-            <span class="feature-label">{{ t('setup.reopen') }}</span>
-            <span class="feature-desc">{{ t('setup.subtitle') }}</span>
+            <span class="feature-label">{{ t('firstRun.reopen') }}</span>
+            <span class="feature-desc">{{ t('firstRun.subtitle') }}</span>
           </div>
-          <a-button type="primary" @click="reopenSetup">{{ t('setup.reopen') }}</a-button>
+          <a-button type="primary" @click="reopenSetup">{{ t('firstRun.reopen') }}</a-button>
         </div>
       </a-card>
     </div>
@@ -181,7 +181,7 @@ import { useLoading } from '@/hooks/loading'
 import { settingsApi } from '@/api/settings'
 import { useUserStore } from '@/store/modules/user'
 import { ONBOARDING_EVENT, useOnboardingGuard } from '@/composables/use-onboarding-wizard'
-import { SETUP_REOPEN_EVENT } from '@/composables/use-system-setup'
+import { SETUP_REOPEN_EVENT } from '@/composables/use-first-run-setup'
 import type { InstallSummaryItem, SystemInfo } from '@/types'
 
 const { t } = useI18n()

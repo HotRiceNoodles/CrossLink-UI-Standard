@@ -2574,6 +2574,44 @@ export default {
       },
     },
   },
+  firstRun: {
+    title: 'Ersteinrichtung',
+    subtitle:
+      'Lege zuerst die Einstellungen fest, die sich später nicht ändern lassen, und verbinde dann deinen ersten Modellanbieter.',
+    steps: {
+      basics: 'Grundeinstellungen',
+      provider: 'Anbieter verbinden',
+      done: 'Fertig',
+    },
+    immutableWarning:
+      'Diese Einstellungen lassen sich nach dem Speichern nicht ändern. Bitte prüfe sie sorgfältig.',
+    locked: 'Gesperrt',
+    currencyLabel: 'Abrechnungswährung',
+    currencyRequired: 'Wähle eine Abrechnungswährung',
+    currencyInvalid: 'Gib einen dreibuchstabigen Währungscode ein, z. B. USD',
+    currencyHint: 'Alle Preise, Kosten und Budgets werden in dieser Währung berechnet.',
+    currencySuggested: 'Empfohlen',
+    saveAndContinue: 'Speichern und weiter',
+    loadFailed:
+      'Die aktuellen Einstellungen konnten nicht gelesen werden. Schließe den Dialog und versuche es erneut.',
+    later: 'Später',
+    currencyTakenOver:
+      'Die Abrechnungswährung ist bereits auf {currency} festgelegt und kann nicht geändert werden.',
+    providerLater: 'Anbieter später verbinden',
+    providerBlocked:
+      'Dieses Konto kann hier keinen Anbieter verbinden (fehlende Berechtigung oder globale Ansicht). Das geht später unter Anbietern.',
+    doneTitle: 'Ersteinrichtung abgeschlossen',
+    doneSkippedIntro: 'Es ist noch kein Anbieter verbunden. All das lässt sich jederzeit ändern:',
+    lockedTitle: 'Gesperrte Einstellungen',
+    createKey: 'API-Schlüssel erstellen',
+    moreProviders: 'Weitere Anbieter verbinden',
+    captcha: 'CAPTCHA',
+    checklistTitle: 'Was du noch einrichten kannst',
+    incompleteBanner: 'Die Ersteinrichtung ist nicht abgeschlossen. Es fehlt: {items}',
+    continueSetup: 'Einrichtung fortsetzen',
+    reopen: 'Ersteinrichtung erneut öffnen',
+  },
+
   onboarding: {
     title: 'Einrichtungsassistent',
     subtitle: 'In wenigen Minuten verbunden und den ersten Aufruf gemacht.',
@@ -2671,7 +2709,6 @@ export default {
     // footer
     prev: 'Zurück',
     next: 'Weiter',
-    skip: 'Überspringen',
     submit: 'Absenden & fertigstellen',
     submitting: 'Wird übermittelt...',
     finish: 'Fertig',
@@ -2699,10 +2736,6 @@ export default {
     errCurrencyInvalid: 'Währung muss ein 3-Buchstaben-ISO-4217-Code sein (z. B. CNY, USD).',
     errCurrencyLocked:
       'Die Abrechnungswährung wurde bei der Erstinstallation festgelegt und ist gesperrt; Änderungen erfordern eine Neuinstallation.',
-    currencyLabel: 'Plattform-Abrechnungswährung',
-    currencyPh: 'CNY',
-    currencyTip:
-      'Ein-Währungs-Design: die eine Abrechnungswährung der gesamten Plattform, beim ersten Commit einmal geschrieben und danach gesperrt.',
   },
 
   systemConfig: {
@@ -2939,55 +2972,16 @@ export default {
   },
 
   setup: {
-    title: 'Systemeinrichtung',
-    subtitle: 'Die Grundlagen setzen, bevor das Gateway in Betrieb geht.',
-    banner: 'Die Systemeinrichtung ist noch nicht abgeschlossen.',
-    reopen: 'Systemeinrichtung erneut ausführen',
-    steps: {
-      timezone: 'Zeitzone',
-      baseUrl: 'Basis-URL',
-      encryption: 'Verschlüsselung',
-      done: 'Fertig',
-    },
     timezoneLabel: 'Statistik-Zeitzone',
     timezonePlaceholder: 'z. B. Europe/Berlin',
     timezoneHint:
       'Standard ist die Zeitzone des Browsers; Tage in der Nutzungsstatistik werden nach der gewählten Zeitzone gerechnet.',
     timezoneDetected: 'Aktuell',
-    timezoneBanner:
-      'Für die Statistik ist keine Zeitzone festgelegt; Tage in der Nutzungsstatistik folgen derzeit der Zone des Servers.',
-    timezoneBannerAction: 'Zeitzone festlegen',
-    timezoneDialogTitle: 'Zeitzone für Statistik festlegen',
-    timezoneDialogUnset:
-      'Für die Statistik ist keine Zeitzone festgelegt. Tage in der Nutzungsstatistik folgen daher der Zeitzone des Serverprozesses und können vom lokalen Kalender abweichen.',
-    timezoneDialogRestartHint:
+    timezoneSavedHint:
       'Nach dem Speichern rechnet die Statistik sofort in der neuen Zeitzone; starten Sie das Gateway neu, damit auch die Datenbankverbindungen folgen.',
 
-    baseUrlLabel: 'Gateway-Basis-URL',
-    baseUrlPlaceholder: 'https://gateway.example.com',
-    baseUrlHint:
-      'Öffentliche Adresse für E-Mails und generierte Links. Leer lassen zum Überspringen.',
-    generateKey: 'Verschlüsselungsschlüssel erzeugen',
-    generateKeyDesc:
-      'Verschlüsselt Anbieter-Zugangsdaten im Speicher. Serverseitig erzeugt und, einmal aktiv, hier nicht ersetzbar.',
-    back: 'Zurück',
-    next: 'Weiter',
-    apply: 'Abschließen',
-    skip: 'Überspringen',
-    skipConfirmTitle: 'Systemeinrichtung überspringen?',
-    skipConfirmContent: 'Sie können sie später über die Einstellungen erneut ausführen.',
-    applied: 'Einstellungen angewendet',
-    restartRecommended:
-      'Starten Sie das Gateway neu, um den erzeugten Verschlüsselungsschlüssel zu aktivieren.',
     errors: {
-      setup_status_invalid: 'Ungültiger Einrichtungsstatus.',
       timezone_invalid: 'Zeitzone muss ein gültiger IANA-Name sein, z. B. Europe/Berlin.',
-      base_url_invalid:
-        'Basis-URL muss http(s) sein und darf nicht auf eine interne Adresse zeigen.',
-      encryption_key_active:
-        'Ein Verschlüsselungsschlüssel ist bereits aktiv; er kann nicht über den Einrichtungsassistenten ersetzt werden.',
-      encryption_key_ui_disabled:
-        'Die Sicherheitsrichtlinie deaktiviert die Erzeugung des Verschlüsselungsschlüssels über die UI (secret_manager.allow_wizard_generation=false); stellen Sie den Hauptschlüssel bei der Installation über CL_ENCRYPTION_KEY oder die Konfigurationsdatei bereit. Die Option wurde automatisch abgewählt — Sie können die Einrichtung jetzt abschließen.',
       submitFail: 'Einrichtung fehlgeschlagen. Bitte später erneut versuchen.',
     },
   },

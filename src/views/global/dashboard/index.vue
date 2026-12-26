@@ -10,9 +10,9 @@
       </div>
     </div>
 
-    <!-- 统计时区提醒：平台管理员登录后落在本页，首装跳过了向导时也要能在这里配置 -->
-    <div class="global-dashboard__timezone">
-      <StatsTimezoneBanner @saved="fetchDashboardData" />
+    <!-- 初始设置提醒：平台管理员登录后落在本页，基础设定没配完时在这里也能继续 -->
+    <div class="global-dashboard__setup-reminder">
+      <FirstRunBanner />
     </div>
 
     <a-spin :loading="loading" style="width: 100%">
@@ -131,7 +131,7 @@ import { useLoading } from '@/hooks/loading'
 import { formatCost, formatTokensCompact } from '@/utils/format'
 import type { Organization, UsageStats, DailyTrend } from '@/types'
 import SimpleTrendChart from '@/views/dashboard/components/simple-trend-chart.vue'
-import StatsTimezoneBanner from '@/components/stats-timezone-banner.vue'
+import FirstRunBanner from '@/components/first-run-banner.vue'
 
 // Named so <keep-alive :include="['Dashboard','GlobalDashboard']"> can target it.
 defineOptions({ name: 'GlobalDashboard' })
@@ -234,7 +234,7 @@ onActivated(() => {
   }
 
   // 提示条不显示时组件不渲染内容（只剩注释节点），:empty 让它不占间距
-  &__timezone:not(:empty) {
+  &__setup-reminder:not(:empty) {
     margin-bottom: 24px;
   }
 

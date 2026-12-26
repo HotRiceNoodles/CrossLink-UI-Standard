@@ -60,11 +60,9 @@
     <change-password-modal v-model:visible="passwordVisible" />
     <profile-modal v-model:visible="profileVisible" />
 
-    <!-- 系统初始设置向导：后端 setup_needed 时触发，或经 'reopen-system-setup' 事件重开 -->
-    <system-setup-wizard v-model:visible="showSetup" />
-
-    <!-- Onboarding 向导：首登 + 0 provider 时触发，或经 'reopen-onboarding' 事件重开 -->
-    <onboarding-wizard v-model:visible="showOnboarding" />
+    <!-- 首装向导：基础设定（保存后不可修改）→ 接入供应商 → 完成。
+         首装、或还没有供应商时自动弹；也可经 'reopen-system-setup' / 'reopen-onboarding' 事件重开 -->
+    <first-run-wizard v-model:visible="showFirstRun" />
   </div>
 </template>
 
@@ -79,12 +77,11 @@ import { useMenuVisibility } from '@/hooks/menu-visibility'
 import { changeLanguage, getCurrentLocale } from '@/locale'
 import ChangePasswordModal from './components/change-password-modal.vue'
 import ProfileModal from './components/profile-modal.vue'
-import OnboardingWizard from '@/components/onboarding-wizard.vue'
-import SystemSetupWizard from '@/components/system-setup-wizard.vue'
+import FirstRunWizard from '@/components/first-run-wizard.vue'
 import { authApi } from '@/api/auth'
 import { providerApi } from '@/api/provider'
 import { ONBOARDING_DONE_KEY, ONBOARDING_EVENT } from '@/composables/use-onboarding-wizard'
-import { SETUP_REOPEN_EVENT, useSystemSetup } from '@/composables/use-system-setup'
+import { SETUP_REOPEN_EVENT, useFirstRunSetup } from '@/composables/use-first-run-setup'
 import { Message, Modal } from '@arco-design/web-vue'
 import Sidebar from './components/sidebar.vue'
 import Navbar from './components/navbar.vue'
@@ -100,42 +97,42 @@ const { t } = useI18n()
 
 const currentLocale = ref(getCurrentLocale())
 
-// Onboarding 向导显隐：首登且无 provider 时自动弹，否则由 'reopen-onboarding' 事件重开。
-const showOnboarding = ref(false)
+// 首装向导显隐
+const showFirstRun = ref(false)
+const { basicsSettled, loadFirstRunState, isDismissed, canOnboardProviders } = useFirstRunSetup()
 
-// 系统初始设置向导显隐：后端 setup_needed 时自动弹，否则由 'reopen-system-setup' 事件重开。
-const showSetup = ref(false)
-const { shouldAutoShow: shouldAutoShowSetup } = useSystemSetup()
-
-function maybeShowSystemSetup(): boolean {
-  if (!shouldAutoShowSetup()) return false
-  showSetup.value = true
-  return true
-}
-
-function reopenSystemSetup() {
-  showSetup.value = true
-}
-
-async function maybeShowOnboarding() {
-  // 系统向导优先：同挂载周期两者都需要时只弹 setup，onboarding 下次挂载再弹。
-  if (showSetup.value) return
+/**
+ * 自动弹出，两种情况：
+ * - 首装：后端 setup_needed（没有向导记录，也没有供应商）。向导从基础设定开始。
+ * - 还没有供应商、且接入向导没被处理过：向导直接落到接入供应商那一步。
+ *
+ * 基础设定没配完时不走第二条自动弹——那时向导会停在第一步，改由提醒条引导。
+ * 触发判定失败一律静默：不该因为判定出错打扰用户。
+ */
+async function maybeShowFirstRun() {
+  // 本次会话里用户已经关掉过（基础设定没保存）
+  if (isDismissed()) return
+  if (userStore.setupNeeded) {
+    // 基础设定的两个写接口都需要 system:update；没有权限的用户只能等管理员来配
+    if (userStore.hasPermission('system:update')) showFirstRun.value = true
+    return
+  }
   if (localStorage.getItem(ONBOARDING_DONE_KEY)) return
-  if (!userStore.hasPermission('provider:create')) return
-  // 企业版平台管理员处于全局视角时禁止：会创建 OrgID=0 无主资源。
-  if (userStore.isEnterprise && userStore.isPlatformAdmin && !userStore.hasOrgContext) return
+  if (!canOnboardProviders.value) return
+  await loadFirstRunState()
+  if (!basicsSettled.value) return
   try {
     const res = await providerApi.list()
-    if ((res.data || []).length === 0) showOnboarding.value = true
+    if ((res.data || []).length === 0) showFirstRun.value = true
   } catch {
-    // 静默：触发判定失败不应打扰用户
+    // 静默
   }
 }
 
-function reopenOnboarding() {
-  // 双保险：即便事件从某处漏出，全局视角也不打开。
-  if (userStore.isEnterprise && userStore.isPlatformAdmin && !userStore.hasOrgContext) return
-  showOnboarding.value = true
+// 顶栏按钮、仪表盘提示条、设置页等都通过这两个事件打开向导；
+// 落在哪一步由向导自己按状态决定。
+function reopenFirstRun() {
+  showFirstRun.value = true
 }
 
 const menuCollapse = computed(() => appStore.menuCollapse)
@@ -263,15 +260,14 @@ async function handleLogout() {
 }
 
 onMounted(() => {
-  maybeShowSystemSetup()
-  maybeShowOnboarding()
-  window.addEventListener(ONBOARDING_EVENT, reopenOnboarding)
-  window.addEventListener(SETUP_REOPEN_EVENT, reopenSystemSetup)
+  maybeShowFirstRun()
+  window.addEventListener(ONBOARDING_EVENT, reopenFirstRun)
+  window.addEventListener(SETUP_REOPEN_EVENT, reopenFirstRun)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener(ONBOARDING_EVENT, reopenOnboarding)
-  window.removeEventListener(SETUP_REOPEN_EVENT, reopenSystemSetup)
+  window.removeEventListener(ONBOARDING_EVENT, reopenFirstRun)
+  window.removeEventListener(SETUP_REOPEN_EVENT, reopenFirstRun)
 })
 
 const tapCount = ref(0)

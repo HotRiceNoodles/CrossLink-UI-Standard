@@ -2545,6 +2545,41 @@ export default {
       },
     },
   },
+  firstRun: {
+    title: '初期設定',
+    subtitle:
+      '保存後に変更できない基本設定を先に済ませ、次に最初のモデルプロバイダーを接続します。',
+    steps: {
+      basics: '基本設定',
+      provider: 'プロバイダー接続',
+      done: '完了',
+    },
+    immutableWarning: '以下の設定は保存後に変更できません。内容をご確認ください。',
+    locked: 'ロック済み',
+    currencyLabel: '決済通貨',
+    currencyRequired: '決済通貨を選択してください',
+    currencyInvalid: 'USD のような3文字の通貨コードを入力してください',
+    currencyHint: 'すべての価格・費用・予算はこの通貨で計算されます。',
+    currencySuggested: '推奨',
+    saveAndContinue: '保存して続行',
+    loadFailed: '現在の設定を読み取れませんでした。画面を閉じてからもう一度お試しください。',
+    later: '後で',
+    currencyTakenOver: '決済通貨はすでに {currency} に設定されており、変更できません。',
+    providerLater: 'プロバイダーは後で接続',
+    providerBlocked:
+      'このアカウントはここでプロバイダーを接続できません（権限がない、または全体ビューのため）。後でプロバイダー管理から接続できます。',
+    doneTitle: '初期設定が完了しました',
+    doneSkippedIntro: 'プロバイダーはまだ接続されていません。以下はいつでも変更できます:',
+    lockedTitle: 'ロックされた設定',
+    createKey: 'API キーを作成',
+    moreProviders: 'プロバイダーを追加で接続',
+    captcha: '認証コード',
+    checklistTitle: '続けて設定できる項目',
+    incompleteBanner: '初期設定が完了していません。未設定: {items}',
+    continueSetup: '設定を続ける',
+    reopen: '初期設定をもう一度開く',
+  },
+
   onboarding: {
     title: 'セットアップウィザード',
     subtitle: '数分で接続し、最初の呼び出しを実行しましょう。',
@@ -2641,7 +2676,6 @@ export default {
     // footer
     prev: '戻る',
     next: '次へ',
-    skip: 'スキップ',
     submit: '送信して完了',
     submitting: '送信中...',
     finish: '完了',
@@ -2668,10 +2702,6 @@ export default {
     errCurrencyInvalid: '通貨は 3 文字の ISO 4217 コードである必要があります(例: CNY、USD)。',
     errCurrencyLocked:
       '決済通貨は初回インストール時に書き込まれロックされています。変更には再デプロイが必要です。',
-    currencyLabel: 'プラットフォーム決済通貨',
-    currencyPh: 'CNY',
-    currencyTip:
-      '単一通貨設計: プラットフォーム全体で唯一の決済通貨です。初回コミット時に一度書き込まれ、以降ロックされます。',
   },
 
   systemConfig: {
@@ -2902,52 +2932,16 @@ export default {
   },
 
   setup: {
-    title: 'システムセットアップ',
-    subtitle: 'ゲートウェイが本格稼働する前に基本項目を設定します。',
-    banner: 'システムセットアップがまだ完了していません。',
-    reopen: 'システムセットアップを再実行',
-    steps: {
-      timezone: 'タイムゾーン',
-      baseUrl: 'Base URL',
-      encryption: '暗号化',
-      done: '完了',
-    },
     timezoneLabel: '統計タイムゾーン',
     timezonePlaceholder: '例: Asia/Tokyo',
     timezoneHint:
       '既定はブラウザーのタイムゾーンです。使用量統計の日は選択したタイムゾーンで区切られます。',
     timezoneDetected: '現在',
-    timezoneBanner:
-      '統計タイムゾーンが未設定のため、使用量統計の日はサーバーのタイムゾーンで区切られています。',
-    timezoneBannerAction: 'タイムゾーンを設定',
-    timezoneDialogTitle: '統計タイムゾーンの設定',
-    timezoneDialogUnset:
-      '統計タイムゾーンが未設定のため、使用量統計の日はサーバープロセスのタイムゾーンで区切られ、ローカルの日付とずれることがあります。',
-    timezoneDialogRestartHint:
+    timezoneSavedHint:
       '保存すると統計はすぐに新しいタイムゾーンで計算されます。データベース接続のタイムゾーンも同期されるよう、ゲートウェイを再起動してください。',
 
-    baseUrlLabel: 'ゲートウェイ Base URL',
-    baseUrlPlaceholder: 'https://gateway.example.com',
-    baseUrlHint: 'メールや生成リンクに使われる公開アドレスです。空欄でスキップ。',
-    generateKey: '暗号化キーを生成',
-    generateKeyDesc:
-      '保存時のプロバイダー資格情報を暗号化します。サーバー側で生成され、有効化後にここでは置き換えられません。',
-    back: '戻る',
-    next: '次へ',
-    apply: '完了',
-    skip: 'スキップ',
-    skipConfirmTitle: 'システムセットアップをスキップしますか?',
-    skipConfirmContent: '後で設定から再実行できます。',
-    applied: '設定を適用しました',
-    restartRecommended: '生成された暗号化キーを有効化するには、ゲートウェイを再起動してください。',
     errors: {
-      setup_status_invalid: 'セットアップ状況が不正です。',
       timezone_invalid: 'タイムゾーンは有効な IANA 名である必要があります(例: Asia/Tokyo)。',
-      base_url_invalid: 'Base URL は http(s) で、内部アドレスを指していない必要があります。',
-      encryption_key_active:
-        '暗号化キーは既に有効です。セットアップウィザードからは置き換えられません。',
-      encryption_key_ui_disabled:
-        'セキュリティポリシーにより UI からの暗号化キー生成は無効です(secret_manager.allow_wizard_generation=false)。インストール時に CL_ENCRYPTION_KEY または設定ファイルでマスターキーをプロビジョニングしてください。この項目は自動的にチェック解除されました — このままセットアップを完了できます。',
       submitFail: 'セットアップに失敗しました。後でもう一度お試しください。',
     },
   },

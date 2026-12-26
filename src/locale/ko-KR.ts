@@ -2512,6 +2512,40 @@ export default {
       },
     },
   },
+  firstRun: {
+    title: '초기 설정',
+    subtitle: '저장 후 변경할 수 없는 기본 설정을 먼저 완료한 다음 첫 모델 공급자를 연결하세요.',
+    steps: {
+      basics: '기본 설정',
+      provider: '공급자 연결',
+      done: '완료',
+    },
+    immutableWarning: '아래 설정은 저장 후 변경할 수 없습니다. 다시 확인하세요.',
+    locked: '잠김',
+    currencyLabel: '정산 통화',
+    currencyRequired: '정산 통화를 선택하세요',
+    currencyInvalid: 'USD처럼 세 글자의 통화 코드를 입력하세요',
+    currencyHint: '모든 가격, 비용, 예산이 이 통화로 계산됩니다.',
+    currencySuggested: '추천',
+    saveAndContinue: '저장 후 계속',
+    loadFailed: '현재 설정을 읽어올 수 없습니다. 창을 닫은 후 다시 시도하세요.',
+    later: '나중에',
+    currencyTakenOver: '정산 통화는 이미 {currency}(으)로 설정되어 변경할 수 없습니다.',
+    providerLater: '나중에 공급자 연결',
+    providerBlocked:
+      '이 계정은 여기서 공급자를 연결할 수 없습니다(권한 없음 또는 전체 보기). 나중에 공급자 관리에서 연결할 수 있습니다.',
+    doneTitle: '초기 설정 완료',
+    doneSkippedIntro: '아직 연결된 공급자가 없습니다. 아래 항목은 언제든지 변경할 수 있습니다:',
+    lockedTitle: '잠긴 설정',
+    createKey: 'API 키 만들기',
+    moreProviders: '공급자 더 연결',
+    captcha: '보안 문자',
+    checklistTitle: '추가로 설정할 수 있는 항목',
+    incompleteBanner: '초기 설정이 완료되지 않았습니다. 누락: {items}',
+    continueSetup: '설정 계속',
+    reopen: '초기 설정 다시 열기',
+  },
+
   onboarding: {
     title: '설정 마법사',
     subtitle: '몇 분 만에 연결하고 첫 호출을 만들어 보세요.',
@@ -2606,7 +2640,6 @@ export default {
     // footer
     prev: '뒤로',
     next: '다음',
-    skip: '건너뛰기',
     submit: '제출 및 완료',
     submitting: '제출 중...',
     finish: '완료',
@@ -2633,10 +2666,6 @@ export default {
     errCurrencyInvalid: '통화는 3자 ISO 4217 코드여야 합니다(예: CNY, USD).',
     errCurrencyLocked:
       '정산 통화는 첫 설치 시 기록되어 잠겨 있습니다. 변경하려면 재배포가 필요합니다.',
-    currencyLabel: '플랫폼 정산 통화',
-    currencyPh: 'CNY',
-    currencyTip:
-      '단일 통화 설계: 플랫폼 전체의 유일한 정산 통화입니다. 첫 커밋 시 한 번 기록되고 이후 잠깁니다.',
   },
 
   systemConfig: {
@@ -2864,50 +2893,15 @@ export default {
   },
 
   setup: {
-    title: '시스템 설정',
-    subtitle: '게이트웨이가 본격적으로 동작하기 전에 기본 값을 지정하세요.',
-    banner: '시스템 설정이 아직 완료되지 않았습니다.',
-    reopen: '시스템 설정 다시 실행',
-    steps: {
-      timezone: '시간대',
-      baseUrl: 'Base URL',
-      encryption: '암호화',
-      done: '완료',
-    },
     timezoneLabel: '통계 시간대',
     timezonePlaceholder: '예: Asia/Seoul',
     timezoneHint: '기본값은 브라우저 시간대입니다. 사용량 통계의 날짜는 선택한 시간대로 나뉩니다.',
     timezoneDetected: '현재',
-    timezoneBanner: '통계 시간대가 설정되지 않아 사용량 통계의 날짜는 서버 시간대를 따릅니다.',
-    timezoneBannerAction: '시간대 설정',
-    timezoneDialogTitle: '통계 시간대 설정',
-    timezoneDialogUnset:
-      '통계 시간대가 설정되지 않아 사용량 통계의 날짜는 서버 프로세스의 시간대를 따르며 로컬 날짜와 다를 수 있습니다.',
-    timezoneDialogRestartHint:
+    timezoneSavedHint:
       '저장하면 통계가 바로 새 시간대로 계산됩니다. 데이터베이스 연결의 시간대도 동기화되도록 게이트웨이를 다시 시작하세요.',
 
-    baseUrlLabel: '게이트웨이 Base URL',
-    baseUrlPlaceholder: 'https://gateway.example.com',
-    baseUrlHint: '이메일과 생성된 링크에 사용되는 공개 주소입니다. 비워 두면 건너뜁니다.',
-    generateKey: '암호화 키 생성',
-    generateKeyDesc:
-      '저장 시 공급자 자격 증명을 암호화합니다. 서버 측에서 생성되며 활성화된 이후 여기서 교체할 수 없습니다.',
-    back: '뒤로',
-    next: '다음',
-    apply: '완료',
-    skip: '건너뛰기',
-    skipConfirmTitle: '시스템 설정을 건너뛰시겠습니까?',
-    skipConfirmContent: '나중에 설정에서 다시 실행할 수 있습니다.',
-    applied: '설정이 적용되었습니다',
-    restartRecommended: '생성된 암호화 키를 활성화하려면 게이트웨이를 재시작하세요.',
     errors: {
-      setup_status_invalid: '잘못된 설정 상태입니다.',
       timezone_invalid: '시간대는 유효한 IANA 이름이어야 합니다(예: Asia/Seoul).',
-      base_url_invalid: 'Base URL은 http(s)여야 하고 내부 주소를 가리키면 안 됩니다.',
-      encryption_key_active:
-        '암호화 키가 이미 활성 상태입니다. 설정 마법사에서 교체할 수 없습니다.',
-      encryption_key_ui_disabled:
-        '보안 정책으로 UI에서의 암호화 키 생성이 비활성화되어 있습니다(secret_manager.allow_wizard_generation=false). 설치 시 CL_ENCRYPTION_KEY 또는 설정 파일로 마스터 키를 프로비저닝하세요. 해당 옵션은 자동으로 선택 해제되었습니다 — 지금 설정을 완료할 수 있습니다.',
       submitFail: '설정 실패. 나중에 다시 시도하세요.',
     },
   },
