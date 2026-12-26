@@ -93,7 +93,7 @@
     <!-- Degraded verification: why licensing fell back (node identity / keyless
          auto / misconfiguration lockdown). Raw backend text — operator-facing. -->
     <a-alert
-      v-if="license?.identity_error || license?.verify_note"
+      v-if="license?.identity_error || showVerifyNote"
       type="warning"
       style="margin-top: 16px"
     >
@@ -101,8 +101,8 @@
         <span v-if="license?.identity_error" class="verify-line">
           {{ t('license.identityError') }}: {{ license.identity_error }}
         </span>
-        <span v-if="license?.verify_note" class="verify-line mono">
-          {{ license.verify_note }}
+        <span v-if="showVerifyNote" class="verify-line mono">
+          {{ license?.verify_note }}
         </span>
       </div>
     </a-alert>
@@ -131,6 +131,20 @@ const editionLabel = computed(() => tierLabelFn(props.license?.edition || 'commu
 // A licensing-capable build returns a non-empty fingerprint; a true community
 // build returns none.
 const hasFingerprint = computed(() => !!props.license?.fingerprint?.trim())
+
+// verify_note 解释的是「许可证令牌为什么会被拒绝」。真正的社区版构建没有导入许可证的
+// 入口，也没有加载过许可证——不存在会被拒绝的令牌，这条提示对它只是噪音（后端对任何
+// 没配公钥的部署都会返回，不分版本）。能加载许可证的构建（有指纹）和已加载许可证的
+// 部署照常显示：那时它说的「令牌会被拒绝」是真实会发生的。
+// 节点身份错误（identity_error）与此无关，不受影响。
+const isIdleCommunityBuild = computed(
+  () =>
+    props.license?.tier === 'community' &&
+    !props.license.is_valid &&
+    !props.license.license_id &&
+    !hasFingerprint.value,
+)
+const showVerifyNote = computed(() => !!props.license?.verify_note && !isIdleCommunityBuild.value)
 
 const validityColor = computed(() => (props.license?.is_valid ? 'green' : 'red'))
 
