@@ -2561,6 +2561,8 @@ export default {
     later: 'Later',
     currencyTakenOver:
       'The settlement currency is already set to {currency} and cannot be changed.',
+    timezoneTakenOver:
+      'The statistics time zone was set to {timezone} at first-time setup and cannot be changed: it defines the days of the statistics and the months of the usage-log partitions.',
     providerLater: 'Connect a provider later',
     providerBlocked:
       'This account cannot connect a provider here (missing permission, or global view). You can do it later under Providers.',

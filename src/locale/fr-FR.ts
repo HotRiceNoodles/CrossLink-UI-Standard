@@ -2600,6 +2600,8 @@ export default {
     later: 'Plus tard',
     currencyTakenOver:
       'La devise de règlement est déjà définie sur {currency} et ne peut plus être modifiée.',
+    timezoneTakenOver:
+      'Le fuseau horaire des statistiques a été défini sur {timezone} lors de la configuration initiale et ne peut plus être modifié : il détermine les jours des statistiques et les mois des partitions du journal d’utilisation.',
     providerLater: 'Connecter un fournisseur plus tard',
     providerBlocked:
       'Ce compte ne peut pas connecter de fournisseur ici (permission manquante ou vue globale). Vous pourrez le faire plus tard dans Fournisseurs.',

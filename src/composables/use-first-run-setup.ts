@@ -73,7 +73,10 @@ function applyCurrency(config: SystemConfigResponse): void {
 
 function applyTimezone(report: ReadinessReport): void {
   basics.value.timezone = timezoneStateFromReport(report)
-  const name = report?.checks.find((c) => c.id === TIMEZONE_CHECK_ID)?.detail_params?.timezone
+  const params = report?.checks.find((c) => c.id === TIMEZONE_CHECK_ID)?.detail_params
+  // 已配好的时区名：ok 分支给 timezone；与配置文件不一致（mismatch）时也给的是
+  // 数据库里锁定的那个，叫 db_timezone。两者都算“已锁定”，提示里都要显示得出名字。
+  const name = params?.timezone ?? params?.db_timezone
   basics.value.timezoneName = basics.value.timezone === 'done' && name ? String(name) : ''
 }
 
@@ -130,6 +133,18 @@ export function useFirstRunSetup() {
       const res = await systemConfigApi.get()
       applyCurrency(res.data)
       return basics.value.currencyCode
+    } catch {
+      return ''
+    }
+  }
+
+  /** 重新读取统计时区状态，返回当前已锁定的时区名（未锁定时为空串）。
+   *  后端 409 响应的 error 里带的是句子，时区名走 readiness 报告拿。 */
+  async function reloadTimezone(): Promise<string> {
+    try {
+      const res = await readinessApi.get()
+      applyTimezone(res.data)
+      return basics.value.timezoneName
     } catch {
       return ''
     }
@@ -198,6 +213,15 @@ export function useFirstRunSetup() {
         // 这个接口会把后端的向导状态记为已完成，前端同步，避免布局再次自动弹出
         userStore.setSetupNeeded(false)
       } catch (err) {
+        // 别人抢先锁定了（或向导重试时选了不同的时区）：如实展示已锁定的值。
+        // 同一个时区重试后端会直接放行，走到这里说明选的确实不一样。
+        if (errorCode(err) === 'timezone_locked') {
+          const taken = await reloadTimezone()
+          if (basics.value.timezone === 'done') {
+            result.timezoneTakenOver = taken
+            return
+          }
+        }
         errors.push(err)
       }
     }
@@ -229,6 +253,8 @@ export function useFirstRunSetup() {
 export interface SaveResult {
   /** 选的币种没写进去，因为别人已经锁定成了这个值 */
   currencyTakenOver?: string
+  /** 选的时区没写进去，因为首次设置时已经锁定了这个值 */
+  timezoneTakenOver?: string
 }
 
 function isDismissed(): boolean {

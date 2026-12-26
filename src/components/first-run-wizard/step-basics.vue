@@ -109,6 +109,10 @@ async function save(): Promise<boolean> {
     if (result.currencyTakenOver) {
       Message.info(t('firstRun.currencyTakenOver', { currency: result.currencyTakenOver }))
     }
+    if (result.timezoneTakenOver) {
+      // 时区首次设置即锁定：如实提示已锁定的值，而不是报一个看不懂的 409
+      Message.info(t('firstRun.timezoneTakenOver', { timezone: result.timezoneTakenOver }))
+    }
     if (timezoneToSave) Message.success(t('setup.timezoneSavedHint'))
     emit('saved')
     return true

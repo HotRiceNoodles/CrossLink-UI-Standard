@@ -2492,6 +2492,8 @@ export default {
     loadFailed: '无法读取当前的配置状态，请关闭后重试。',
     later: '稍后处理',
     currencyTakenOver: '结算币种已被设为 {currency}，无法更改。',
+    timezoneTakenOver:
+      '统计时区已在首次设置时定为 {timezone}，无法更改：它决定了统计的“天”和用量日志分区的“月”。',
     providerLater: '稍后再接入',
     providerBlocked:
       '当前账号不能在这里接入供应商（没有相应权限，或处于全局视角）。可以稍后在「供应商管理」中接入。',

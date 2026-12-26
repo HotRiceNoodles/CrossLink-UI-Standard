@@ -288,6 +288,54 @@ describe('useFirstRunSetup: 保存', () => {
     expect(s.basics.value.currency).toBe('unset')
   })
 
+  it('时区被别人抢先锁定：重新读取后如实返回已锁定的值，不算失败', async () => {
+    vi.mocked(systemConfigApi.update).mockResolvedValue(UPDATE_OK)
+    vi.mocked(setupApi.apply).mockRejectedValue({
+      response: { data: { error: 'locked', error_code: 'timezone_locked' } },
+    })
+    const s = await loaded('unset', 'unset')
+    // 重新读取时会看到已锁定的时区
+    vi.mocked(readinessApi.get).mockResolvedValue({ data: reportWith(OK) })
+    const result = await s.saveBasics({ currency: 'USD', timezone: 'Asia/Tokyo' })
+
+    expect(result).toEqual({ timezoneTakenOver: 'Asia/Tokyo' })
+    expect(s.basics.value).toMatchObject({ currency: 'done', timezone: 'done' })
+  })
+
+  it('已锁定的时区与配置文件不一致时，照样读得出锁定的时区名', async () => {
+    vi.mocked(systemConfigApi.update).mockResolvedValue(UPDATE_OK)
+    vi.mocked(setupApi.apply).mockRejectedValue({
+      response: { data: { error: 'locked', error_code: 'timezone_locked' } },
+    })
+    const s = await loaded('unset', 'unset')
+    // mismatch 分支不带 timezone，只带 db_timezone
+    const base = reportWith('doctor.check.timezone.mismatch')
+    const mismatch: ReadinessReport = {
+      ...base,
+      checks: [
+        {
+          ...(base.checks?.[0] as ReadinessCheck),
+          detail_params: { db_timezone: 'Europe/Berlin', config_timezone: 'UTC' },
+        } as ReadinessCheck,
+      ],
+    }
+    vi.mocked(readinessApi.get).mockResolvedValue({ data: mismatch })
+    const result = await s.saveBasics({ currency: 'USD', timezone: 'Asia/Tokyo' })
+
+    expect(result).toEqual({ timezoneTakenOver: 'Europe/Berlin' })
+    expect(s.basics.value.timezone).toBe('done')
+  })
+
+  it('时区写入被拒但读取后仍是未设置：如实抛出原始错误', async () => {
+    vi.mocked(systemConfigApi.update).mockResolvedValue(UPDATE_OK)
+    vi.mocked(setupApi.apply).mockRejectedValue({
+      response: { data: { error: 'locked', error_code: 'timezone_locked' } },
+    })
+    const s = await loaded('unset', 'unset')
+    await expect(s.saveBasics({ currency: 'USD', timezone: 'Asia/Tokyo' })).rejects.toThrow()
+    expect(s.basics.value.timezone).toBe('unset')
+  })
+
   it('时区保存后把前端的 setup_needed 置为否，避免向导再次自动弹出', async () => {
     vi.mocked(systemConfigApi.update).mockResolvedValue(UPDATE_OK)
     vi.mocked(setupApi.apply).mockResolvedValue({

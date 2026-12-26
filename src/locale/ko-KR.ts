@@ -2531,6 +2531,8 @@ export default {
     loadFailed: '현재 설정을 읽어올 수 없습니다. 창을 닫은 후 다시 시도하세요.',
     later: '나중에',
     currencyTakenOver: '정산 통화는 이미 {currency}(으)로 설정되어 변경할 수 없습니다.',
+    timezoneTakenOver:
+      '통계 시간대는 최초 설정 시 {timezone}(으)로 지정되어 변경할 수 없습니다. 통계의 “일”과 사용량 로그 파티션의 “월”을 결정합니다.',
     providerLater: '나중에 공급자 연결',
     providerBlocked:
       '이 계정은 여기서 공급자를 연결할 수 없습니다(권한 없음 또는 전체 보기). 나중에 공급자 관리에서 연결할 수 있습니다.',

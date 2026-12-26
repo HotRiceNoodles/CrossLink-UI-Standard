@@ -2597,6 +2597,8 @@ export default {
     later: 'Später',
     currencyTakenOver:
       'Die Abrechnungswährung ist bereits auf {currency} festgelegt und kann nicht geändert werden.',
+    timezoneTakenOver:
+      'Die Statistik-Zeitzone wurde bei der Ersteinrichtung auf {timezone} festgelegt und kann nicht geändert werden: sie bestimmt die Tage der Statistiken und die Monate der Partitionen des Nutzungsprotokolls.',
     providerLater: 'Anbieter später verbinden',
     providerBlocked:
       'Dieses Konto kann hier keinen Anbieter verbinden (fehlende Berechtigung oder globale Ansicht). Das geht später unter Anbietern.',
